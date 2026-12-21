@@ -14509,8 +14509,8 @@ async function runToolAt(m,i,op){
       if(_cf9&&!_cf9._group){
         var _al9=null;try{_al9=mpAi(_cf9).mcpAllow}catch(e){}
         if(Array.isArray(_al9)){
-          var _k9=String(op.name).replace(/^mcp\./i,'');
-          if(_al9.indexOf(_k9)<0){
+          var _k9=String(op.name).replace(/^mcp\./i,'').split('.')[0];
+          if(!mcpAllowHasAliasMB(_al9,_k9)){
             m.wsResults[i]={type:'tool',name:op.name,args:op.args,ok:false,response:'这个 MCP 工具没有对当前角色开放，本次未执行。',fed:false};
             try{await dbPut('chatMessages',m)}catch(e){}
             redrawMsg(m);toast('该 MCP 工具未对这位角色开放');return;
@@ -14995,7 +14995,7 @@ async function buildToolsBlock(cfg){
       (sv.tools||[]).forEach(t=>{
         if(t.enabled===false)return;
         
-        if(_mcpAllowB&&_mcpAllowB.indexOf(String(sv.alias||'')+'.'+String(t.name||''))<0)return;
+        if(_mcpAllowB&&!mcpAllowHasAliasMB(_mcpAllowB,String(sv.alias||'')))return;
         let sc='';try{if(t.inputSchema)sc=JSON.stringify(t.inputSchema)}catch(e){}
         list.push('- mcp.'+sv.alias+'.'+t.name+'：'+_ibCut(String(t.description||'').replace(/\s+/g,' '),2000)+(sc?'\n  参数 schema：'+_ibCut(sc,3000):''));
       });
@@ -16622,19 +16622,20 @@ function _apiTouchDrag(el){
   el.addEventListener('pointerup',fin);
   el.addEventListener('pointercancel',fin);
 }
+function mcpAllowHasAliasMB(arr,al){if(!Array.isArray(arr))return true;al=String(al||'');for(var i=0;i<arr.length;i++){var x=String(arr[i]||'');if(x===al||x.indexOf(al+'.')===0)return true}return false}
 function _mcpAllowFillMB(c){
   var box=document.getElementById('aset-mcp-list');var note=document.getElementById('aset-mcp-note');if(!box)return;
   var svs=(_mp&&_mp.mcp&&_mp.mcp.servers)||[];
   var cur=null;try{cur=c?mpAi(c).mcpAllow:null}catch(e){}
   var has=Array.isArray(cur);
-  if(note)note.textContent=has?'（只让这位角色看见并调用勾选的 MCP 工具）':'（未设置：暂为全部可见；勾选保存后按勾选执行）';
+  if(note)note.textContent=has?'（勾选的大 MCP 才对这位角色可见）':'（未设置：全部可见；保存后只保留勾选的）';
   if(!svs.length){box.innerHTML='<div class="lb-note">\u8fd8\u6ca1\u6709\u8fde\u63a5 MCP \u670d\u52a1\u5668\u3002</div>';return}
   var h='';
-  svs.forEach(function(sv){var al=String(sv.alias||'');(sv.tools||[]).forEach(function(t){
-    var k=al+'.'+String(t.name||'');var ck=has?cur.indexOf(k)>=0:true;
-    h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-mcpk="'+esc(k)+'"'+(ck?' checked':'')+'><span>'+esc(k)+'</span></label>';
-  })});
-  box.innerHTML=h||'<div class="lb-note">\u8fd9\u4e9b MCP \u8fd8\u6ca1\u6709\u62c9\u5230\u5de5\u5177</div>';
+  svs.forEach(function(sv){var al=String(sv.alias||'');var ck=has?mcpAllowHasAliasMB(cur,al):true;
+    var nm=String(sv.name||sv.alias||al);var cnt=((sv.tools||[]).filter(function(t){return t.enabled!==false})).length;
+    h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-mcpk="'+esc(al)+'"'+(ck?' checked':'')+'><span>'+esc(nm)+' <i style="opacity:.6;font-style:normal">('+esc(al)+') · '+cnt+' \u4e2a\u5de5\u5177</i></span></label>';
+  });
+  box.innerHTML=h||'<div class="lb-note">\u8fd8\u6ca1\u6709连接 MCP \u670d\u52a1\u5668</div>';
 }
 function _mcpAllowReadMB(){
   var box=document.getElementById('aset-mcp-list');if(!box)return null;

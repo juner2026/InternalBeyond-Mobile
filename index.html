@@ -35283,6 +35283,20 @@ function enq(s,sg){
   q.push({t:s,c:(window._ibReactStripM?window._ibReactStripM(s):s),lg:'',fid:_spkFid,nm:_spkNm,tn:tn,sg:(sg&&s.indexOf('【唱】')<0)?1:0});/* 手机端 v378 同步（v495）：字幕那份剥掉句中声音，语气随句带走 *//* 手机端：每句带上成员 */
   if(!speaking)drain();
 }
+var _ibZhC={};
+function _ibTrZh(s){
+  s=String(s||'').trim();if(!s)return Promise.resolve('');
+  if(_ibZhC[s])return Promise.resolve(_ibZhC[s]);
+  return new Promise(function(res){
+    var done=false;function fin(v){if(done)return;done=true;res(v)}
+    var ac=null;try{ac=new AbortController()}catch(e){}
+    var tm=setTimeout(function(){try{if(ac)ac.abort()}catch(e9){}fin('')},9000);
+    try{
+      var clean=Object.assign({},cfg||{},{systemPrompt:'',streaming:false,thinkingEnabled:false,promptCache:false,webSearch:false});
+      callAI(clean,[{role:'user',content:s}],'You are a translator. Translate the sentence the user gives you into Simplified Chinese. Output only the translation, no quotes, no explanation.',function(){},ac?ac.signal:null,{maxTokens:300,_noThink:true}).then(function(r){clearTimeout(tm);var t=String((r&&r.t)||'').trim().replace(/^[「“""'‘]+|[」”""'’]+$/g,'');if(t)_ibZhC[s]=t;fin(t)}).catch(function(){clearTimeout(tm);fin('')});
+    }catch(e){clearTimeout(tm);fin('')}
+  });
+}
 async function drain(){
   if(speaking)return;speaking=true;
   setState('speak','对方在说…');
@@ -35292,7 +35306,10 @@ async function drain(){
     const cap=(typeof it==='string')?it:(it.c||it.t);
     const lg=(typeof it==='string')?'':(it.lg||'');
     _capNm=(typeof it==='string')?'':(it.nm||'');_voiceFid=(typeof it==='string')?'':(it.fid||'');
-    setCapAi(cap,lg?(window._ibReactStripM?window._ibReactStripM(say):say):'');/* v174：②双语 */
+    var _fz=(window._ibReactStripM?window._ibReactStripM(say):say);
+    var _cap2=cap;/* 自动翻译：TA 说外语时把中文翻译贴到字幕下一行 */
+    try{if(cap&&!/[\u4e00-\u9fff]/.test(String(cap))){var _tz=await _ibTrZh(String(cap));if(_tz)_cap2=_tz}}catch(e8){}
+    setCapAi(_cap2,(_fz&&_cap2&&_fz!==_cap2)?_fz:(lg?_fz:''));/* v174：②双语 */
     try{await speakOne(say,lg,(typeof it==='string')?'':(it.tn||''),(typeof it==='string')?0:(it.sg||0))}catch(e){}
   }
   try{_vbFlushV9()}catch(eV9){}

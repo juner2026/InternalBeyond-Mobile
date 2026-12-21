@@ -35289,11 +35289,17 @@ function _ibTrZh(s){
   if(_ibZhC[s])return Promise.resolve(_ibZhC[s]);
   return new Promise(function(res){
     var done=false;function fin(v){if(done)return;done=true;res(v)}
-    var ac=null;try{ac=new AbortController()}catch(e){}
-    var tm=setTimeout(function(){try{if(ac)ac.abort()}catch(e9){}fin('')},9000);
+    var tm=setTimeout(function(){fin('')},8000);
     try{
-      var clean=Object.assign({},cfg||{},{systemPrompt:'',streaming:false,thinkingEnabled:false,promptCache:false,webSearch:false});
-      callAI(clean,[{role:'user',content:s}],'You are a translator. Translate the sentence the user gives you into Simplified Chinese. Output only the translation, no quotes, no explanation.',function(){},ac?ac.signal:null,{maxTokens:300,_noThink:true}).then(function(r){clearTimeout(tm);var t=String((r&&r.t)||'').trim().replace(/^[「“""'‘]+|[」”""'’]+$/g,'');if(t)_ibZhC[s]=t;fin(t)}).catch(function(){clearTimeout(tm);fin('')});
+      var sl=/[\u3040-\u30ff]/.test(s)?'ja':(/[\uac00-\ud7af]/.test(s)?'ko':'en');
+      var u='https://api.mymemory.translated.net/get?langpair='+sl+'|zh-CN&q='+encodeURIComponent(s.slice(0,480));
+      fetch(u).then(function(r){return r.json()}).then(function(j){
+        clearTimeout(tm);var t=(j&&j.responseData&&j.responseData.translatedText)||'';
+        t=String(t).replace(/^[「“""'‘]+|[」”""'’]+$/g,'').trim();
+        if(/MYMEMORY WARNING/i.test(t))t='';
+        if(t)_ibZhC[s]=t;
+        fin(t);
+      }).catch(function(){clearTimeout(tm);fin('')});
     }catch(e){clearTimeout(tm);fin('')}
   });
 }

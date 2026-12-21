@@ -11358,7 +11358,7 @@ function renderAiBody(host,msgEl,m){
   host.innerHTML='';host.classList.remove('mdr');msgEl.classList.remove('bs-msg');msgEl._ibclInv=null;msgEl._mpxOp=null;msgEl._sndOp=null;
   const pref=chatPref();
   let _rawC=m.content||'';
-  if(m&&m.role!=='user')_rawC=_rawC.replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');
+  if(m&&m.role!=='user')_rawC=_rawC.replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');.replace(/<\/?ibzh>/gi,'');
   if(m&&m.role!=='user')_rawC=_rawC.replace(/<ws_vgift\b[^>]*\/?>/gi,'').replace(/<ws_vsnap\b[^>]*\/?>/gi,'');/* v327-p：礼物/快照标签只执行、不上屏（落库原文保留，卡片照常渲染） */
   let _vb9=null;
   if(m&&m.role!=='user'&&_rawC.indexOf('<ibvoice')!==-1){
@@ -11955,7 +11955,7 @@ async function _favOpen(startCid){var old=document.getElementById('fav-ov');if(o
     var tok=++_favPaintTok,io=null;try{io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('bf',en.isIntersecting)})},{root:ov.querySelector('.fav-body'),rootMargin:'260px 0px'}):null}catch(e){io=null}/* v206-p：玻璃只给视口附近的纸 */
     var mkPaper=function(f){var c=document.createElement('div');c.className='fav-paper'+(io?'':' bf');var d=new Date(f.ts||f.created||0);var ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+'  '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
       var body='',_ft=f.text;try{if(f.kind==='voice'&&f.voice&&String(f.voice.transcript||'').trim()&&String(f.voice.transcript||'').trim()===String(f.text||'').trim())_ft=''}catch(e){}
-      _ft=String(_ft||'').replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');/* v221-p：通话外语句不再裸露标签，渲染成纸上独立一行 */
+      _ft=String(_ft||'').replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');.replace(/<\/?ibzh>/gi,'');/* v221-p：通话外语句不再裸露标签，渲染成纸上独立一行 */
       try{body=_ft?(typeof mdRenderHtml==='function'?mdRenderHtml(_ft):esc(_ft)):''}catch(e){body=esc(_ft||'')}
       body=String(body).replace(/([\s\S]*?)/g,'<span class="ib-say">$1</span>').replace(/[]/g,'');/* v197-p：语音纸条的正文若与文字稿相同只显一次 */
       var thH=_favThHtml(f.think!==undefined?f.think:(_favThC[f.msgId]||''));/* v265-p：思考链排在正文下面 */
@@ -34305,7 +34305,7 @@ const _VGIFT_INSTR_BLOCK='\n【送礼物】视频通话里你可以选择送对�
 const _VID_NOVIS_NOTE='\n（当前接口不接收图片：本通视频通话你收不到任何画面帧或照片，与对方摄像头无关。不要描述或猜测画面、不要说画面黑；需要时说明你这边看不到画面。）';
 const _GCALL_HIST_NOTE='\n【通话标记说明】历史消息里以「[语音通话] 」或「[视频通话] 」开头的，是 {U} 之前在群通话中说出口的话（语音识别成文字，可能有少量同音错别字）；「[语音通话已结束…]」「[视频通话已结束…]」是系统标记，表示那次通话已经挂断，标记之后若附有【通话记录】，那是那次通话的压缩纪要。这些都是过去的事，现在是普通的文字聊天。';
 const _CALL_LANG_NAMES={en:'英语',ja:'日语',ko:'韩语'};const _CALL_LANG_EX={en:'It is a bit cold today.',ja:'今日はちょっと寒いね。',ko:'오늘은 좀 춥네.'};
-function _callLangClause(l){var n=_CALL_LANG_NAMES[l]||'';return '\n【通话外语模式】本次通话开启了'+n+'朗读：通话中你的每一句话先用中文写出（用作屏幕字幕），随后紧跟同一句的'+n+'版本、整句包在 <ibsay> 与 </ibsay> 之间，例：今天有点冷。<ibsay>'+(_CALL_LANG_EX[l]||'It is a bit cold today.')+'</ibsay>。屏幕只显示中文，<ibsay> 里的'+n+'会被读出来；除这个标签外不要用任何其它标记，也不要单独解释翻译。非通话消息不使用此格式。'}/* v138-c：③外语朗读子句 */
+function _callLangClause(l){var n=_CALL_LANG_NAMES[l]||'';return '\n【通话外语模式】本次通话开启了'+n+'朗读：通话中你直接用'+n+'说话，每句'+n+'后跟着它的中文翻译，翻译整句包在 <ibzh> 与 </ibzh> 之间，例：'+(_CALL_LANG_EX[l]||'It is a bit cold today.')+'<ibzh>今天有点冷。</ibzh>。<ibzh>里的中文只作字幕、不会被读出去；正文一律用'+n+'，不要在 <ibzh> 外面写中文；除这个标签外不要用任何其它标记，也不要解释翻译。非通话消息不使用此格式。'}/* v138-c：③外语朗读子句 */
 function _ibVoiceClause(l){
   var n=_CALL_LANG_NAMES[l]||'';
   if(!n)return '\n\n【语音条】用户为你开启了语音条：当某条回复很适合「说出口」（问候、安慰、道晚安、一句撒娇或感叹）时，在该条消息的最末尾追加一个自闭合标签 <ibvoice/>。用户会在这条消息下看到一条可点播的语音条，点开听到的就是这条消息的原文朗读。普通信息性回复不要加；一条回复至多一个；语音通话中不要使用本标签；除该标签外不要附加任何解释。';
@@ -35212,13 +35212,27 @@ function onTurnEnd(c){
   if(!speaking&&!q.length&&state!=='asr'&&state!=='rec')setState('listen',muted?'已关闭麦克风':'正在听…');
 }
 function feedLang(raw,fin){
-  var OP='<ibsay>',CL='</ibsay>';
+  var OP='<ibsay>',CL='</ibsay>',ZP='<ibzh>',ZQ='</ibzh>';
   if(rawCur>raw.length)rawCur=0;
   for(;;){
-    var o=raw.indexOf(OP,rawCur);
+    var o=raw.indexOf(OP,rawCur),z=raw.indexOf(ZP,rawCur);
+    var isZ=(z>=0&&(o<0||z<o));
+    if(isZ){
+      var zc=raw.indexOf(ZQ,z+ZP.length);if(zc<0)break;
+      var spk=_ibcSpeechSan(raw.slice(rawCur,z));
+      var zh=_ibcCleanSent(_ibcSpeechSan(raw.slice(z+ZP.length,zc)));
+      rawCur=zc+ZQ.length;
+      var r0=_ibcSplit(spk,0,true);
+      if(r0.sents.length){
+        for(var i0=0;i0<r0.sents.length;i0++){
+          var s0=_ibcCleanSent(r0.sents[i0]);if(!s0)continue;
+          enq2(s0,(i0===r0.sents.length-1&&zh)?zh:s0,langMode);
+        }
+      }else if(zh)enq2(zh,zh,'');
+      continue;
+    }
     if(o<0)break;
-    var c=raw.indexOf(CL,o+OP.length);
-    if(c<0)break;
+    var c=raw.indexOf(CL,o+OP.length);if(c<0)break;
     var cap=_ibcCleanSent(_ibcSpeechSan(raw.slice(rawCur,o)));
     var say=_ibcCleanSent(_ibcSpeechSan(raw.slice(o+OP.length,c)));
     rawCur=c+CL.length;
@@ -35227,6 +35241,7 @@ function feedLang(raw,fin){
   }
   if(fin){
     var rest=raw.slice(rawCur);rawCur=raw.length;
+    rest=rest.replace(/<ibzh>[\s\S]*?<\/ibzh>/gi,'');
     var sn=_ibcSpeechSan(rest);
     var r=_ibcSplit(sn,0,true);
     for(var i=0;i<r.sents.length;i++){var s2=_ibcCleanSent(r.sents[i]);if(s2)enq2(s2,s2,'')}

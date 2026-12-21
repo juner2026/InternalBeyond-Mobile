@@ -11633,14 +11633,16 @@ function buildMsgEl(m,prev,opt){/* v327-p：opt.noPress＝不挂长按菜单（�
     inner+='<div class="vmsg-call-wrap">'+m.callAudio.map(function(cA,iA){return '<div class="vmsg vmsg-call" data-vbi="'+iA+'"><i class="vm-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg></i><span class="vm-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b class="vm-dur">'+Math.max(1,Math.round(cA.s||1))+'&#8243;</b></div>'}).join('')+'</div>';
   }
   if(isUser&&m.fwd&&m.fwd.n)inner+=_fwdCardHtmlM(m.fwd);/* 手机端 v752：聊天记录卡 */
+  if(isUser&&m.ltr&&m.ltr.c)inner+=_ltrCardHtmlM(m.ltr);/* 转发的信件卡 */
   inner+='<div class="m-text"></div>';
   d.innerHTML=inner;
   if(isUser&&m.fwd){const _fw9=d.querySelector('.fw-card');if(_fw9)_fw9.addEventListener('click',function(e){e.stopPropagation();_fwdOpenM(m)})}
+  if(isUser&&m.ltr&&m.ltr.c){const _lc9=d.querySelector('.ltr-card');if(_lc9)_lc9.addEventListener('click',function(e){e.stopPropagation();_ltrOpenM(m.ltr)})}
   const _vmEl=_vmStack?_vmStack.querySelector('.vmsg'):null;
   if(_vmEl)_vmEl.addEventListener('click',e=>{e.stopPropagation();_vmToggle(_vmEl,m.voice)});
   d.querySelectorAll('.vmsg-call').forEach(function(elA){elA.addEventListener('click',function(e){e.stopPropagation();var iA=parseInt(elA.getAttribute('data-vbi'),10)||0;var cA=(m.callAudio||[])[iA];if(cA&&cA.d)_vmToggle(elA,{dataUrl:cA.d,duration:cA.s})})});
   const txt=d.querySelector('.m-text');
-  if(isUser){if(_ibclIsEnd(m)){row.classList.add('ibcl-row');d.classList.add('ibcl-host');txt.appendChild(_ibclEndM(m))}else if(m.gift){row.classList.add('ibcl-row');d.classList.add('ibcl-host');txt.appendChild(_ibclGiftM(m))}else txt.textContent=(m.voice&&m.voice.hideText)?'':((m.content||'')||((m.voice&&m.voice.transcript)||''))}/* v327-p：语音消息的文字稿就是它的文字气泡 *//* v327-p：礼物卡与通话卡同一条居中路 *//* v327-p：#1 通话结束标记换居中信笺（.m 容器/data-id/长按全保留，只换皮） */
+  if(isUser){if(_ibclIsEnd(m)){row.classList.add('ibcl-row');d.classList.add('ibcl-host');txt.appendChild(_ibclEndM(m))}else if(m.gift){row.classList.add('ibcl-row');d.classList.add('ibcl-host');txt.appendChild(_ibclGiftM(m))}else txt.textContent=(m.ltr&&m.ltr.c)?'':((m.voice&&m.voice.hideText)?'':((m.content||'')||((m.voice&&m.voice.transcript)||'')))}/* v327-p：语音消息的文字稿就是它的文字气泡 *//* v327-p：礼物卡与通话卡同一条居中路 *//* v327-p：#1 通话结束标记换居中信笺（.m 容器/data-id/长按全保留，只换皮） */
   else{renderAiBody(txt,d,m);if(m.truncated)txt.appendChild(_buildContinuePillM(m.id,m.interrupted));
     if(d._ibclInv){row.classList.add('ibcl-inv');if(!txt.hasChildNodes()&&!d.querySelector('.m-imgs,.m-files,.vmsg')){d.classList.add('ibcl-empty');row.classList.add('ibcl-solo')}}}/* v327-p：#1 AI 只发来电标签不说话时，空气泡隐藏、只留信笺 */
   /* v48 同款：引用在气泡内、正文下方 */
@@ -18138,6 +18140,7 @@ async function loadLettersM(){
           +(demo?'<button class="letter-close-btn letter-mem-disabled" disabled>收藏</button>':'<button class="letter-close-btn" data-lfav="'+l.id+'">收藏</button>')/* 手机端 v784（用户 2026-11-25）：「删除」右边加「收藏」，同款按钮；示例信不能收 */
           +(demo?'<button class="letter-close-btn letter-mem-disabled" disabled>生成记忆</button>'
                 :'<button class="letter-close-btn" data-mem="'+l.id+'">生成记忆</button>')
+          +'<button class="letter-close-btn" data-lfwd="'+l.id+'">转发</button>'
         +'</div></div></div>';
   }
   var html=realLetters.map(function(l){
@@ -18169,8 +18172,44 @@ async function loadLettersM(){
     await dbDelete('letters',id);loadLettersM();toast('已删除');
   })});
   c.querySelectorAll('[data-mem]').forEach(function(el){el.addEventListener('click',function(){genMemoryFromLetterM(el.getAttribute('data-mem'))})});
-  c.querySelectorAll('[data-lfav]').forEach(function(el){el.addEventListener('click',function(){_favAddLetterM(el.getAttribute('data-lfav'))})});/* 手机端 v784：信纸「收藏」 */
+  c.querySelectorAll('[data-lfav]').forEach(function(el){el.addEventListener('click',function(){_favAddLetterM(el.getAttribute('data-lfav'))})});
+c.querySelectorAll('[data-lfwd]').forEach(function(el){el.addEventListener('click',function(){_ltrFwdM(el.getAttribute('data-lfwd'))})});/* 手机端 v784：信纸「收藏」 */
   filterLettersM($('m-letter-search').value);
+}
+function _ltrCardHtmlM(l){var pv=String(l.c||'').replace(/\s+/g,' ').slice(0,60);
+  return '<div class="fw-card ltr-card"><div class="fw-ct">\ud83d\udcee\u4e00\u5c01\u4fe1 \u00b7 '+esc(l.from||'')+'</div><div class="fw-cl">'+esc(pv)+'</div></div>'}
+function _ltrOpenM(l){if(!l)return;var sh=document.getElementById('sheet-ltr');if(!sh){sh=document.createElement('div');sh.className='sheet';sh.id='sheet-ltr';document.body.appendChild(sh)}
+  sh.innerHTML='<h3></h3><div class="fw-sub"></div><div class="fw-list"></div><div class="sheet-btns"><button class="btn primary" type="button"></button></div>';
+  sh.querySelector('h3').textContent='\u4e00\u5c01\u4fe1 \u00b7 '+(l.from||'');
+  sh.querySelector('.fw-sub').textContent=_fwYmdM(l.ts);
+  sh.querySelector('.fw-list').innerHTML='<div class="fw-e"><div class="fw-ex" style="white-space:pre-wrap">'+esc(String(l.c||''))+'</div></div>';
+  var cb=sh.querySelector('.sheet-btns .btn');cb.textContent='\u5173\u95ed';cb.addEventListener('click',closeSheets);sh.scrollTop=0;openSheet('sheet-ltr')}
+async function _ltrFwdM(id){
+  var l=null;try{l=await dbGet('letters',id)}catch(e){}
+  if(!l){toast('\u627e\u4e0d\u5230\u8fd9\u5c01\u4fe1');return}
+  var items=[];(typeof _cfgs!=='undefined'&&_cfgs||[]).forEach(function(c){if(c)items.push({c:c,n:cfgName(c)})});
+  try{(await dbGetAll('groups')).forEach(function(g){try{items.push({c:groupAsCfg(g),n:(g.name||'\u7fa4\u804a'),g:1})}catch(e){}})}catch(e){}
+  if(!items.length){toast('\u8fd8\u6ca1\u6709\u53ef\u8f6c\u53d1\u7684\u5bf9\u8c61');return}
+  var ov=document.getElementById('fw-pick');
+  if(!ov){ov=document.createElement('div');ov.id='fw-pick';ov.hidden=true;ov.innerHTML='<div class="fw-mask"></div><div class="fw-win" role="dialog"><div class="fw-wh"></div><div class="fw-wl"></div><div class="fw-sb"><i></i></div></div>';document.body.appendChild(ov);ov.querySelector('.fw-mask').addEventListener('click',function(){ov.hidden=true});ov.querySelector('.fw-wl').addEventListener('scroll',function(){try{_fwSbM()}catch(e){}},{passive:true})}
+  ov.querySelector('.fw-wh').textContent='\u8f6c\u53d1\u7ed9\u2026';var wl=ov.querySelector('.fw-wl');wl.innerHTML='';
+  items.forEach(function(x){var bt=document.createElement('button');bt.type='button';bt.className='fw-fr';
+    var av=document.createElement('span');av.className='fw-ava';try{setAvaEl(av,x.c.avatar,x.g?'':cfgName(x.c))}catch(e){}
+    var nm=document.createElement('span');nm.className='fw-nm';nm.textContent=(x.g?'\u7fa4\u804a \u00b7 ':'')+x.n;
+    bt.appendChild(av);bt.appendChild(nm);
+    bt.addEventListener('click',function(){ov.hidden=true;_ltrFwdGoM(x.c,l)});wl.appendChild(bt)});
+  wl.scrollTop=0;ov.hidden=false;
+}
+async function _ltrFwdGoM(c,l){
+  if(!c)return;
+  var fromN=String(l.from||'');
+  try{if(!l.userLetter&&l.friendId)fromN=_nmByIdM(l.friendId,l.from||'AI')}catch(e){}
+  if(!fromN)fromN='AI';
+  var body=String(l.content||'');var ts=Number(l.created||Date.now());
+  var um={id:'msg_'+Date.now()+'_u',role:'user',content:'\ud83d\udcee\u3010\u8f6c\u53d1\u4fe1\u4ef6\u3011\u6765\u81ea '+fromN+'\n'+body,friendId:c.id,timestamp:Date.now(),ltr:{from:fromN,ts:ts,c:body}};
+  try{await dbPut('chatMessages',um)}catch(e){toast('\u8f6c\u53d1\u5931\u8d25');return}
+  toast('\u5df2\u8f6c\u53d1\u7ed9 '+cfgName(c));
+  try{if(_activeCfg&&_activeCfg.id===c.id){_msgs.push(um);var box=document.getElementById('cv-msgs');if(box){box.appendChild(buildMsgEl(um,_msgs[_msgs.length-2]||null));try{pinBottom()}catch(e){}}}}catch(e){}
 }
 function filterLettersM(q){
   q=(q||'').trim();var shown=0;

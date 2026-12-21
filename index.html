@@ -11358,7 +11358,7 @@ function renderAiBody(host,msgEl,m){
   host.innerHTML='';host.classList.remove('mdr');msgEl.classList.remove('bs-msg');msgEl._ibclInv=null;msgEl._mpxOp=null;msgEl._sndOp=null;
   const pref=chatPref();
   let _rawC=m.content||'';
-  if(m&&m.role!=='user')_rawC=_rawC.replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');.replace(/<\/?ibzh>/gi,'');
+  if(m&&m.role!=='user')_rawC=_rawC.replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'').replace(/<\/?ibzh>/gi,'');
   if(m&&m.role!=='user')_rawC=_rawC.replace(/<ws_vgift\b[^>]*\/?>/gi,'').replace(/<ws_vsnap\b[^>]*\/?>/gi,'');/* v327-p：礼物/快照标签只执行、不上屏（落库原文保留，卡片照常渲染） */
   let _vb9=null;
   if(m&&m.role!=='user'&&_rawC.indexOf('<ibvoice')!==-1){
@@ -11955,7 +11955,7 @@ async function _favOpen(startCid){var old=document.getElementById('fav-ov');if(o
     var tok=++_favPaintTok,io=null;try{io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('bf',en.isIntersecting)})},{root:ov.querySelector('.fav-body'),rootMargin:'260px 0px'}):null}catch(e){io=null}/* v206-p：玻璃只给视口附近的纸 */
     var mkPaper=function(f){var c=document.createElement('div');c.className='fav-paper'+(io?'':' bf');var d=new Date(f.ts||f.created||0);var ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')+'  '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
       var body='',_ft=f.text;try{if(f.kind==='voice'&&f.voice&&String(f.voice.transcript||'').trim()&&String(f.voice.transcript||'').trim()===String(f.text||'').trim())_ft=''}catch(e){}
-      _ft=String(_ft||'').replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'');.replace(/<\/?ibzh>/gi,'');/* v221-p：通话外语句不再裸露标签，渲染成纸上独立一行 */
+      _ft=String(_ft||'').replace(/<ibsay>([\s\S]*?)<\/ibsay>/gi,function(_,x9){return ''+String(x9||'').trim()+''}).replace(/<\/?ibsay>/gi,'').replace(/<\/?ibzh>/gi,'');/* v221-p：通话外语句不再裸露标签，渲染成纸上独立一行 */
       try{body=_ft?(typeof mdRenderHtml==='function'?mdRenderHtml(_ft):esc(_ft)):''}catch(e){body=esc(_ft||'')}
       body=String(body).replace(/([\s\S]*?)/g,'<span class="ib-say">$1</span>').replace(/[]/g,'');/* v197-p：语音纸条的正文若与文字稿相同只显一次 */
       var thH=_favThHtml(f.think!==undefined?f.think:(_favThC[f.msgId]||''));/* v265-p：思考链排在正文下面 */

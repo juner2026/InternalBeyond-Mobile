@@ -6653,6 +6653,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
     </div>
     <div class="set-card">
       <div class="sc-t">Beyond — 权限</div>
+      <div class="f-group" id="aset-mcp-g" style="margin:16px 0 0"><label>MCP 工具 <span class="lb-note" id="aset-mcp-note">（勾选这位角色能看见并调用的 MCP 工具）</span></label><div id="aset-mcp-list" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div></div>
       <div class="tog nb"><div class="tog-m"><div class="tog-t">启用 InternetBeyond</div><div class="tog-s">开启后 TA 加入 InternetBeyond 社交圈，按下方权限读取、发布与评论动态。总开关在 API 页 → InternetBeyond 社交圈。</div></div><div class="sw2" id="aset-ib"></div></div>
       <div class="f-group"><label>动态可见范围</label><div class="sel"><select id="aset-ib-vis"><option value="all">所有人可见</option><option value="user">仅自己可见</option></select></div></div>
       <div class="tog"><div class="tog-m"><div class="tog-t">允许主动发帖</div><div class="tog-s">允许 TA 在对话中或按自动发布间隔发布动态。</div></div><div class="sw2" id="aset-ib-post"></div></div>
@@ -14079,7 +14080,7 @@ async function genReply(cfg,internalCtx){
     try{amBlock=await buildAmBlocks(cfg,myMsgs.length?(myMsgs[myMsgs.length-1].content||''):'')}catch(e){}
     if(amBlock&&amBlock.sys)parts.push(amBlock.sys);/* 指令块进 system；档案本体挪到 system 末尾第二块（见下方人格收束处），always 条目改动时只重写那一块 */
     _ctxT.add('dm.sys.am_instr',(amBlock&&amBlock.sys)||'');var _ctxP0=parts.length;
-    if(!_quietM)try{parts.push(await buildToolsBlock())}catch(e){}
+    if(!_quietM)try{parts.push(await buildToolsBlock(cfg))}catch(e){}
     _ctxT.add('dm.sys.tools',parts.slice(_ctxP0).filter(Boolean).join('\n\n'));var _ctxP1=parts.length;/* v353-p：协议区从这里起，到块二之前 */
       if(!_quietM)try{await loadMP();const _pm=(_mp&&_mp.perms)||{};const _gwCaps=[];
         if(_pm.geo)_gwCaps.push('<ws_loc/> 调取用户当前定位');
@@ -14502,6 +14503,22 @@ async function runPendWsAt(m,i,op){/* 非工具类待确认项 */
 }
 async function runToolAt(m,i,op){
   if(op&&op._btCap)delete op._btCap;/* v135-p：#5 用户点「执行」＝放行蓝牙上限 */
+  try{
+    if(op&&/^mcp\./i.test(String(op.name||''))){
+      var _cf9=null;try{_cf9=(typeof _cfgs!=='undefined'&&_cfgs||[]).find(function(x){return x&&x.id===m.friendId})}catch(e){}
+      if(_cf9&&!_cf9._group){
+        var _al9=null;try{_al9=mpAi(_cf9).mcpAllow}catch(e){}
+        if(Array.isArray(_al9)){
+          var _k9=String(op.name).replace(/^mcp\./i,'');
+          if(_al9.indexOf(_k9)<0){
+            m.wsResults[i]={type:'tool',name:op.name,args:op.args,ok:false,response:'这个 MCP 工具没有对当前角色开放，本次未执行。',fed:false};
+            try{await dbPut('chatMessages',m)}catch(e){}
+            redrawMsg(m);toast('该 MCP 工具未对这位角色开放');return;
+          }
+        }
+      }
+    }
+  }catch(e){}
   m.wsResults[i]={type:'tool',name:op.name,args:op.args,pendingConfirm:false,running:true};
   redrawMsg(m);
   let r;
@@ -14965,18 +14982,20 @@ if($('btm-save')){/* v137-p 任务2：说明书编辑 / 库 / 导入 */
   $('btic-back').addEventListener('click',async()=>{_bticProj=null;await bticDraw()});
   $('btlib-add').addEventListener('click',()=>{closeSheets();setTimeout(()=>btmOpen(null,null),90)});
 }
-async function buildToolsBlock(){
+async function buildToolsBlock(cfg){
   await loadIBT();await loadMP();
   const list=[];
   if(_ibt.enabled&&(_ibt.tools||[]).length){
     _ibt.tools.forEach(t=>{list.push('- '+t.name+(t.desc?'：'+t.desc:'')+(t.params?'（参数：'+t.params+'）':''))});
   }
+  var _mcpAllowB=null;try{if(cfg&&!cfg._group){var _aa=mpAi(cfg).mcpAllow;if(Array.isArray(_aa))_mcpAllowB=_aa}}catch(e){}
   if(_mp.mcp.enabled){
     (_mp.mcp.servers||[]).forEach(sv=>{
       if(sv.enabled===false)return;
       (sv.tools||[]).forEach(t=>{
         if(t.enabled===false)return;
         
+        if(_mcpAllowB&&_mcpAllowB.indexOf(String(sv.alias||'')+'.'+String(t.name||''))<0)return;
         let sc='';try{if(t.inputSchema)sc=JSON.stringify(t.inputSchema)}catch(e){}
         list.push('- mcp.'+sv.alias+'.'+t.name+'：'+_ibCut(String(t.description||'').replace(/\s+/g,' '),2000)+(sc?'\n  参数 schema：'+_ibCut(sc,3000):''));
       });
@@ -16603,6 +16622,25 @@ function _apiTouchDrag(el){
   el.addEventListener('pointerup',fin);
   el.addEventListener('pointercancel',fin);
 }
+function _mcpAllowFillMB(c){
+  var box=document.getElementById('aset-mcp-list');var note=document.getElementById('aset-mcp-note');if(!box)return;
+  var svs=(_mp&&_mp.mcp&&_mp.mcp.servers)||[];
+  var cur=null;try{cur=c?mpAi(c).mcpAllow:null}catch(e){}
+  var has=Array.isArray(cur);
+  if(note)note.textContent=has?'（只让这位角色看见并调用勾选的 MCP 工具）':'（未设置：暂为全部可见；勾选保存后按勾选执行）';
+  if(!svs.length){box.innerHTML='<div class="lb-note">\u8fd8\u6ca1\u6709\u8fde\u63a5 MCP \u670d\u52a1\u5668\u3002</div>';return}
+  var h='';
+  svs.forEach(function(sv){var al=String(sv.alias||'');(sv.tools||[]).forEach(function(t){
+    var k=al+'.'+String(t.name||'');var ck=has?cur.indexOf(k)>=0:true;
+    h+='<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-mcpk="'+esc(k)+'"'+(ck?' checked':'')+'><span>'+esc(k)+'</span></label>';
+  })});
+  box.innerHTML=h||'<div class="lb-note">\u8fd9\u4e9b MCP \u8fd8\u6ca1\u6709\u62c9\u5230\u5de5\u5177</div>';
+}
+function _mcpAllowReadMB(){
+  var box=document.getElementById('aset-mcp-list');if(!box)return null;
+  var els=[].slice.call(box.querySelectorAll('input[data-mcpk]'));if(!els.length)return null;
+  return els.filter(function(i){return i.checked}).map(function(i){return i.getAttribute('data-mcpk')});
+}
 function openAset(c){
   _editCfgId=c?c.id:null;
   _as={avatar:c?(c.avatar||''):''};
@@ -16636,6 +16674,7 @@ function openAset(c){
   sw2($('aset-memw'),!!(c&&c.memWrite));try{window._ibImgMemM&&window._ibImgMemM.fill(c)}catch(e){}/* v397-p：图片记忆三项回填 *//* v74-m r5：记忆库写入权限回填（默认关） */
   const _ib9=(c&&c.beyond)||{};/* v72-m 9a：Beyond 权限回填 */
   sw2($('aset-ib'),!!_ib9.on);
+  try{_mcpAllowFillMB(c)}catch(e){}
   $('aset-ib-vis').value=_ib9.vis==='user'?'user':'all';
   sw2($('aset-ib-post'),_ib9.post!==false);
   sw2($('aset-ib-cmt'),_ib9.cmt!==false);
@@ -16705,7 +16744,8 @@ $('aset-save').addEventListener('click',async()=>{
     nb:(function(){try{if(typeof window._nbSetReadM==='function')return window._nbSetReadM()}catch(e){}try{const o=(_mp&&_mp.perAi&&_editCfgId)?_mp.perAi[_editCfgId]:null;return (o&&Array.isArray(o.nb))?o.nb:[]}catch(e){return []}})(),
     nbKeep:(function(){try{if(typeof window._nbKeepReadM==='function')return window._nbKeepReadM()}catch(e){}try{const o=(_mp&&_mp.perAi&&_editCfgId)?_mp.perAi[_editCfgId]:null;return (o&&o.nbKeep&&typeof o.nbKeep==='object')?o.nbKeep:{}}catch(e){return {}}})(),
     hbOff:!$('aset-hb').classList.contains('on'),
-    beat:(function(){const v=$('aset-beat').value;return v===''?'':(v==='auto'?'auto':parseInt(v,10))})()/* v322-p：空＝跟随全局 */
+    beat:(function(){const v=$('aset-beat').value;return v===''?'':(v==='auto'?'auto':parseInt(v,10))})(),
+    mcpAllow:_mcpAllowReadMB()/* v322-p：空＝跟随全局 */
   };
   try{
     let cfg;

@@ -15420,15 +15420,17 @@ function _fwPickClose(){var ov=document.getElementById('fw-pick');if(ov)ov.hidde
 async function _fwdPickM(){var cfg=_activeCfg;if(!cfg)return;/* 群聊里也能转（转给一位好友，同一条路） */if(!_selIds.size){toast('先选择消息');return}
   var list=[];try{list=await _selMsgsM()}catch(e){}var f=_fwFreezeM(list,cfg);if(!f){toast('选中的消息里没有可读的文字');return}var gm=cfg._group?(cfg._group.members||[]):null;if(gm)f.g=1;
   var MX=(typeof _MEM_SRC_MAX_M==='number')?_MEM_SRC_MAX_M:80000;if(f.txt.length>MX){toast('选中约 '+_memWanM(f.txt.length)+'，超过 '+_memWanM(MX)+'，请少选几条');return}/* 同生成记忆的上限 */
-  var cs=(_cfgs||[]).filter(function(c){return !!c});/* 手机端 v754：也列出当前这位（转给本人） */if(!cs.length){toast(_FW_T.none);return}
-  var lasts=await Promise.all(cs.map(function(c){return dbLastByFriend(c.id).catch(function(){return null})}));if(_activeCfg!==cfg||!_selMode)return;
-  var L=cs.map(function(c,i){return {c:c,t:(lasts[i]&&lasts[i].timestamp)||0,i:i}}).sort(function(a,b){return (b.t-a.t)||(a.i-b.i)});/* 同会话列表：按最后一条消息的时间排 */
+  var cs=(_cfgs||[]).filter(function(c){return !!c});/* 手机端 v754：也列出当前这位（转给本人） */
+  var gs=[];try{(await dbGetAll('groups')).forEach(function(g){try{var gc=groupAsCfg(g);gc._grpName=(g.name||'群聊');gs.push(gc)}catch(e){}})}catch(e){}/* 群聊也能转发 */
+  var all=cs.concat(gs);if(!all.length){toast(_FW_T.none);return}
+  var lasts=await Promise.all(all.map(function(c){return dbLastByFriend(c.id).catch(function(){return null})}));if(_activeCfg!==cfg||!_selMode)return;
+  var L=all.map(function(c,i){return {c:c,t:(lasts[i]&&lasts[i].timestamp)||0,i:i}}).sort(function(a,b){return (b.t-a.t)||(a.i-b.i)});/* 同会话列表：按最后一条消息的时间排 */
   var ov=document.getElementById('fw-pick');
   if(!ov){ov=document.createElement('div');ov.id='fw-pick';ov.hidden=true;ov.innerHTML='<div class="fw-mask"></div><div class="fw-win" role="dialog"><div class="fw-wh"></div><div class="fw-wl"></div><div class="fw-sb"><i></i></div></div>';
     document.body.appendChild(ov);ov.querySelector('.fw-mask').addEventListener('click',_fwPickClose);ov.querySelector('.fw-wl').addEventListener('scroll',_fwSbM,{passive:true})}
   ov.querySelector('.fw-wh').textContent=_FW_T.pick;var wl=ov.querySelector('.fw-wl');wl.innerHTML='';
   L.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='fw-fr';var a=document.createElement('span');a.className='fw-ava';try{setAvaEl(a,x.c.avatar,cfgName(x.c))}catch(e){}
-    var nm=document.createElement('span');nm.className='fw-nm';nm.textContent=cfgName(x.c);b.appendChild(a);b.appendChild(nm);b.addEventListener('click',function(){_fwdGoM(x.c,(gm&&gm.indexOf(x.c.id)>=0)?_fwGrpInM(f):f)});wl.appendChild(b)});
+    var nm=document.createElement('span');nm.className='fw-nm';nm.textContent=(x.c&&x.c._group?'群聊 · ':'')+cfgName(x.c);b.appendChild(a);b.appendChild(nm);b.addEventListener('click',function(){_fwdGoM(x.c,(gm&&gm.indexOf(x.c.id)>=0)?_fwGrpInM(f):f)});wl.appendChild(b)});
   wl.scrollTop=0;ov.hidden=false;_fwSbM();_fwPillsQ()}
 function _fwSbM(){/* 好友多了要看得出能滑：自己画一条细滚动条（手机上系统的滚动条常常不显示） */var ov=document.getElementById('fw-pick');if(!ov||ov.hidden)return;var wl=ov.querySelector('.fw-wl'),sb=ov.querySelector('.fw-sb'),th=sb&&sb.firstChild;if(!wl||!th)return;
   var sh=wl.scrollHeight,ch=wl.clientHeight;if(sh<=ch+2){sb.style.display='none';return}sb.style.display='';var H=Math.max(20,ch-16),t=Math.max(24,Math.round(H*ch/sh));

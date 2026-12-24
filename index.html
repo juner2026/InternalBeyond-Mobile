@@ -38097,7 +38097,7 @@ function _blCss(cfg,scope){scope=scope||'';
     var br=S==='u'?(_rr[0]+'px '+_rr[1]+'px '+(_tOn?4:_rr[2])+'px '+_rr[3]+'px'):(_rr[0]+'px '+_rr[1]+'px '+_rr[2]+'px '+(_tOn?4:_rr[3])+'px');
     var css=sel+'{border-radius:'+br+'!important;max-width:100%!important;padding:'+s.py+'px '+s.px+'px!important;font-size:'+s.ts+'rem!important;';
     if(s.tc)css+='color:'+s.tc+'!important;';
-    if(s.tc)css+=sel+' .m-text,'+sel+' .mdr,'+sel+' .mdr p,'+sel+' .mdr li,'+sel+' .mdr strong,'+sel+' .mdr em,'+sel+' .mdr blockquote,'+sel+' .mdr h2,'+sel+' .mdr h3,'+sel+' .mdr h4,'+sel+' .mdr code{color:'+s.tc+'!important}';
+    if(s.tc)css+=sel+' .m-text,'+sel+' .mdr,'+sel+' .mdr p,'+sel+' .mdr li,'+sel+' .mdr strong,'+sel+' .mdr em,'+sel+' .mdr blockquote,'+sel+' .mdr h2,'+sel+' .mdr h3,'+sel+' .mdr h4,'+sel+' .mdr code,'+sel+' .ib-say,'+sel+' .m-quote b{color:'+s.tc+'!important}';
     if(s.bg&&s.bg2)css+='background:linear-gradient('+(s.bga||135)+'deg,'+_blRgba(s.bg,s.bgo)+','+_blRgba(s.bg2,s.bgo)+')!important;';else if(s.bg)css+='background:'+_blRgba(s.bg,s.bgo)+'!important;';/* bg2 给出即双色渐变 */
     if(s.bc)css+='border-color:'+_blRgba(s.bc,s.bo)+'!important;';
     css+='border-width:'+s.bw+'px!important;';

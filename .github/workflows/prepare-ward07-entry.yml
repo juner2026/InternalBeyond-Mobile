@@ -1,0 +1,35 @@
+name: Prepare Ward VII mailbox entry
+on:
+  push:
+    branches: [fix/astra-cabinet-ward07-1226]
+    paths: [.github/workflows/prepare-ward07-entry.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate scripts and simulated mailbox
+        run: |
+          set -eu
+          node --check scripts/add-ward07-entry.mjs
+          for file in assets/cabinet/*.js assets/ward07/*.js; do node --check "$file"; done
+          node scripts/test-ward07-mail.mjs
+      - name: Install and verify isolated entry
+        run: |
+          set -eu
+          node scripts/add-ward07-entry.mjs
+          node scripts/add-ward07-entry.mjs --write
+          node scripts/add-ward07-entry.mjs
+          if git diff --quiet -- index.html; then exit 0; fi
+          test "$(git diff --name-only)" = index.html
+          git diff --check -- index.html
+          added=$(git diff --numstat -- index.html | cut -f1)
+          removed=$(git diff --numstat -- index.html | cut -f2)
+          test "$added" -gt 0
+          test "$added" -le 70
+          test "$removed" -eq 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Connect Ward VII to the native IB mailbox" -- index.html
+          git push origin HEAD:refs/heads/fix/astra-cabinet-ward07-1226

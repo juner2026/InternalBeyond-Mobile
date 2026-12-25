@@ -8,8 +8,10 @@
       const overrides=/^[ \t]*(?::root\s*\{\s*--font\s*:\s*var\(--ib-serif|body,button,dialog\s*\{\s*font-family\s*:\s*var\(--ib-serif|small,\.tag small,#quality61\s*\{|\.kicker,#number\s*\{\s*font-family\s*:\s*var\(--ib-disp|header\s*\{\s*padding-top\s*:\s*10px|footer\s*\{\s*padding-bottom\s*:\s*12px|#quality61\s*\{\s*top\s*:\s*62px|#caption\s*\{\s*bottom\s*:\s*86px)[^}]*\}[ \t]*$/gm;
       return open+css.replace(overrides,"")+close;
     });
-    scene=scene.replace(/let\s+labelOpacity\s*=\s*mid\s*\*\s*\(1\s*-\s*ease\(mix\s*\*\s*3\)\)\s*\*\s*inFrame\s*;/,"let labelOpacity=mid*(wide?mix:1-ease(mix*3))*inFrame;");
-    const style="<style>.overview #caption,#quality61{display:none!important}</style>";
+    // Full overview uses only the transition progress, not exploration edge fading.
+    // The scene still owns its clean-mode and pointer-event guards.
+    scene=scene.replace(/let\s+labelOpacity\s*=\s*mid\s*\*\s*\(1\s*-\s*ease\(mix\s*\*\s*3\)\)\s*\*\s*inFrame\s*;/,"let labelOpacity=wide?mix:mid*(1-ease(mix*3))*inFrame;");
+    const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}header #mode{translate:calc(0px - clamp(44px,12vw,64px)) 0}}</style>";
     return scene.replace(/<\/head\s*>/i,function(end){return style+end;});
   }
   function savedQuality(){try{const v=localStorage.getItem(qualityKey);if(v!==null)return Number(v);}catch(e){}}

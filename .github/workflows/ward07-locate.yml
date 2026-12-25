@@ -1,4 +1,4 @@
-name: Ward07 mail inspection
+name: Ward07 native mail contracts
 on:
   push:
     branches: [fix/astra-cabinet-ward07-1226]
@@ -11,12 +11,26 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Validate scripts and locate mail symbols
+      - name: Extract selected application source only
         run: |
           set -e
           for f in assets/cabinet/*.js; do node --check "$f"; done
-          python3 -c "import re,pathlib; lines=pathlib.Path(\"index.html\").read_text().splitlines(); rx=re.compile(r\"[a-zA-Z0-9_]*(?:mail|letter|inbox|postbox|envelope|correspond)[a-zA-Z0-9_]*|信箱|请求来信|转发信件|寄信|收信|写信|来信|IBCabinetSettings\",re.I); out=[str(i)+\": \"+\", \".join(dict.fromkeys(m[:70] for m in rx.findall(s))) for i,s in enumerate(lines,1) if rx.search(s)]; pathlib.Path(\"ward07-locations.txt\").write_text(chr(10).join(out[:500]))"
-          git add -- ward07-locations.txt
+          python3 - <<"PY"
+          import re
+          from pathlib import Path
+          src=Path("index.html").read_text(encoding="utf-8").splitlines()
+          ranges=[(6320,6342),(11903,11916),(18149,18165),(18189,18239),(18245,18285),(18300,18355),(18472,18481),(18574,18586)]
+          out=[]
+          for start,end in ranges:
+              out.append("## "+str(start))
+              for i in range(start,end+1):
+                  s=src[i-1].strip()
+                  if not s:continue
+                  if re.search(r"api[_-]?key|secret|password|bearer|access.token|data:image|[A-Za-z0-9+/]{65}",s,re.I):continue
+                  out.append(str(i)+" | "+s[:550])
+          Path("ward07-native-contracts.txt").write_text(chr(10).join(out),encoding="utf-8")
+          PY
+          git add -- ward07-native-contracts.txt
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record Ward07 native mail symbol locations" -- ward07-locations.txt
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record selected Ward07 native integration contracts" -- ward07-native-contracts.txt
           git push origin HEAD:refs/heads/fix/astra-cabinet-ward07-1226

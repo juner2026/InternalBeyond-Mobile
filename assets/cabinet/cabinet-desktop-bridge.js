@@ -32,29 +32,45 @@
     function launch(key){
       const b=discover().get(key);
       if(!enabled(b))return false;
-      close(); b.click(); options.onNavigate?.(key); return true;
+      close();b.click();options.onNavigate?.(key);return true;
     }
-    function index(){
+    function index(config={}){
       if(menu?.open)return;
       menu?.remove();
       menu=document.createElement("dialog");
       if(typeof menu.showModal!=="function"){menu=null;return;}
       menu.id="ib-cabinet-index";
-      menu.setAttribute("aria-label","应用目录");
-      menu.style.cssText="margin:auto;width:min(86vw,420px);max-height:74vh;overflow:auto;padding:18px;border-radius:18px";
-      const grid=document.createElement("div");
-      grid.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px";
-      function add(label,action){
-        const b=document.createElement("button");
-        b.type="button";b.textContent=label;b.style.minHeight="44px";
-        b.addEventListener("click",action);grid.append(b);
+      menu.dataset.sceneTheme=config.night===true?"night":"day";
+      menu.setAttribute("aria-labelledby","cab-index-title");
+      menu.setAttribute("aria-describedby","cab-index-sub");
+      function el(tag,cls,parent,text){
+        const n=document.createElement(tag);
+        if(cls)n.className=cls;
+        if(text)n.textContent=text;
+        parent.append(n);return n;
       }
-      for(const {key,label} of applications())add(label,function(){launch(key);});
-      add("切回原生桌面",function(){close();window.IBCabinetSettings?.select("original");});
-      add("返回",close);
-      menu.append(grid);document.body.append(menu);
-      menu.addEventListener("close",function(){options.onMenu?.(false);});
-      menu.showModal();options.onMenu?.(true);
+      function button(label,action,parent,cls){
+        const b=el("button",cls,parent,label);b.type="button";b.addEventListener("click",action);return b;
+      }
+      const head=el("div","cab-index-head",menu);
+      const title=el("h2","cab-index-title",head,"Index");title.id="cab-index-title";title.lang="fr";
+      el("p","cab-index-sub",head,"珍奇秘藏室 · 目录").id="cab-index-sub";
+      const dismiss=button("×",close,head,"cab-index-close");dismiss.setAttribute("aria-label","关闭目录");dismiss.setAttribute("autofocus","");
+      if(typeof config.setQuality==="function"){
+        const field=el("fieldset","cab-quality",menu);el("legend",null,field,"场景画质");
+        const group=el("div","cab-quality-group",field);
+        const choices=[];
+        function highlight(value){choices.forEach(function(b,i){b.setAttribute("aria-pressed",String(i===value));});}
+        ["流畅","高清","极清"].forEach(function(label,i){choices.push(button(label,function(){if(config.setQuality(i)!==false)highlight(i);},group));});
+        highlight(config.quality);
+      }
+      const grid=el("div","cab-index-grid",menu);
+      for(const {key,label} of applications())button(label,function(){launch(key);},grid);
+      button("切回原生桌面",function(){close();window.IBCabinetSettings?.select("original");},grid);
+      button("返回",close,grid);
+      const opened=menu;
+      opened.addEventListener("close",function(){if(menu===opened)options.onMenu?.(false);});
+      document.body.append(opened);opened.showModal();options.onMenu?.(true);
     }
     function open(i){if(Number.isInteger(i) && routes[i] && !launch(routes[i]))index();}
     return {applications,launch,open,index,close,get menuOpen(){return Boolean(menu?.open);},destroy(){close();menu?.remove();menu=null;}};

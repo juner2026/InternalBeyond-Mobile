@@ -15,7 +15,7 @@
     function blocked(){return Boolean(bridge.menuOpen||id("drawer")?.matches(".open")||d.querySelector("dialog[open]"));}
     function present(show){
       const on=show?!blocked():false;
-      const nodes=[id("topbar"),id("dock")||d.querySelector("nav.dock,.bottom-dock"),id("dw-wx"),id("hc-wx")].filter(Boolean);
+      const nodes=[id("topbar"),id("dock")||d.querySelector("nav.dock,.bottom-dock"),id("dw-wx"),id("hc-wx"),id("theme-drop")].filter(Boolean);
       mark(section,"ib-cabinet-v13-visible",Boolean(show));
       for(const n of last)if(!nodes.includes(n))mark(n,cls,false);
       last=nodes;nodes.forEach(function(n){mark(n,cls,Boolean(show));});

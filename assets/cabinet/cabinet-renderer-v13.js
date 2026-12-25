@@ -10,36 +10,27 @@
     });
     // Original artwork order alternates right/left. Only the labels leave projection in overview.
     scene=scene.replace(/let\s+labelOpacity\s*=\s*mid\s*\*\s*\(1\s*-\s*ease\(mix\s*\*\s*3\)\)\s*\*\s*inFrame\s*;/,"let labelOpacity=wide?mix:mid*(1-ease(mix*3))*inFrame;");
-    scene=scene.replace(/o\.tag\.className\s*=\s*\u0027tag \u0027\s*\+\s*\(x\s*>\s*W\s*\*\s*\.5\s*\?\s*\u0027left\u0027\s*:\s*\u0027right\u0027\s*\)\s*;\s*let\s+show\s*=\s*!clean\s*&&\s*labelOpacity\s*>\s*\.03\s*;\s*o\.tag\.hidden\s*=\s*!show\s*;\s*if\s*\(show\)\s*\{\s*o\.tag\.style\.top\s*=\s*y\s*\+\s*\u0027px\u0027\s*;/, "o.tag.className=\u0027tag \u0027+(wide?(o.i%2?\u0027left\u0027:\u0027right\u0027):(x>W*.5?\u0027left\u0027:\u0027right\u0027));let show=!clean&&labelOpacity>.03;o.tag.hidden=!show;if(show){o.tag.style.top=(wide?H*(.23+Math.floor(o.i/2)*.11):y)+\u0027px\u0027;");
-    const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}header #mode{translate:calc(0px - clamp(44px,12vw,64px)) 0}}</style>";
-    return scene.replace(/<\/head\s*>/i,function(end){return style+end;});
+    scene=scene.replace(/o\.tag\.className\s*=\s*\u0027tag \u0027\s*\+\s*\(x\s*\u003e\s*W\s*\*\s*\.5\s*\?\s*\u0027left\u0027\s*:\s*\u0027right\u0027\s*\)\s*;\s*let\s+show\s*=\s*!clean\s*\u0026\u0026\s*labelOpacity\s*\u003e\s*\.03\s*;\s*o\.tag\.hidden\s*=\s*!show\s*;\s*if\s*\(show\)\s*\{\s*o\.tag\.style\.top\s*=\s*y\s*\+\s*\u0027px\u0027\s*;/, "o.tag.className=\u0027tag \u0027+(wide?(o.i%2?\u0027left\u0027:\u0027right\u0027):(x\u003eW*.5?\u0027left\u0027:\u0027right\u0027));let show=!clean\u0026\u0026labelOpacity\u003e.03;o.tag.hidden=!show;if(show){o.tag.style.top=(wide?H*(.23+Math.floor(o.i/2)*.11):y)+\u0027px\u0027;");
+    // V1.1 packs send Index through the scene runtime; include the actual theme at click time.
+    scene=scene.replace(/\bindex\s*\(\s*\)\s*\{\s*send\(\s*(["\u0027])index\1\s*\)\s*;?\s*\}/,"index(){send(\"index\",document.body.classList.contains(\"night\"));}");
+    const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}}</style>";
+    return scene.replace(/\u003c\/head\s*\u003e/i,function(end){return style+end;});
   }
   function savedQuality(){try{const v=localStorage.getItem(qualityKey);if(v!==null)return Number(v);}catch(e){}}
   function create(o){
     let current=null,closed=false;
     function send(s,type,value){s.frame.contentWindow?.postMessage({channel,type,value},"*");}
     function setQuality(s,value){
-      if(s!==current||![0,1,2].includes(value))return;
+      if(s!==current||![0,1,2].includes(value))return false;
       s.quality=value;
       try{localStorage.setItem(qualityKey,String(value));}catch(e){}
-      o.saveQuality?.(value);
+      o.saveQuality?.(value);return true;
     }
-    function index(s){
-      o.index();
-      const menu=document.getElementById("ib-cabinet-index");
-      if(!menu?.open||menu.querySelector("[data-cabinet-quality]"))return;
-      const label=document.createElement("label"), select=document.createElement("select");
-      label.style.cssText="display:block;margin:0 0 12px";
-      label.dataset.cabinetQuality="1";label.textContent="场景画质 ";
-      ["流畅","高清","极清"].forEach(function(name,i){
-        const item=document.createElement("option");item.textContent=name;item.value=String(i);select.append(item);
-      });
-      select.value=String(s.quality);
-      select.addEventListener("change",function(){
-        if(s!==current)return;
-        const value=Number(select.value);setQuality(s,value);send(s,"quality",value);
-      });
-      label.append(select);menu.prepend(label);
+    function index(s,night){
+      o.index({night:night===true,quality:s.quality,setQuality:function(value){
+        if(!setQuality(s,value))return false;
+        send(s,"quality",value);return true;
+      }});
     }
     function refresh(){
       const s=current;
@@ -78,14 +69,14 @@
       }
       if(!s.active||document.hidden||!o.visible()||o.blocked?.())return;
       if(type==="open" && Number.isInteger(value) && value>=0 && value<12)o.open(value);
-      if(type==="index")index(s);
+      if(type==="index")index(s,value);
       if(type==="quality")setQuality(s,value);
     }
     async function start(pack){
       if(closed)throw Error("加载器已关闭");
       stop();
       const {scene}=window.IBCabinetStore.validate(pack);
-      const head=/<head\s*>/i;
+      const head=/\u003chead\s*\u003e/i;
       if(!head.test(scene))throw Error("场景页面结构不兼容");
       const policy=document.createElement("meta");
       policy.httpEquiv="Content-Security-Policy";

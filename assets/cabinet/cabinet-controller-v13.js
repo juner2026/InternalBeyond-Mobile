@@ -13,7 +13,7 @@
     const bridge=B.create({onMenu:refresh,onNavigate:function(){refresh();requestAnimationFrame(refresh);}});
     const ui=U.create(card,id("gd-opts"),{original:function(){state.original();},activate,importFile:change,remove:function(){return change(null);},index:function(){bridge.index();},launch:function(k){bridge.launch(k);},toggleChrome:function(i){view.toggle(i);refresh();}});
     const view=V.create(page,section,desk,bridge,ui);
-    const renderer=R.create({visible:view.visible,blocked:view.blocked,present:view.present,open:function(i){bridge.open(i);},index:function(){bridge.index();},failed:function(m){state.failed(m);}});
+    const renderer=R.create({visible:view.visible,blocked:view.blocked,present:view.present,open:function(i){bridge.open(i);},index:function(config){bridge.index(config);},failed:function(m){state.failed(m);}});
     const state=T.create(S,renderer,function(text,busy,on){ui.status(text,busy||writing,on);},function(){bridge.close();});
     async function change(file){
       if(writing)return;

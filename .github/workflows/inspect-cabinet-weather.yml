@@ -1,4 +1,4 @@
-name: Inspect Cabinet host weather
+name: Identify Cabinet host weather button
 on:
   push:
     branches: [fix/cabinet-aligned-rows-weather-1225]
@@ -11,24 +11,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Check renderer and identify weather control
+      - name: Identify weather elements
         run: |
           node --check assets/cabinet/cabinet-renderer-v13.js
           python3 - <<"PY"
           from pathlib import Path
           import re
           source = Path("index.html").read_text(encoding="utf-8")
-          out = ["Renderer syntax check passed."]
-          for term in ("天气|气象", "weather|open-meteo", "cloud[-_ ]?moon|moon[-_ ]?cloud", "topbar", "weathercode"):
-              matches = list(re.finditer(term, source, re.I))
-              out.append(f"{term}: {len(matches)} matches")
-              for m in matches[:24]:
-                  snippet = source[max(0, m.start()-95):m.end()+130]
-                  if not re.search(r"[a-zA-Z0-9+/]{48}", snippet):
-                      out.append(re.sub(r"\s+", " ", snippet))
-          Path("cabinet-host-weather-inspection.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
+          out = []
+          for term in (r"\bid=[\x22\x27](?:topbar|[\w-]*wx[\w-]*)[\x22\x27]", r"(?:function\s+_wxPaint\b|\b_wxPaint\s*=)", r"\.(?:hc-wx|tb-wx)\b"):
+              for hit in list(re.finditer(term, source, re.I))[:18]:
+                  snippet = source[max(0, hit.start()-85):hit.end()+220]
+                  out.append(re.sub(r"\s+", " ", snippet))
+          Path("cabinet-host-weather-inspection.txt").write_text("\n".join(out)+"\n", encoding="utf-8")
           PY
           git add -- cabinet-host-weather-inspection.txt
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record host weather control inspection" -- cabinet-host-weather-inspection.txt
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Identify exact host weather button selectors" -- cabinet-host-weather-inspection.txt
           git push origin HEAD:refs/heads/fix/cabinet-aligned-rows-weather-1225

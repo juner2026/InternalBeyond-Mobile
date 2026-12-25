@@ -1,0 +1,41 @@
+name: Check Cabinet preview and locate host controls
+on:
+  push:
+    branches: [fix/cabinet-index-weather-chat-preview]
+    paths: [.github/workflows/cabinet-host-locate.yml]
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check syntax and locate integrations
+        run: |
+          set -e
+          for file in assets/cabinet/*.js; do node --check "$file"; done
+          python3 - <<"PY"
+          from pathlib import Path
+          import re
+          text = Path("index.html").read_text(encoding="utf-8")
+          terms = (r"_wxPaint|dw-wx|hc-wx|tb-wx", r"天气|cloud[-_ ]?moon|(?:weather|wx)[-_]?(?:float|fab|button|widget)", r"群聊|私聊|群组", r"app:chat|openGroup|groupChat|sb-frdapp", r"模型配置|sb-setapp")
+          lines = ["Cabinet JavaScript syntax checks passed."]
+          for term in terms:
+              lines.append("\n## " + term)
+              seen = set()
+              for hit in re.finditer(term, text, re.I):
+                  a, b = hit.span()
+                  chunk = re.sub(r"\s+", " ", text[max(0, a-100):b+160])
+                  if chunk in seen or re.search(r"[A-Za-z0-9+/]{40}|password|secret|bearer|api[_-]?key|token", chunk, re.I):
+                      continue
+                  seen.add(chunk)
+                  lines.append(str(text.count("\n", 0, a)+1) + ": " + chunk)
+                  if len(seen) == 24:
+                      break
+          Path("cabinet-host-locate.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
+          PY
+          git add -- cabinet-host-locate.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record Cabinet host control locations" -- cabinet-host-locate.txt
+          git push origin HEAD:refs/heads/fix/cabinet-index-weather-chat-preview

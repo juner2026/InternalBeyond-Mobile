@@ -1,6 +1,7 @@
 /* Le Cabinet: optional desktop interface. Preserve upstream notices. */
 (function(){
   "use strict";
+  const featured=[["对话","记忆","社交圈","信箱","日志","日程表"],["应用","工作区","共读间","收藏夹","相册","音乐"]];
   function create(card,opts,a){
     const d=card.ownerDocument;
     function el(tag,p,cls){const n=d.createElement(tag);if(cls)n.className=cls;p.append(n);return n;}
@@ -19,26 +20,26 @@
     const nav=el("nav",d.body);nav.id="ib-cabinet-shortcuts";nav.hidden=true;
     nav.setAttribute("aria-label","圣诞树桌面应用");
     const sides=[el("div",nav,"cab-side cab-left"),el("div",nav,"cab-side cab-right")];
-    const tools=el("div",nav,"cab-tools"), names=["顶栏","底栏"];
-    const toggles=names.map(function(n,i){return btn(tools,"隐藏"+n,function(){a.toggleChrome(i);});});
-    btn(tools,"目录",function(){a.index();});
+    btn(el("div",nav,"cab-tools"),"目录",function(){a.index();});
     let signature;
     function status(text,busy,active){
-      hint.textContent=text;
+      if(hint.textContent!==text)hint.textContent=text;
       for(const b of [tree,load,remove])b.disabled=busy;
       for(const [b,on] of [[original,!active],[tree,active]]){b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));}
     }
-    function present(on,apps,nodes,hide){
+    function present(on,apps){
       if(nav.hidden===on)nav.hidden=!on;
       if(!on)return;
-      toggles.forEach(function(b,i){
-        if(b.hidden===Boolean(nodes[i]))b.hidden=!nodes[i];
-        const label=(hide[i]?"显示":"隐藏")+names[i];if(b.textContent!==label)b.textContent=label;
-      });
       const next=JSON.stringify(apps);if(next===signature)return;
-      signature=next;sides.forEach(function(n){n.replaceChildren();});
-      const half=Math.ceil(apps.length/2);
-      apps.forEach(function(app,i){btn(sides[i< half?0:1],app.label,function(){a.launch(app.key);});});
+      signature=next;
+      const labels=new Map(apps.map(function(app){return [app.label,app];}));
+      sides.forEach(function(side,i){
+        side.replaceChildren();
+        featured[i].forEach(function(label,j){
+          const app=labels.get(label);if(!app)return;
+          const b=btn(side,app.label,function(){a.launch(app.key);});b.style.gridRow=String(j+1);
+        });
+      });
     }
     return {status,present,destroy:function(){nav.remove();row.remove();}};
   }

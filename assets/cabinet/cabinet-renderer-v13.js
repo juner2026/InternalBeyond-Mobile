@@ -8,9 +8,9 @@
       const overrides=/^[ \t]*(?::root\s*\{\s*--font\s*:\s*var\(--ib-serif|body,button,dialog\s*\{\s*font-family\s*:\s*var\(--ib-serif|small,\.tag small,#quality61\s*\{|\.kicker,#number\s*\{\s*font-family\s*:\s*var\(--ib-disp|header\s*\{\s*padding-top\s*:\s*10px|footer\s*\{\s*padding-bottom\s*:\s*12px|#quality61\s*\{\s*top\s*:\s*62px|#caption\s*\{\s*bottom\s*:\s*86px)[^}]*\}[ \t]*$/gm;
       return open+css.replace(overrides,"")+close;
     });
-    // Full overview uses only the transition progress, not exploration edge fading.
-    // The scene still owns its clean-mode and pointer-event guards.
+    // Original artwork order alternates right/left. Only the labels leave projection in overview.
     scene=scene.replace(/let\s+labelOpacity\s*=\s*mid\s*\*\s*\(1\s*-\s*ease\(mix\s*\*\s*3\)\)\s*\*\s*inFrame\s*;/,"let labelOpacity=wide?mix:mid*(1-ease(mix*3))*inFrame;");
+    scene=scene.replace(/o\.tag\.className\s*=\s*\u0027tag \u0027\s*\+\s*\(x\s*>\s*W\s*\*\s*\.5\s*\?\s*\u0027left\u0027\s*:\s*\u0027right\u0027\s*\)\s*;\s*let\s+show\s*=\s*!clean\s*&&\s*labelOpacity\s*>\s*\.03\s*;\s*o\.tag\.hidden\s*=\s*!show\s*;\s*if\s*\(show\)\s*\{\s*o\.tag\.style\.top\s*=\s*y\s*\+\s*\u0027px\u0027\s*;/, "o.tag.className=\u0027tag \u0027+(wide?(o.i%2?\u0027left\u0027:\u0027right\u0027):(x>W*.5?\u0027left\u0027:\u0027right\u0027));let show=!clean&&labelOpacity>.03;o.tag.hidden=!show;if(show){o.tag.style.top=(wide?H*(.23+Math.floor(o.i/2)*.11):y)+\u0027px\u0027;");
     const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}header #mode{translate:calc(0px - clamp(44px,12vw,64px)) 0}}</style>";
     return scene.replace(/<\/head\s*>/i,function(end){return style+end;});
   }

@@ -3,6 +3,7 @@
   "use strict";
   if(window.IBCabinetBridge)return;
   const routes="chat friends chat beyond memory gallery blog calendar player set set store".split(" ");
+  const chatTabs={0:{section:"sec-chat-list",label:"对话"},2:{section:"sec-chat-grp",label:"群聊"}};
   const ids={friends:"sb-frdapp",calendar:"sb-calapp",player:"sb-musicapp",set:"sb-setapp",store:"sb-appstore",fav:"sb-favapp"};
   function create(options={}){
     let menu=null;
@@ -29,10 +30,25 @@
       return list;
     }
     function close(){if(menu?.open)menu.close();}
-    function launch(key){
+    function selectChatTab(tab){
+      const page=document.getElementById("page-chat");
+      const section=document.getElementById(tab.section);
+      if(!page?.classList.contains("active")||!section||!page.contains(section))return false;
+      if(section.classList.contains("on"))return true;
+      const button=Array.from(document.querySelectorAll("#dock button.dock-i")).find(function(b){
+        return enabled(b) && b.querySelector("span")?.textContent.trim()===tab.label;
+      });
+      if(!button)return false;
+      // Let IB update its section state, dock selection and scroll position.
+      button.click();
+      return section.classList.contains("on");
+    }
+    function launch(key,chatTab){
       const b=discover().get(key);
       if(!enabled(b))return false;
-      close();b.click();options.onNavigate?.(key);return true;
+      close();b.click();
+      if(chatTab && !selectChatTab(chatTab))requestAnimationFrame(function(){selectChatTab(chatTab);});
+      options.onNavigate?.(key);return true;
     }
     function index(config={}){
       if(menu?.open)return;
@@ -72,7 +88,7 @@
       opened.addEventListener("close",function(){if(menu===opened)options.onMenu?.(false);});
       document.body.append(opened);opened.showModal();options.onMenu?.(true);
     }
-    function open(i){if(Number.isInteger(i) && routes[i] && !launch(routes[i]))index();}
+    function open(i){if(Number.isInteger(i) && routes[i] && !launch(routes[i],chatTabs[i]))index();}
     return {applications,launch,open,index,close,get menuOpen(){return Boolean(menu?.open);},destroy(){close();menu?.remove();menu=null;}};
   }
   window.IBCabinetBridge=Object.freeze({create});

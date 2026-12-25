@@ -1,0 +1,28 @@
+name: Prepare Christmas desktop entry
+on:
+  push:
+    branches: [feature/christmas-tree-desktop]
+    paths: [.github/workflows/prepare-christmas-desktop.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check and apply the entry patch
+        shell: bash
+        run: |
+          for file in assets/cabinet/*.js; do node --check "$file"; done
+          node scripts/add-cabinet-entry.mjs
+          node scripts/add-cabinet-entry.mjs --write
+          if git diff --quiet -- index.html; then exit 0; fi
+          test "$(git diff --name-only)" = index.html
+          git diff --check -- index.html
+          read -r added removed path < <(git diff --numstat -- index.html)
+          test "$added" -gt 0
+          test "$removed" = 0
+          test "$path" = index.html
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Connect the optional Christmas desktop to IB" -- index.html
+          git push origin HEAD:refs/heads/feature/christmas-tree-desktop

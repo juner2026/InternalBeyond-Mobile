@@ -1,5 +1,5 @@
-import {readFileSync,writeFileSync,statSync,renameSync,unlinkSync} from `node:fs`;
-import {Script} from `node:vm`;
+import {readFileSync,writeFileSync,statSync,renameSync,unlinkSync} from "node:fs";
+import {Script} from "node:vm";
 const root=new URL(`../`,import.meta.url);
 const file=new URL(`index.html`,root);
 const source=readFileSync(file,`utf8`);
@@ -31,7 +31,7 @@ for(const symbol of [`_favAddLetterM`,`_ltrFwdM`,`_getLetterPostal`,`_nmByIdM`,`
 }
 if(source.includes(entry)||source.includes(marker)){
  if(count(source,entry)===1?count(source,hook)===1:false){console.log(`Ward VII already installed`);process.exit(0);}
- throw Error(`Partial Ward VII installation; manual review required`);
+ throw Error(`Partial Ward VII installation`);
 }
 if(source.includes(begin)||source.includes(end)||paths.some(function(p){return source.includes(p);}))throw Error(`Conflicting Ward VII entry`);
 const body=lt+`/body`+gt;
@@ -39,7 +39,7 @@ const at=source.toLowerCase().lastIndexOf(body);
 if(at===-1||source.slice(at+body.length).trim().toLowerCase()!==lt+`/html`+gt)throw Error(`Unexpected document ending`);
 const result=(source.slice(0,at)+entry+nl+source.slice(at)).replace(anchor,anchor+nl+hook+nl);
 if(result.replace(entry+nl,``).replace(nl+hook+nl,``)!==source)throw Error(`Unexpected source change`);
-if(!write){console.log(`Dry run: verified inline native hook and `+paths.length+` scripts`);process.exit(0);}
+if(!write){console.log(`Dry run passed`);process.exit(0);}
 const temp=new URL(`.index.ward07.tmp`,root);
 writeFileSync(temp,result,{flag:`wx`,mode:statSync(file).mode});
 try{

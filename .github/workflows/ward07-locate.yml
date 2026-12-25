@@ -1,36 +1,21 @@
-name: Ward07 native mail contracts
+name: Ward07 integration checks
 on:
   push:
     branches: [fix/astra-cabinet-ward07-1226]
-    paths: [.github/workflows/ward07-locate.yml]
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  locate:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Extract selected application source only
+        with:
+          persist-credentials: false
+      - name: Check Cabinet and Ward07 JavaScript
         run: |
           set -e
-          for f in assets/cabinet/*.js; do node --check "$f"; done
-          python3 - <<"PY"
-          import re
-          from pathlib import Path
-          src=Path("index.html").read_text(encoding="utf-8").splitlines()
-          ranges=[(6320,6342),(11903,11916),(18149,18165),(18189,18239),(18245,18285),(18300,18355),(18472,18481),(18574,18586)]
-          out=[]
-          for start,end in ranges:
-              out.append("## "+str(start))
-              for i in range(start,end+1):
-                  s=src[i-1].strip()
-                  if not s:continue
-                  if re.search(r"api[_-]?key|secret|password|bearer|access.token|data:image|[A-Za-z0-9+/]{65}",s,re.I):continue
-                  out.append(str(i)+" | "+s[:550])
-          Path("ward07-native-contracts.txt").write_text(chr(10).join(out),encoding="utf-8")
-          PY
-          git add -- ward07-native-contracts.txt
-          if git diff --cached --quiet; then exit 0; fi
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record selected Ward07 native integration contracts" -- ward07-native-contracts.txt
-          git push origin HEAD:refs/heads/fix/astra-cabinet-ward07-1226
+          for file in assets/cabinet/*.js assets/ward07/*.js; do node --check "$file"; done
+      - name: Verify synthetic mailbox operations
+        run: node scripts/test-ward07-mail.mjs

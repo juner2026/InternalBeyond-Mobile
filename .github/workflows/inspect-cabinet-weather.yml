@@ -11,20 +11,22 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Check renderer and identify host controls
+      - name: Check renderer and identify weather control
         run: |
           node --check assets/cabinet/cabinet-renderer-v13.js
-          python3 - <<\"PY\"
+          python3 - <<"PY"
           from pathlib import Path
           import re
-          source = Path('index.html').read_text(encoding='utf-8')
-          out = ['Renderer syntax check passed.']
-          for term in (r'天气|气象', r'weather|open-meteo', r'cloud[-_ ]?moon|moon[-_ ]?cloud', r'id\s*=\s*[\x22\x27]topbar', r'weather|topbar'):
+          source = Path("index.html").read_text(encoding="utf-8")
+          out = ["Renderer syntax check passed."]
+          for term in ("天气|气象", "weather|open-meteo", "cloud[-_ ]?moon|moon[-_ ]?cloud", "topbar", "weathercode"):
               matches = list(re.finditer(term, source, re.I))
-              out.append(f'\n{term}: {len(matches)} matches')
-              for m in matches[:35]:
-                  out.append(f'{m.start()}: ' + re.sub(r'\s+', ' ', source[max(0,m.start()-130):m.end()+170]))
-          Path('cabinet-host-weather-inspection.txt').write_text('\n'.join(out) + '\n', encoding='utf-8')
+              out.append(f"{term}: {len(matches)} matches")
+              for m in matches[:24]:
+                  snippet = source[max(0, m.start()-95):m.end()+130]
+                  if not re.search(r"[a-zA-Z0-9+/]{48}", snippet):
+                      out.append(re.sub(r"\s+", " ", snippet))
+          Path("cabinet-host-weather-inspection.txt").write_text("\n".join(out) + "\n", encoding="utf-8")
           PY
           git add -- cabinet-host-weather-inspection.txt
           if git diff --cached --quiet; then exit 0; fi

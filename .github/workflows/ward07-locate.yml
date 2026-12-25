@@ -1,0 +1,21 @@
+name: Ward07 integration checks
+on:
+  push:
+    branches: [fix/astra-cabinet-ward07-1226]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check Cabinet and Ward07 JavaScript
+        run: |
+          set -e
+          for file in assets/cabinet/*.js assets/ward07/*.js; do node --check "$file"; done
+      - name: Verify synthetic mailbox operations
+        run: node scripts/test-ward07-mail.mjs

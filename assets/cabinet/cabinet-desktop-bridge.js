@@ -39,7 +39,6 @@
         return enabled(b) && b.querySelector("span")?.textContent.trim()===tab.label;
       });
       if(!button)return false;
-      // Let IB update its section state, dock selection and scroll position.
       button.click();
       return section.classList.contains("on");
     }
@@ -59,6 +58,7 @@
       menu.dataset.sceneTheme=config.night===true?"night":"day";
       menu.setAttribute("aria-labelledby","cab-index-title");
       menu.setAttribute("aria-describedby","cab-index-sub");
+      menu.addEventListener("click",function(event){event.stopPropagation();});
       function el(tag,cls,parent,text){
         const n=document.createElement(tag);
         if(cls)n.className=cls;
@@ -82,7 +82,7 @@
       }
       const grid=el("div","cab-index-grid",menu);
       for(const {key,label} of applications())button(label,function(){launch(key);},grid);
-      button("切回原生桌面",function(){close();window.IBCabinetSettings?.select("original");},grid);
+      // Desktop preference changes belong exclusively to Visual settings.
       button("返回",close,grid);
       const opened=menu;
       opened.addEventListener("close",function(){if(menu===opened)options.onMenu?.(false);});

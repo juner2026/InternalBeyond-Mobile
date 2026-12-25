@@ -18147,6 +18147,28 @@ async function deleteDemoLetterM(){
   loadLettersM();toast('示例信件已删除');
 }
 async function loadLettersM(){
+/* ib-ward07-native-hook */
+try {
+  const ward07Connect=function(){
+    try {
+      if(!window.IBWard07Host)return;
+      window.IBWard07Host.install({
+        getAll:function(t){if(t!=="letters")throw Error();return dbGetAll(t);},
+        get:function(t,id){if(!["letters","apiSettings"].includes(t))throw Error();return dbGet(t,id);},
+        put:function(t,v){if(t!=="apiSettings"||v?.app!=="ward07"||!v.id.startsWith("ward07_read_v1_"))throw Error();return dbPut(t,v);},
+        name:function(id,fallback){return _nmByIdM(id,fallback);},
+        postal:function(id){return _getLetterPostal(id);},
+        favorite:function(id){return _favAddLetterM(id);},
+        forward:function(id){return _ltrFwdM(id);},
+        demoId:DEMO_LETTER_ID,deletedFlag:DEMO_DELETED_FLAG,
+        userName:typeof _about!=="undefined"?_about?.name||"Seren":"Seren"
+      });
+    }catch(e){console.warn("Ward VII unavailable; native mailbox retained");}
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ward07Connect,{once:true});
+  else ward07Connect();
+}catch(e){console.warn("Ward VII initialization skipped");}
+
   try{var _lmE=$('m-letter-mat');if(_lmE&&_mp)_lmE.value=(_mp.letters&&_mp.letters.mat)||''}catch(e){}/* v312-p：写信素材回显 */
   var allEntries=[];try{allEntries=await dbGetAll('letters')}catch(e){}
   var letters=allEntries.filter(function(l){return l.id!==DEMO_DELETED_FLAG&&!l._flag&&!l.draft&&!l.userLetter});
@@ -52190,5 +52212,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/cabinet/cabinet-desktop-visibility.js"></script>
 <script src="./assets/cabinet/cabinet-controller-v13.js"></script>
 <!-- /ib-cabinet-v13-entry -->
+<!-- ib-ward07-entry -->
+<script src="./assets/ward07/ward07-raster.js"></script>
+<script src="./assets/ward07/ward07-theme.js"></script>
+<script src="./assets/ward07/ward07-store.js"></script>
+<script src="./assets/ward07/ward07-mail-adapter.js"></script>
+<script src="./assets/ward07/ward07-mail-actions.js"></script>
+<script src="./assets/ward07/ward07-pages.js"></script>
+<script src="./assets/ward07/ward07-desk.js"></script>
+<script src="./assets/ward07/ward07-typography.js"></script>
+<script src="./assets/ward07/ward07-archives.js"></script>
+<script src="./assets/ward07/ward07-reader.js"></script>
+<script src="./assets/ward07/ward07-controller.js"></script>
+<script src="./assets/ward07/ward07-host.js"></script>
+<!-- /ib-ward07-entry -->
 </body>
 </html>

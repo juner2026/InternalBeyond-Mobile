@@ -84,14 +84,18 @@ async function mount(container,host,theme){
   const sheet=el(`div`,p,`sheet`);
   el(`span`,sheet,`clip`);
   el(`div`,sheet,`micro`,`SERVICE VII · 第七通信科`);
-  for(const [key,label] of items){
-   const b=button(sheet,label,function(){action(key);});
-   Object.assign(b.style,{display:`block`,width:`100%`,textAlign:`left`});
+  function entry(label,fn){
+   const b=button(sheet,label,fn);
+   Object.assign(b.style,{display:`block`,width:`100%`,textAlign:`left`});return b;
   }
-  button(sheet,`刷新信箱`,async function(){
+  for(const [key,label] of items)entry(label,function(){action(key);});
+  const divider=el(`div`,sheet,`micro`,`RÉGLAGES · 信箱管理`);
+  divider.style.marginTop=`24px`;
+  entry(`刷新信箱`,async function(){
    try{await reload();if(sheet.isConnected)goHome();}catch(e){error(e);}
   });
-  if(typeof host.exit===`function`)button(sheet,`返回 IB 信箱`,function(){host.exit();});
+  if(typeof host.importTheme===`function`)entry(`导入私人信箱`,function(){host.importTheme();});
+  if(typeof host.exit===`function`)entry(`返回 IB 原生信箱`,function(){host.exit();});
  }
  let navigating=false;
  async function nativeForm(name){

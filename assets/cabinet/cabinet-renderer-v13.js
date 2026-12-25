@@ -13,8 +13,8 @@
     scene=scene.replace(/o\.tag\.className\s*=\s*\u0027tag \u0027\s*\+\s*\(x\s*\u003e\s*W\s*\*\s*\.5\s*\?\s*\u0027left\u0027\s*:\s*\u0027right\u0027\s*\)\s*;\s*let\s+show\s*=\s*!clean\s*\u0026\u0026\s*labelOpacity\s*\u003e\s*\.03\s*;\s*o\.tag\.hidden\s*=\s*!show\s*;\s*if\s*\(show\)\s*\{\s*o\.tag\.style\.top\s*=\s*y\s*\+\s*\u0027px\u0027\s*;/, "o.tag.className=\u0027tag \u0027+(wide?(o.i%2?\u0027left\u0027:\u0027right\u0027):(x\u003eW*.5?\u0027left\u0027:\u0027right\u0027));let show=!clean\u0026\u0026labelOpacity\u003e.03;o.tag.hidden=!show;if(show){o.tag.style.top=(wide?H*(.23+Math.floor(o.i/2)*.11):y)+\u0027px\u0027;");
     // V1.1 packs send Index through the scene runtime; include the actual theme at click time.
     scene=scene.replace(/\bindex\s*\(\s*\)\s*\{\s*send\(\s*(["\u0027])index\1\s*\)\s*;?\s*\}/,"index(){send(\"index\",document.body.classList.contains(\"night\"));}");
-    const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}header #mode{translate:calc(0px - clamp(44px,12vw,64px)) 0}}</style>";
-    return scene.replace(/<\/head\s*>/i,function(end){return style+end;});
+    const style="<style>.overview #caption,#quality61{display:none!important}@media(max-width:849.98px){#labels .tag.right{right:3.3%}}</style>";
+    return scene.replace(/\u003c\/head\s*\u003e/i,function(end){return style+end;});
   }
   function savedQuality(){try{const v=localStorage.getItem(qualityKey);if(v!==null)return Number(v);}catch(e){}}
   function create(o){
@@ -76,7 +76,7 @@
       if(closed)throw Error("加载器已关闭");
       stop();
       const {scene}=window.IBCabinetStore.validate(pack);
-      const head=/<head\s*>/i;
+      const head=/\u003chead\s*\u003e/i;
       if(!head.test(scene))throw Error("场景页面结构不兼容");
       const policy=document.createElement("meta");
       policy.httpEquiv="Content-Security-Policy";

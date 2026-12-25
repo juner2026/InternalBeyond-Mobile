@@ -1,18 +1,24 @@
-/* Le Cabinet: optional desktop controls. Preserve upstream notices. */
+/* Le Cabinet: scoped host styles. Preserve upstream notices. */
 #sec-profile-cal.ib-cabinet-v13-visible #sb-desk{visibility:hidden!important;pointer-events:none!important}
 .ib-cabinet-chrome-hidden{visibility:hidden!important;pointer-events:none!important}
 #ib-cabinet-v13-settings{padding:15px 0;border-top:1px solid var(--line);margin-top:12px}
 #ib-cabinet-v13-settings button{min-height:44px;font-family:inherit}
 #ib-cabinet-v13-settings .cab-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #ib-cabinet-v13-settings .hint{overflow-wrap:anywhere}
-#ib-cabinet-shortcuts[hidden]{display:none!important}
-#ib-cabinet-shortcuts{position:fixed;inset:0;z-index:13;pointer-events:none;color:white;mix-blend-mode:difference;font-family:inherit}
-#ib-cabinet-shortcuts .cab-side{position:absolute;top:22%;bottom:20%;width:min(25vw,11rem);display:grid;grid-template-rows:repeat(6,minmax(0,1fr));align-items:center}
-#ib-cabinet-shortcuts .cab-left{left:max(4.8vw,env(safe-area-inset-left,0px));justify-items:start;text-align:left;transform:translateY(2.5vh)}
-#ib-cabinet-shortcuts .cab-right{right:max(4.8vw,env(safe-area-inset-right,0px));justify-items:end;text-align:right}
-#ib-cabinet-shortcuts button{appearance:none;pointer-events:auto;display:block;box-sizing:border-box;min-height:44px;min-width:44px;max-width:100%;margin:0;padding:4px 0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;text-align:inherit;font:inherit;font-size:clamp(13px,3.6vw,18px);letter-spacing:.06em;line-height:1.2;overflow-wrap:anywhere;cursor:pointer}
-#ib-cabinet-shortcuts .cab-side button::after{content:"";display:block;width:1.4em;margin-top:.45em;border-bottom:1px solid currentColor;opacity:.6}
-#ib-cabinet-shortcuts .cab-right button::after{margin-left:auto}
-#ib-cabinet-shortcuts button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
-#ib-cabinet-shortcuts .cab-tools{position:absolute;left:max(4.8vw,env(safe-area-inset-left,0px));bottom:max(2.5vh,env(safe-area-inset-bottom,0px));text-align:left}
-@media(max-height:520px){#ib-cabinet-shortcuts .cab-side{top:8%;bottom:13%;transform:none}#ib-cabinet-shortcuts button{font-size:13px}}
+#ib-cabinet-index{--cab-ink:#482e37;--cab-muted:#73505b;--cab-edge:#a77c76;--cab-rule:#784b5947;--cab-active:#f1d5d7;--cab-veil:#3d1d2b3b;--cab-paper:linear-gradient(145deg,#fff6ebed,#f2d7dde8);position:fixed;inset:0;box-sizing:border-box;margin:auto;width:min(29rem,calc(100vw - 32px));width:min(29rem,calc(100% - max(16px,env(safe-area-inset-left)) - max(16px,env(safe-area-inset-right))))!important;max-width:none;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(16px,env(safe-area-inset-bottom)))!important;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,5vw,30px)!important;border:3px double var(--cab-edge);border-radius:12px!important;background:var(--cab-paper);color:var(--cab-ink);font:inherit;box-shadow:0 14px 50px #210c2340;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+#ib-cabinet-index[data-scene-theme=night]{--cab-ink:#f1e6ef;--cab-muted:#d5b9c9;--cab-edge:#a8a3b7;--cab-rule:#beb1d041;--cab-active:#542d46;--cab-paper:linear-gradient(145deg,#171c2ff5,#39182cf0);--cab-veil:#0b071969;color-scheme:dark}
+#ib-cabinet-index::backdrop{background:var(--cab-veil)}
+#ib-cabinet-index .cab-index-head{position:relative;padding:0 48px 14px 0;border-bottom:1px solid var(--cab-rule)}
+#ib-cabinet-index .cab-index-title{margin:0;color:inherit;font-family:var(--ib-serif,"IB GD Serif",serif);font-size:clamp(26px,7vw,38px);font-style:italic;font-weight:400;line-height:1.1}
+#ib-cabinet-index .cab-index-sub{margin:7px 0 0;font-size:12px;letter-spacing:.22em;color:var(--cab-muted)}
+#ib-cabinet-index .cab-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(10px,4vw,26px);margin-top:10px}
+#ib-cabinet-index button{appearance:none;display:block;box-sizing:border-box;min-width:0;min-height:44px;margin:0;padding:8px;border:0;border-radius:0;background:none;color:inherit;box-shadow:none;font:inherit;text-transform:none;cursor:pointer;overflow-wrap:anywhere}
+#ib-cabinet-index button:focus-visible{outline:2px solid var(--cab-edge);outline-offset:-2px}
+#ib-cabinet-index .cab-index-grid button{text-align:start;border-bottom:1px solid var(--cab-rule)}
+#ib-cabinet-index .cab-index-close{position:absolute;inset:0 0 auto auto;min-width:44px;border:1px solid var(--cab-rule);border-radius:50%;font-size:20px;line-height:1}
+#ib-cabinet-index .cab-quality{border:0;padding:0;margin:15px 0;min-width:0}
+#ib-cabinet-index .cab-quality legend{padding:0;margin:0 0 6px;color:var(--cab-muted);font-size:12px;letter-spacing:.12em}
+#ib-cabinet-index .cab-quality-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--cab-rule);border-radius:7px;overflow:hidden}
+#ib-cabinet-index .cab-quality-group button+button{border-inline-start:1px solid var(--cab-rule)}
+#ib-cabinet-index [aria-pressed=true]{background:var(--cab-active)}
+@media(hover:hover){#ib-cabinet-index button:hover{background:var(--cab-active)}}

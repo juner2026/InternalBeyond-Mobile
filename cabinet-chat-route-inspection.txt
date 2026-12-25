@@ -1,0 +1,50 @@
+## Entry points
+5415: ton class="sb-app" data-page="chat" data-dk="app:chat"><span class="sb-ic"><svg viewBox="0 0 24 24"><path d="M12 3.9a7.7 7.7 0 0 1 7.7 7.7 7.7 7.7 0 0 1-7.7 7.7c-1.1 0-2.2-.2-3.1
+5455:  <button class="sb-app" id="sb-frdapp" data-dk="app:friends"><span class="sb-ic"><svg viewBox="0 0 24 24"><path d="M7.5 5.5h9.5a2.5 2.5 0 0 1 2.5 2.5v7.5"/><rect 
+5770:  <section id="page-chat" class="page">
+5771:  <div class="psec on" id="sec-chat-list">
+5774:  <div class="psec" id="sec-chat-grp"><div id="group-list"></div></div>
+5775:  <div class="psec" id="sec-chat-arch">
+7530:  _vzZone(css,'#page-chat,#conv',u.zcChat);
+8421: (function(){var f9=$('sb-frdapp');if(f9)f9.addEventListener('click',function(){_sec.profile='api';navTo('profile');window.scrollTo(0,0)});var s9=$('sb-space
+22233: ES={hero:'时钟英雄区',meet:'相遇卡','app:fav':'收藏夹','app:chat':'对话','app:letters':'信箱','app:memory':'记忆库','app:blog':'日志','app:icode':'工作区','app:data':'数据','app:visual':'视觉','app:guide':
+22241:  if(!order.length){['hero','app:chat','app:memory','app:beyond','app:letters','app:blog','app:calendar','app:player','app:guide','cal','music','meet','app:space'
+38886:  桌面图标的图，键从 IB.theme.skin.get().iconKeys 里取（如 app:chat、app:memory），图用 IB.ui.pickImage 取、每枚 ≤200KB；别的键会被丢掉）；IB.theme.skin.reset() → Promise（还原）。用户要「美化包」「换配色」「主题皮肤」「换壁纸」时用这一组；不能注入任意
+50334: p: 'app:map', reverie: 'app:reverie', chat: 'app:chat', beyond: 'app:beyond', friends: 'app:friends', space: 'app:space', call: 'app:call', see: 'app:see', guide: 'app:guide', ic
+## Group and private chat UI
+4306: 除；最后一条 AI 回复另有「重新生成」）。长按话题频道标签，编辑或删除该频道。长按好友或群聊列表项，打开对应管理菜单。长按日历事项或便笺，删除该条。长按 ICode 项目行，打开项目管理菜单。</p>
+4366:  <p><strong>群聊</strong>：好友列表底部创建，成员各以自己的身份依次发言，也可设只在被 @ 时开口的静默成员；「自动发言」开着时成员会自己接着聊，最多 10 轮。</p>
+4849: 除；最后一条 AI 回复另有「重新生成」）。长按话题频道标签，编辑或删除该频道。长按好友或群聊列表项，打开对应管理菜单。长按日历事项或便笺，删除该条。长按 ICode 项目行，打开项目管理菜单。</p>
+4916:  <p><strong>群聊</strong>：好友列表底部可创建群聊，选择成员后由各成员依次发言。每个成员只能以自己的身份发言，不会代答；静默成员仅在被 @名字 提到时参与。可选注入公开记忆与思考模式。群设置里的「上下文条数」「拍长」全群共用：每位成员读到同一段最近消息，窗口一起前移；对话摘要与前情提要也按
+6915:  <h3 id="grp-title">创建群聊</h3>
+10362: ;cb.style.marginTop='14px';cb.textContent='＋ 新建群聊';
+15673:  $('grp-title').textContent=g?'群聊设置':'创建群聊';
+## Conversation handlers
+7139: function _dbEachByFriend(fid,cb){return new Promise((res,rej)=>{try{const st=db.transaction('chatMessages').objectStore('chatMessages');let src=null;t
+7148: function dbLastByFriend(fid){return new Promise((res,rej)=>{
+7157: function dbPageByFriend(fid,beforeKey,limit,threadId){const _tid=threadId||null;_pgThread=_tid;return new Promise((res,rej)=>{
+7197: function _dbLastAnyByFriend(fid){return new Promise(res=>{try{const req=db.transaction('chatMessages').objectStore('chatMessages').index('byFriend').open
+8431: function chatPref(){return (_mp&&_mp.chat)||{mdMode:'full',bubbleSplit:false,burst:false}}
+9139: (e){}}if(!c)throw new Error('找不到这个对话');await openConv(c);_bgConv();return true},
+9142: t)}catch(e){throw new Error('频道保存失败')}}await openConv(c,t);_bgConv();return t.id},
+9144: on(a){return a.id===t.friendId});if(c){await openConv(c,null);_bgConv()}}else if(_activeCfg&&_activeCfg.id===t.friendId)loadThreadsBar(_activeCfg)}catch(e){}return true},/* 手机端：删一
+9175:  function _bgConv(){if(!_open||!_open.inline)return;try{convEl('conv').classList.remove('open');document.body.classList.remove('on-conv')}catch
+10318: function groupAsCfg(g){return{id:g.id,nickname:g.name,provider:'group',_group:g,get sealTimestamp(){return Number((g&&g.sealTimestamp)||0)},set s
+10319: var _fbT=0;function _friendsBump(){
+10324: async function renderFriends(){
+10342:  d.addEventListener('click',()=>openConv(c));
+10357:  d.addEventListener('click',()=>openConv(groupAsCfg(g)));
+10363:  cb.addEventListener('click',()=>openGroupEdit(null));gbox.appendChild(cb);
+10366: function groupActions(g){
+10368:  {label:'群聊设置',fn:()=>openGroupEdit(g)},
+10380: function friendActions(c){
+10420: function _convKey(cfg){return _keyOf(cfg?cfg.id:'',_activeThread?_activeThread.id:'')}
+10423: function convEl(id){return document.getElementById(id)}
+38756: function friends(){var cs=(Array.isArray(_cfgs)?_cfgs:[]).filter(okCfg);return cs.map(function(c){var n='';try{n=cfgName(c)}catch(e){n=c.name|
+39155: function friendly(lb,v){var head=lb.split('：')[0].split('（')[0],name=head.replace(/\s*(px|%)\s*$/,'').trim(),unit=/\bpx\b/.test(head)?'px':(/%/
+39395: function groupRows(s){
+42197: function parseChatText(text,ov,fname){ov=ov||{};var lines=String(text||'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').split('\n');
+42253: function refreshConv(fid){try{if(typeof _activeCfg!=='undefined'&&_activeCfg&&_activeCfg.id===fid&&document.body.classList.contains('on-conv'))ope
+42313: h(e){}}try{navTo('chat')}catch(e){}try{await openConv(c,t||null)}catch(e){}return}});
+51982:  fwdGo(cfg,L){park();closePlayer();try{await openConv(cfg)}catch(e){try{navTo('chat')}catch(e2){}}
+51999: function chatHooks(){

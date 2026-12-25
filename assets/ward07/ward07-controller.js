@@ -8,6 +8,7 @@ async function mount(container,host,theme){
  const shell=document.createElement(`div`);
  const shadow=shell.attachShadow({mode:`open`});
  let disposed=false,revision=0,rows=[],desk,reader,archives;
+ let marking=false,progress=``;
  function el(tag,parent,cls,text){
   const n=document.createElement(tag);
   if(cls)n.className=cls;
@@ -46,12 +47,50 @@ async function mount(container,host,theme){
   if(typeof host.scrollTop===`function`)host.scrollTop();
   else container.scrollTop=0;
  }
- function refresh(){if(!disposed)desk.update(rows);}
+ function updateMarkButton(){
+  const b=surface.querySelector(`[data-mark-all]`);
+  if(!b)return;
+  const count=rows.filter(function(l){return !l.read;}).length;
+  b.textContent=marking?progress:count?`全部标为已读 · `+count+` 封`:`全部已读`;
+  b.disabled=marking||count===0;
+  b.setAttribute(`aria-busy`,String(marking));
+ }
+ function refresh(){if(!disposed){desk.update(rows);updateMarkButton();}}
  async function reload(){
   const ticket=++revision;
   const next=await mail.list();
   if(disposed||ticket!==revision)return;
   rows=next;refresh();
+ }
+ async function markAllRead(){
+  if(marking||disposed)return;
+  const ids=Array.from(new Set(rows.filter(function(l){return !l.read;}).map(function(l){return l.id;})));
+  if(!ids.length){updateMarkButton();return;}
+  if(!g.confirm(`确定将当前 `+ids.length+` 封未读来信全部标为已读吗？\n\n不会删除信件或改变收藏。之后收到的新信仍会显示未读。`))return;
+  marking=true;progress=`正在标记 · 0 / `+ids.length;updateMarkButton();
+  let done=0,failed=0;
+  const saved=new Set();
+  try{
+   for(const id of ids){
+    if(disposed)return;
+    try{
+     await ops.markRead(id);
+     saved.add(id);done++;
+     const row=rows.find(function(l){return l.id===id;});
+     if(row)row.read=true;
+    }catch(e){failed++;}
+    progress=`正在标记 · `+(done+failed)+` / `+ids.length;
+    if((done+failed)%5===0)refresh();else updateMarkButton();
+   }
+   if(disposed)return;
+   revision++;
+   for(const l of rows)if(saved.has(l.id))l.read=true;
+   refresh();
+   try{await reload();}catch(e){error(Error(`已标记 `+done+` 封，信箱刷新失败，请稍后刷新。`));return;}
+   if(disposed)return;
+   if(failed){error(Error(`已标记 `+done+` 封，`+failed+` 封未能处理，请刷新后重试。`));}
+   else{error(Error(`已将 `+done+` 封来信标为已读。`));}
+  }catch(e){error(e);}finally{marking=false;progress=``;refresh();}
  }
  function goHome(){
   if(disposed)return;
@@ -91,6 +130,11 @@ async function mount(container,host,theme){
   for(const [key,label] of items)entry(label,function(){action(key);});
   const divider=el(`div`,sheet,`micro`,`RÉGLAGES · 信箱管理`);
   divider.style.marginTop=`24px`;
+  const mark=entry(`全部标为已读`,markAllRead);
+  mark.dataset.markAll=`1`;
+  mark.style.color=`var(--red)`;
+  mark.setAttribute(`aria-live`,`polite`);
+  updateMarkButton();
   entry(`刷新信箱`,async function(){
    try{await reload();if(sheet.isConnected)goHome();}catch(e){error(e);}
   });

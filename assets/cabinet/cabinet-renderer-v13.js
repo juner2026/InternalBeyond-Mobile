@@ -1,10 +1,44 @@
 /* Le Cabinet: isolated desktop scene renderer. Preserve upstream notices. */
 (function(){
   "use strict";
-  const channel="ib-cabinet-v11";
+  const channel="ib-cabinet-v11", qualityKey="ib_m_cabinet_quality";
+  function adapt(scene){
+    const legacy=/(<style id="ib-cabinet-fonts">\s*<\/style>\s*<style[^ >]*>)([\s\S]*?)(<\/style>)/i;
+    scene=scene.replace(legacy,function(all,open,css,close){
+      const overrides=/^[ \t]*(?::root\s*\{\s*--font\s*:\s*var\(--ib-serif|body,button,dialog\s*\{\s*font-family\s*:\s*var\(--ib-serif|small,\.tag small,#quality61\s*\{|\.kicker,#number\s*\{\s*font-family\s*:\s*var\(--ib-disp|header\s*\{\s*padding-top\s*:\s*10px|footer\s*\{\s*padding-bottom\s*:\s*12px|#quality61\s*\{\s*top\s*:\s*62px|#caption\s*\{\s*bottom\s*:\s*86px)[^}]*\}[ \t]*$/gm;
+      return open+css.replace(overrides,"")+close;
+    });
+    scene=scene.replace(/let\s+labelOpacity\s*=\s*mid\s*\*\s*\(1\s*-\s*ease\(mix\s*\*\s*3\)\)\s*\*\s*inFrame\s*;/,"let labelOpacity=mid*(wide?mix:1-ease(mix*3))*inFrame;");
+    const style="<style>.overview #caption,#quality61{display:none!important}</style>";
+    return scene.replace(/<\/head\s*>/i,function(end){return style+end;});
+  }
+  function savedQuality(){try{const v=localStorage.getItem(qualityKey);if(v!==null)return Number(v);}catch(e){}}
   function create(o){
     let current=null,closed=false;
     function send(s,type,value){s.frame.contentWindow?.postMessage({channel,type,value},"*");}
+    function setQuality(s,value){
+      if(s!==current||![0,1,2].includes(value))return;
+      s.quality=value;
+      try{localStorage.setItem(qualityKey,String(value));}catch(e){}
+      o.saveQuality?.(value);
+    }
+    function index(s){
+      o.index();
+      const menu=document.getElementById("ib-cabinet-index");
+      if(!menu?.open||menu.querySelector("[data-cabinet-quality]"))return;
+      const label=document.createElement("label"), select=document.createElement("select");
+      label.style.cssText="display:block;margin:0 0 12px";
+      label.dataset.cabinetQuality="1";label.textContent="场景画质 ";
+      ["流畅","高清","极清"].forEach(function(name,i){
+        const item=document.createElement("option");item.textContent=name;item.value=String(i);select.append(item);
+      });
+      select.value=String(s.quality);
+      select.addEventListener("change",function(){
+        if(s!==current)return;
+        const value=Number(select.value);setQuality(s,value);send(s,"quality",value);
+      });
+      label.append(select);menu.prepend(label);
+    }
     function refresh(){
       const s=current;
       if(!s?.ready)return;
@@ -36,13 +70,14 @@
       }
       if(type==="ready" && !s.ready){
         clearTimeout(s.timer);s.ready=true;
-        const q=o.quality?.();if([0,1,2].includes(q))send(s,"quality",q);
+        const q=o.quality?.()??savedQuality();
+        if([0,1,2].includes(q)){s.quality=q;send(s,"quality",q);}
         s.resolve();refresh();return;
       }
       if(!s.active||document.hidden||!o.visible()||o.blocked?.())return;
       if(type==="open" && Number.isInteger(value) && value>=0 && value<12)o.open(value);
-      if(type==="index")o.index();
-      if(type==="quality" && [0,1,2].includes(value))o.saveQuality?.(value);
+      if(type==="index")index(s);
+      if(type==="quality")setQuality(s,value);
     }
     async function start(pack){
       if(closed)throw Error("加载器已关闭");
@@ -52,15 +87,15 @@
       if(!head.test(scene))throw Error("场景页面结构不兼容");
       const policy=document.createElement("meta");
       policy.httpEquiv="Content-Security-Policy";
-      policy.content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'";
+      policy.content="default-src \u0027none\u0027; script-src \u0027unsafe-inline\u0027; style-src \u0027unsafe-inline\u0027; font-src data:; img-src data: blob:; base-uri \u0027none\u0027; form-action \u0027none\u0027";
       const frame=document.createElement("iframe");
       frame.id="ib-cabinet-frame";frame.title="圣诞树桌面";
       frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="no-referrer";frame.inert=true;
       frame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:12;visibility:hidden;pointer-events:none";
       return new Promise(function(resolve,reject){
-        const s={frame,resolve,reject,ready:false,active:null,timer:0};current=s;
+        const s={frame,resolve,reject,ready:false,active:null,quality:1,timer:0};current=s;
         s.timer=setTimeout(function(){if(current===s)stop("场景启动超时");},35000);
-        try{frame.srcdoc=scene.replace(head,function(m){return m+policy.outerHTML;});document.body.append(frame);}
+        try{frame.srcdoc=adapt(scene).replace(head,function(m){return m+policy.outerHTML;});document.body.append(frame);}
         catch(error){stop(error.message);}
       });
     }

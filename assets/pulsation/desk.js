@@ -223,16 +223,35 @@
   }
   async function enable(save){
     if(enabling || host) return;
-    enabling=true; choice.disabled=true;
+    enabling=true; choice.disabled=true; status.textContent='正在加载第七病房首页…';
     let error='第七病房资源不可用，本次保留 IB 原生。';
     try{
-      if(!window._ibPulsationHostReady || getComputedStyle(choice).getPropertyValue('--p7-ready').trim()!=='1') throw new Error(error);
-      // Preflight the six backgrounds before hiding the existing desktop.
-      const availability=Promise.all(['field','linen','tray'].flatMap(file=>[0,1].map(mode=>new Promise((ok,no)=>{
-        const img=new Image();img.onload=ok;img.onerror=no;img.src=base+file+mode+'.webp';
-      }))));
+      if(!window._ibPulsationHostReady){error='IB 尚未完成启动，请稍后重试。';throw new Error(error);}
+      if(getComputedStyle(choice).getPropertyValue('--p7-ready').trim()!=='1'){
+        error='第七病房样式未加载（host.css）。请更新完整工程后重试。';
+        throw new Error(error);
+      }
+      // Only the initial page in the current lighting is needed to enter the desk.
+      // The remaining images are requested by the existing lazy image elements.
+      const file = `field${dark()?1:0}.webp`;
+      const img = new Image();
       let limit;
-      try{await Promise.race([availability,new Promise((_,no)=>{limit=setTimeout(no,8000);})]);}finally{clearTimeout(limit);}
+      error=`第七病房首页背景加载失败（${file}），本次保留 IB 原生。`;
+      try{
+        await new Promise((resolve,reject)=>{
+          img.onload=resolve;
+          img.onerror=reject;
+          limit=setTimeout(()=>{
+            error=`第七病房首页背景加载超时（${file}），请重试。`;
+            reject();
+          },25000);
+          img.src=base+file;
+        });
+      }finally{
+        clearTimeout(limit);
+        img.onload=img.onerror=null;
+      }
+      error='第七病房桌面无法初始化，本次保留 IB 原生。';
       mount();
       if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
       body.dataset.appearance=root.dataset.appearance='pulsation';

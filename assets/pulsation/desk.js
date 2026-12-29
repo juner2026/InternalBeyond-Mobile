@@ -27,25 +27,39 @@
     for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
-  function themeChanged(){
+  let artwork, ready;
+  async function themeChanged(){
     if(!host)return;
-    const night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
+    const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     root.classList.toggle('sp-dark',night);
-    shell.classList.toggle('noct',night);
     byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
-    palette();loadArtwork();
-  }
-  function loadArtwork(){
-    if(host.hidden)return;
-    const skip=dark()?'.sunlit':'.moonlit,.nocturnal';
-    for(const layer of [fields[page],tables[page]]){
-      for(const img of layer.querySelectorAll('img[data-plate]:not([src])')){
-        if(img.closest(skip))continue;
-        img.decoding='async';
-        if(layer===fields[page])img.fetchPriority='high';
-        img.src=img.dataset.plate;
-      }
+    palette();
+    try{
+      await (artwork[+night] ||= loadArtwork(night));
+    }catch(e){
+      if(host!==owner)return;
+      artwork[+night]=null;
+      if(night!==dark())return;
+      if(!ready){detach();choice.value='0';}
+      status.textContent='第七病房贴图加载失败，已保留原桌面。';
+      toast(status.textContent);
+      return;
     }
+    if(host!==owner || night!==dark())return;
+    // Keep the previous desk/light visible until every layer is decoded.
+    shell.classList.toggle('noct',night);
+    if(!ready){ready=true;update();}
+  }
+  async function loadArtwork(night){
+    const owner=host, pack=await window._ibP7Load?.(night);
+    if(host!==owner)return;
+    const skip=night?'.sunlit':'.moonlit,.nocturnal';
+    const images=many('img[data-plate]').filter(img=>!img.closest(skip));
+    await Promise.all(images.map(img=>{
+      const path=img.dataset.plate;
+      img.src=pack?.[path] || path;
+      return img.decode();
+    }));
   }
   function restoreStatus(){
     const pwa = (typeof _mp === 'object' && _mp && _mp.pwa) || {};
@@ -76,7 +90,7 @@
       fields[i].classList.toggle('current',i===page);
       if(i===page) tab[i].setAttribute('aria-current','page'); else tab[i].removeAttribute('aria-current');
     });
-    veins();loadArtwork();
+    veins();
   }
   function measure(){
     if(!host || host.hidden) return;
@@ -96,12 +110,10 @@
     cancelPress();
   }
   function update(){
-    if(!host) return;
+    if(!host || !ready) return;
     const desk = onDesk();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
-    const entering=host.hidden && desk;
     host.hidden = !desk;
-    if(entering) loadArtwork();
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
     shell.classList.toggle('reduced',reduced());
@@ -219,6 +231,7 @@
     };
   }
   function mount(){
+    artwork=[];ready=false;
     host=d.createElement('div'); host.id='ib-pulsation';host.hidden=true;
     host.setAttribute('aria-label','CHAMBRE VII · 第七病房桌面');
     shadow=host.attachShadow({mode:'open'});
@@ -281,6 +294,7 @@ img:not([src]){visibility:hidden}
     bindGestures();switchPage(0);
   }
   function detach(){
+    artwork=null;ready=false;
     if(panel.classList.contains('open')) closeSheets();
     panelBody.replaceChildren();
     stop();observation?.disconnect();resize?.disconnect();cancelAnimationFrame(paintFrame);paintFrame=0;

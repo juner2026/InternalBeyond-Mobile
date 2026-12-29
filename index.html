@@ -18171,27 +18171,6 @@ async function deleteDemoLetterM(){
   loadLettersM();toast('示例信件已删除');
 }
 async function loadLettersM(){
-/* ib-ward07-native-hook */
-try {
-  const ward07Connect=function(){
-    try {
-      if(!window.IBWard07Host)return;
-      window.IBWard07Host.install({
-        getAll:function(t){if(t!=="letters")throw Error();return dbGetAll(t);},
-        get:function(t,id){if(!["letters","apiSettings"].includes(t))throw Error();return dbGet(t,id);},
-        put:function(t,v){if(t!=="apiSettings"||v?.app!=="ward07"||!v.id.startsWith("ward07_read_v1_"))throw Error();return dbPut(t,v);},
-        name:function(id,fallback){return _nmByIdM(id,fallback);},
-        postal:function(id){return _getLetterPostal(id);},
-        favorite:function(id){return _favAddLetterM(id);},
-        forward:function(id){return _ltrFwdM(id);},
-        demoId:DEMO_LETTER_ID,deletedFlag:DEMO_DELETED_FLAG,
-        userName:typeof _about!=="undefined"?_about?.name||"Seren":"Seren"
-      });
-    }catch(e){console.warn("Ward VII unavailable; native mailbox retained");}
-  };
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ward07Connect,{once:true});
-  else ward07Connect();
-}catch(e){console.warn("Ward VII initialization skipped");}
 
   try{var _lmE=$('m-letter-mat');if(_lmE&&_mp)_lmE.value=(_mp.letters&&_mp.letters.mat)||''}catch(e){}/* v312-p：写信素材回显 */
   var allEntries=[];try{allEntries=await dbGetAll('letters')}catch(e){}
@@ -52238,20 +52217,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/cabinet/cabinet-desktop-visibility.js"></script>
 <script src="./assets/cabinet/cabinet-controller-v13.js"></script>
 <!-- /ib-cabinet-v13-entry -->
-<!-- ib-ward07-entry -->
-<script src="./assets/ward07/ward07-raster.js"></script>
-<script src="./assets/ward07/ward07-theme.js"></script>
-<script src="./assets/ward07/ward07-store.js"></script>
-<script src="./assets/ward07/ward07-mail-adapter.js"></script>
-<script src="./assets/ward07/ward07-mail-actions.js"></script>
-<script src="./assets/ward07/ward07-pages.js"></script>
-<script src="./assets/ward07/ward07-desk.js"></script>
-<script src="./assets/ward07/ward07-typography.js"></script>
-<script src="./assets/ward07/ward07-archives.js"></script>
-<script src="./assets/ward07/ward07-reader.js"></script>
-<script src="./assets/ward07/ward07-controller.js"></script>
-<script src="./assets/ward07/ward07-host.js"></script>
-<!-- /ib-ward07-entry -->
 <template id="ib-p7-template"><style>
 #shell{color-scheme:light;--canvas:#f9dfdf;--paper:#fff4ef;--sheet:#f7e2e0;--polish:#fffdfa;--film:#f8dadad6;--haze:#fff8f38c;--ink:#4f1729;--letter:#481927;--dim:#743b50;--rose:#991438;--signal:#bb1739;--sm:#ff7180;--ghost:#fffded;--fine:#9a5d6d91;--rule:#9041535c;--shadow:#6b172d40;--dark:#371229;--blur:#fad7d9;--edge:#fff9f7;--red:#a41538;--ser:'IB P7 Latin',Georgia,serif;--zh:'IB P7 Song','IB P7 Scene','Songti SC','Noto Serif CJK SC',STSong,serif;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC',sans-serif}
 #shell.noct{color-scheme:dark;--canvas:#0c1126;--paper:#10172e;--sheet:#1a2340;--polish:#8ca4c9;--film:#141932df;--haze:#20325273;--ink:#fff2e4;--letter:#f0f1fc;--dim:#cecfe4;--rose:#ff93a4;--signal:#fa1743;--sm:#ff4a6c;--ghost:#adc4ff;--fine:#b8d4fe72;--rule:#adbbdd54;--shadow:#030414a8;--dark:#0a0419;--blur:#112345;--edge:#bbcaff87;--red:#a2062a}

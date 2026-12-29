@@ -28,7 +28,7 @@
       busyNow=Boolean(busy);
       if(hint.textContent!==text)hint.textContent=text;
       for(const b of [original,tree,load,remove])b.disabled=busyNow;
-      for(const [b,on] of [[original,!active],[tree,active]]){b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));}
+      for(const [b,on] of [[original,window.IBCabinetDesktopState.selected()==="original"],[tree,active]]){b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));}
     }
     return {status,present:function(){},destroy:function(){row.remove();}};
   }

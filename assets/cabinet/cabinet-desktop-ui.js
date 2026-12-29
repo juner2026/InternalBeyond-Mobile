@@ -10,6 +10,8 @@
     if(opts?.parentNode===card)card.insertBefore(row,opts);
     el("div",row,"sc-t").textContent="桌面外观";
     const choices=el("div",row,"uvseg"), commands=el("div",row,"cab-actions");
+    const appearance=card.querySelector("#ib-p7-setting");
+    if(appearance)row.insertBefore(appearance,commands);
     const original=btn(choices,"IB 原生桌面",function(event){
       event.stopPropagation();
       if(busyNow)return;

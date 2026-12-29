@@ -1,0 +1,115 @@
+name: Prepare Chambre VII layer packs
+on:
+  push:
+    branches: [fix/chambre-vii-batch]
+    paths: [.github/workflows/prepare-p7-batch.yml]
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Bundle mobile layers and publish only the four desktop files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/p7"
+          "$RUNNER_TEMP/p7/bin/pip" install -q --only-binary=:all: Pillow==12.2.0
+          "$RUNNER_TEMP/p7/bin/python" - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, io, json, re
+          from PIL import Image
+          p=Path('assets/pulsation')
+          urls=[]
+          for n in (0,1):
+              layers={}
+              for f in sorted(p.glob('*.webp')):
+                  if not f.stem.endswith(str(n)) and not (n and f.stem in ('heart','inclusion')): continue
+                  im=Image.open(f)
+                  if f.stem[:-1] in ('field','linen','tray'):
+                      im.thumbnail((650,1440),Image.Resampling.LANCZOS)
+                  else:
+                      scale=min(2/3,460/max(im.size))
+                      im.thumbnail((round(im.width*scale),round(im.height*scale)),Image.Resampling.LANCZOS)
+                  buf=io.BytesIO()
+                  im.save(buf,'WEBP',quality=78,alpha_quality=86,method=5)
+                  layers['./'+str(f)]='data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()
+              assert len(layers)==38+2*n
+              data=json.dumps(layers,separators=(',',':')).encode()
+              dest=p/('plates%d-%s.json'%(n,hashlib.sha256(data).hexdigest()[:12]))
+              dest.write_bytes(data)
+              urls.append('./'+str(dest))
+              print(dest,len(data))
+          js=p/'desk.js'
+          s=js.read_text()
+          s=s[:s.index('  function themeChanged()')]+'''  let artwork, ready;
+            async function themeChanged(){
+              if(!host)return;
+              const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
+              root.classList.toggle('sp-dark',night);
+              byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
+              palette();
+              try{
+                await (artwork[+night] ||= loadArtwork(night));
+              }catch(e){
+                if(host!==owner)return;
+                artwork[+night]=null;
+                if(night!==dark())return;
+                if(!ready){detach();choice.value='0';}
+                status.textContent='第七病房贴图加载失败，已保留原桌面。';
+                toast(status.textContent);
+                return;
+              }
+              if(host!==owner || night!==dark())return;
+              // Keep the previous desk/light visible until every layer is decoded.
+              shell.classList.toggle('noct',night);
+              if(!ready){ready=true;update();}
+            }
+            async function loadArtwork(night){
+              const owner=host, pack=await window._ibP7Load?.(night);
+              if(host!==owner)return;
+              const skip=night?'.sunlit':'.moonlit,.nocturnal';
+              const images=many('img[data-plate]').filter(img=>!img.closest(skip));
+              await Promise.all(images.map(img=>{
+                const path=img.dataset.plate;
+                img.src=pack?.[path] || path;
+                return img.decode();
+              }));
+            }
+          '''+s[s.index('  function restoreStatus'):]
+          s=s.replace('veins();loadArtwork();','veins();').replace('  function update(){\n    if(!host) return;', '  function update(){\n    if(!host || !ready) return;').replace('    const entering=host.hidden && desk;\n','').replace('    if(entering) loadArtwork();\n','')
+          s=s.replace('  function mount(){','  function mount(){\n    artwork=[];ready=false;').replace('  function detach(){','  function detach(){\n    artwork=null;ready=false;')
+          js.write_text(s)
+          html=Path('index.html')
+          s=html.read_text()
+          mark="try{if(localStorage.getItem('ib_m_appearance_v1')==='1'){"
+          loader='''// One immutable three-page pack per light. Start during IB startup, not on the first swipe.
+          const _ibP7Packs=[];
+          function _ibP7Load(night){
+            const id=Number(night), url=URLS[id];
+            return _ibP7Packs[id] ||= (async()=>{
+              let res;
+              try{res=await caches.match(url);}catch(e){}
+              if(!res)res=await fetch(url,{cache:'force-cache'});
+              if(!res.ok)throw new Error('P7 '+res.status);
+              return res.json();
+            })().catch(()=>{_ibP7Packs[id]=null;return null;});
+          }
+          '''.replace('URLS',json.dumps(urls))
+          assert s.count(mark)==1
+          s=s.replace(mark,loader+mark).replace("  document.documentElement.dataset.appearance='pulsation';","  _ibP7Load(p7night);\n  document.documentElement.dataset.appearance='pulsation';")
+          for f in [js,p/'host.css']:
+              url='./'+str(f)+'"'
+              assert s.count(url)==1
+              s=s.replace(url,url[:-1]+'?v='+hashlib.sha256(f.read_bytes()).hexdigest()[:12]+'"')
+          html.write_text(s)
+          for f,expected in [(js,'369398ed1b7f91a077ca587471f82c4b3026801523e92ee5094d17db67fa9bb1'),(html,'e3c410ee5400a2ac804601140f082fa7f59b336ab5b633c937a8b3fc27c97fd9')]:
+              digest=hashlib.sha256(re.sub(rb'plates([01])-[0-9a-f]+.json',rb'plates\1.json',f.read_bytes())).hexdigest()
+              assert digest==expected,(f,digest)
+          PY
+          git add -- index.html assets/pulsation/desk.js assets/pulsation/plates?-*.json
+          test "$(git diff --cached --name-only | wc -l)" = 4
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '第七病房：启动时整包读取三页贴图，全部解码后一起显示'
+          git push origin HEAD:refs/heads/fix/chambre-vii-batch

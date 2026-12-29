@@ -17,8 +17,21 @@ try{var _vp=document.querySelector('meta[name="viewport"]'),_ua=navigator.userAg
 </script>
 <style id="ib-splash-firstpaint">html{background:#dfe9f6}html.sp-dark{background:#141a2e}</style>
 <script>
+// One immutable three-page pack per light. Start during IB startup, not on the first swipe.
+const _ibP7Packs=[];
+function _ibP7Load(night){
+  const id=Number(night), url=["./assets/pulsation/plates0-6eaa902e33dd.json", "./assets/pulsation/plates1-f4d1526edfeb.json"][id];
+  return _ibP7Packs[id] ||= (async()=>{
+    let res;
+    try{res=await caches.match(url);}catch(e){}
+    if(!res)res=await fetch(url,{cache:'force-cache'});
+    if(!res.ok)throw new Error('P7 '+res.status);
+    return res.json();
+  })().catch(()=>{_ibP7Packs[id]=null;return null;});
+}
 try{if(localStorage.getItem('ib_m_appearance_v1')==='1'){
   var p7night=/^(infernal|aurora)$/.test(localStorage.getItem('ib_m_theme'));
+  _ibP7Load(p7night);
   document.documentElement.dataset.appearance='pulsation';
   document.documentElement.classList.toggle('sp-dark',p7night);
   document.getElementById('meta-theme-color').content=p7night?'#0c1126':'#f9dfdf';
@@ -29,7 +42,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf;background:var(--p7-first)}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=57c5dba126ec">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -52529,6 +52542,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
 </div>
 </template>
-<script src="./assets/pulsation/desk.js"></script>
+<script src="./assets/pulsation/desk.js?v=369398ed1b7f"></script>
 </body>
 </html>

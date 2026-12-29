@@ -20,14 +20,31 @@
   const get = sel => shadow.querySelector(sel);
   const many = sel => [...shadow.querySelectorAll(sel)];
   const active = () => Boolean(host && !host.hidden && !host.inert);
+  function palette(){
+    const ui=typeof _mp==='object' && _mp?.ui || {}, t=ui.tz||{}, g=ui.gz||{};
+    const vars={bar:t.top,foot:t.dock,clock:t.desk,icon:t.ico,'bar-bg':g.top,base:g.dock};
+    for(const [key,value] of Object.entries(vars)) shell.style.setProperty('--'+key,/^#[a-f0-9]{6}$/i.test(value)?value:'');
+    for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
+    shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
+  }
   function themeChanged(){
-    const enabled = Boolean(host), night = dark();
-    const meta = byId('meta-theme-color');
-    if(enabled){
-      root.classList.toggle('sp-dark',night);
-      shell.classList.toggle('noct',night);
-      const color = night ? '#0c1126' : '#f9dfdf';
-      if(meta.content !== color) meta.content = color;
+    if(!host)return;
+    const night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
+    root.classList.toggle('sp-dark',night);
+    shell.classList.toggle('noct',night);
+    byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
+    palette();loadArtwork();
+  }
+  function loadArtwork(){
+    if(host.hidden)return;
+    const skip=dark()?'.sunlit':'.moonlit,.nocturnal';
+    for(const layer of [fields[page],tables[page]]){
+      for(const img of layer.querySelectorAll('img[data-plate]:not([src])')){
+        if(img.closest(skip))continue;
+        img.decoding='async';
+        if(layer===fields[page])img.fetchPriority='high';
+        img.src=img.dataset.plate;
+      }
     }
   }
   function restoreStatus(){
@@ -59,16 +76,12 @@
       fields[i].classList.toggle('current',i===page);
       if(i===page) tab[i].setAttribute('aria-current','page'); else tab[i].removeAttribute('aria-current');
     });
-    veins();
+    veins();loadArtwork();
   }
   function measure(){
     if(!host || host.hidden) return;
-    const top = Math.ceil(byId('topbar').getBoundingClientRect().bottom);
-    const bottom = Math.floor(byId('dock').getBoundingClientRect().top);
-    host.style.top = `${top}px`;
-    host.style.height = `${Math.max(1,bottom-top)}px`;
     shell.style.setProperty('--u',`${host.clientWidth/390}px`);
-    shell.style.setProperty('--v',`${host.clientHeight/775}px`);
+    shell.style.setProperty('--v',`${host.clientHeight/864}px`);
   }
   function cancelPress(){
     clearTimeout(hold); hold = 0;
@@ -86,14 +99,16 @@
     if(!host) return;
     const desk = onDesk();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
+    const entering=host.hidden && desk;
     host.hidden = !desk;
+    if(entering) loadArtwork();
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
     shell.classList.toggle('reduced',reduced());
     if(!active()){if(engaged) suppressClick=true; stop(); engaged=false; return;}
     measure();
     if(!engaged){
-      engaged = true;
+      engaged = true;palette();
       const anchor = panelAnchor || origin?.button;
       if(anchor?.isConnected){anchor.focus({preventScroll:true});panelAnchor=null;}
       origin = null; ownedOverlay = '';
@@ -196,7 +211,10 @@
     scene.onclick=e=>{
       const button=e.target.closest('button');
       if(!active() || !button || (suppressClick && e.detail)) return;
-      if(button.hasAttribute('data-page')) switchPage(Number(button.dataset.page));
+      if(button.id==='menu') byId('menu-btn').click();
+      else if(button.id==='light') byId('theme-drop').click();
+      else if(button.closest('.dock')) byId('dock').children[many('.dock button').indexOf(button)]?.click();
+      else if(button.hasAttribute('data-page')) switchPage(Number(button.dataset.page));
       else if(button.dataset.open) launch(button);
     };
   }
@@ -204,10 +222,61 @@
     host=d.createElement('div'); host.id='ib-pulsation';host.hidden=true;
     host.setAttribute('aria-label','CHAMBRE VII · 第七病房桌面');
     shadow=host.attachShadow({mode:'open'});
-    shadow.append(template.content.cloneNode(true));
+    const copy=template.content.cloneNode(true);
+    for(const orb of copy.querySelectorAll('.orb'))orb.append(copy.querySelector('#optic').content.cloneNode(true));
+    for(const img of copy.querySelectorAll('img')){
+      img.dataset.plate=img.getAttribute('src');img.removeAttribute('src');img.removeAttribute('loading');
+    }
+    shadow.append(copy);
+    get('.top').outerHTML=`<header class="top">
+<button id="menu" aria-label="菜单"><svg viewBox="0 0 32 32"><path d="M3 9h21M3 16h14M3 23h21"/><path d="M24 11l1.4 3.6L29 16l-3.6 1.4L24 21l-1.4-3.6L19 16l3.6-1.4Z" class="fill"/></svg></button>
+<button class="room" data-open="directory" aria-label="全部应用"><i></i>CHAMBRE VII<i></i></button>
+<button id="light" aria-label="切换昼夜">
+<svg viewBox="0 0 34 34" class="light-day"><circle cx="17" cy="17" r="7"/><circle cx="17" cy="17" r="4" class="fill"/><path d="M17 1v6M17 27v6M1 17h6M27 17h6M6 6l4 4M24 24l4 4M6 28l4-4M24 10l4-4"/><circle cx="17" cy="17" r="11.5" stroke-dasharray=".2 2.8" stroke-width=".85"/></svg>
+<svg viewBox="0 0 34 34" class="light-night"><path d="M14 4C-4 8 3 35 20 30c4-1 8-4 9-8A12.4 12.4 0 0 1 14 4Z"/><path d="M22 2l1.4 6L29 10l-5.6 1.5L22 18l-1.6-6.5L15 10l5.4-2Z" class="fill"/><circle cx="29" cy="5" r="1"/></svg>
+</button>
+</header>
+<nav class="dock" aria-label="底部导航">
+<svg class="plinth" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="foil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--polish)"/><stop offset=".1" stop-color="var(--sheet)"/><stop offset=".65" stop-color="var(--film)"/><stop offset="1" stop-color="var(--sheet)"/></linearGradient>
+<radialGradient id="gem" cx=".34" cy=".24" r=".8"><stop stop-color="#fff"/><stop offset=".23" stop-color="#f66479"/><stop offset=".68" stop-color="#8c062d"/><stop offset="1" stop-color="#ff8792"/></radialGradient>
+</defs>
+<path d="M-4 19C58 9 122 24 169 14Q195 0 221 14C268 24 332 9 394 19V98H-4Z" fill="url(#foil)" stroke="var(--fine)" stroke-width=".9"/>
+<path d="M-4 23C58 13 122 28 169 18Q195 4 221 18C268 28 332 13 394 23" stroke="var(--fine)" stroke-width=".6"/>
+<path d="M96 15Q168 21 187 9L195 4 203 9Q222 21 294 15M156 15Q175 15 195 25Q215 15 234 15" stroke="var(--fine)" stroke-width=".7"/>
+<path d="M187 14L195 4 203 14 195 23Z" fill="var(--sheet)" stroke="var(--fine)" stroke-width=".55"/><circle cx="195" cy="14" r="4.6" fill="url(#gem)" stroke="none"/>
+</svg>
+<button aria-label="Desk 桌面" aria-current="page"><svg viewBox="0 0 32 32"><path d="M16 3 29 12 16 21 3 12Z M3 17l13 9 13-9M6 23l10 7 10-7"/><path class="fill" d="M16 7l1.5 3.5 4.5 1.5-4.5 1.5L16 17l-1.5-3.5L10 12l4.5-1.5Z"/></svg>Desk</button>
+<button aria-label="Space 个人空间"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="11.9" ry="13.7"/><ellipse cx="16" cy="16" rx="9.2" ry="11.4" opacity=".49"/><circle cx="16" cy="12" r="4"/><path d="M9 22Q16 14 23 22M14 3h4M14 29h4"/></svg>Space</button>
+<button aria-label="Friends 好友"><svg viewBox="0 0 32 32"><circle cx="10" cy="11" r="5"/><circle cx="23" cy="10" r="4"/><path d="M2 25c1-10 16-9 17 0M18 18c6-3 12 1 12 6M20 6l-3-3-2 3"/><path d="M5 27h12M22 26h5"/></svg>Friends</button>
+<button aria-label="Settings 设置"><svg viewBox="0 0 32 32"><path d="M5 6h22M5 16h22M5 26h22"/><path d="M9 2l4 4-4 4-4-4ZM22 12l4 4-4 4-4-4ZM13 22l4 4-4 4-4-4Z" fill="var(--sheet)"/></svg>Settings</button>
+</nav>`;
+    get('style').textContent+=`
+.top{justify-content:space-between;top:0;height:max(44px,calc(53 * var(--v)));background:var(--bar-bg);color:var(--bar,var(--ink))}
+.top #menu,.top #light{display:grid;place-items:center;width:max(44px,calc(44 * var(--u)));padding:0;color:inherit}
+.top .room{width:auto;font:630 calc(11 * var(--u)) var(--ser);letter-spacing:calc(2.25 * var(--u));display:flex;color:var(--bar,var(--dim))}
+.dock{bottom:0;height:calc(90 * var(--v));align-items:flex-end;padding:0 calc(9 * var(--u)) calc(6 * var(--v));isolation:isolate}
+.plinth{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:drop-shadow(0 -2px 6px var(--shadow))}
+.plinth>path:first-of-type{fill:var(--base,url(#foil))}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(61 * var(--v));gap:calc(4 * var(--v));font:610 calc(12 * var(--u)) var(--ser);color:var(--foot,var(--dim))}
+.dock button+button:before{content:'';position:absolute;left:0;top:12%;bottom:12%;width:1px;background:linear-gradient(transparent,var(--rule),transparent)}
+.dock svg:not(.plinth){width:calc(23 * var(--u));height:calc(23 * var(--u))}
+.dock button[aria-current]{color:var(--foot,var(--rose))}
+.mast{color:var(--clock,var(--ink))}.label{color:var(--icon,var(--ink))}.label small{color:var(--icon,var(--dim))}
+.guide .bookmark,.bookmark img{border-radius:0;clip-path:none;overflow:visible}
+img:not([src]){visibility:hidden}
+.disc,.rose{animation-play-state:running}
+.cell{animation:rise 3.6s ease-in-out infinite alternate}.twin{animation-delay:-2s}
+@keyframes rise{to{transform:translate(24%,-145%) scale(.82)}}
+.sclera{animation:blink 7s ease-in-out infinite}.flask .sclera{animation-delay:-3s}
+@keyframes blink{0%,54%,58%,100%{transform:scaleY(1)}56%{transform:scaleY(.05)}}
+.flare{animation:glint 6s ease-in-out infinite}
+@keyframes glint{0%,68%{background-position:100% 50%}100%{background-position:0 50%}}
+`;
+    get('#veins').setAttribute('viewBox','0 0 390 864');
     shell=get('#shell');scene=get('#desk');tables=['#first','#second','#third'].map(get);fields=many('.ground');tab=many('#pages button');ports=many('.port');paths=['#pulse-a','#pulse-b','#pulse-c'].map(get);
     if(ports.length!==23) throw new Error('桌面素材不完整');
-    for(const orb of many('.orb')) orb.append(get('#optic').content.cloneNode(true));
     const beat=get('.beat').cloneNode(true);beat.className='layer reflection nocturnal';get('.facets').append(beat);
     bindGestures();switchPage(0);
   }
@@ -221,7 +290,7 @@
     delete body.dataset.appearance;delete root.dataset.appearance;body.classList.remove('ib-pulsation-desk');
     restoreStatus();
   }
-  async function enable(save){
+  function enable(save){
     if(enabling || host) return;
     enabling=true; choice.disabled=true; status.textContent='正在加载第七病房首页…';
     let error='第七病房资源不可用，本次保留 IB 原生。';
@@ -231,26 +300,6 @@
         error='第七病房样式未加载（host.css）。请更新完整工程后重试。';
         throw new Error(error);
       }
-      // Only the initial page in the current lighting is needed to enter the desk.
-      // The remaining images are requested by the existing lazy image elements.
-      const file = `field${dark()?1:0}.webp`;
-      const img = new Image();
-      let limit;
-      error=`第七病房首页背景加载失败（${file}），本次保留 IB 原生。`;
-      try{
-        await new Promise((resolve,reject)=>{
-          img.onload=resolve;
-          img.onerror=reject;
-          limit=setTimeout(()=>{
-            error=`第七病房首页背景加载超时（${file}），请重试。`;
-            reject();
-          },25000);
-          img.src=base+file;
-        });
-      }finally{
-        clearTimeout(limit);
-        img.onload=img.onerror=null;
-      }
       error='第七病房桌面无法初始化，本次保留 IB 原生。';
       mount();
       if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
@@ -258,7 +307,7 @@
       body.append(host);
       observation=new MutationObserver(queue);
       observation.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
-      if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(byId('topbar'));resize.observe(byId('dock'));resize.observe(root);}
+      if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(host);}
       d.addEventListener('visibilitychange',queue);motion.addEventListener('change',queue);
       themeChanged();update();choice.value='1';status.textContent=defaultHint;
     }catch(e){detach();choice.value='0';status.textContent=error;toast(error);}

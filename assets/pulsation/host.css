@@ -3,18 +3,10 @@
 @font-face{font-family:'IB P7 Song';font-weight:600;font-display:swap;src:url(type.ttf)}
 @font-face{font-family:'IB P7 Scene';font-weight:600;font-display:swap;src:url(scene.ttf)}
 #ib-p7-choice{--p7-ready:1}
-#ib-pulsation{position:fixed;z-index:5;left:50%;width:min(calc(100% - var(--sal) - var(--sar)),530px);transform:translateX(-50%);overflow:hidden}
-#ib-pulsation[hidden],body.ib-pulsation-desk #sec-profile-cal>*{display:none!important}
+#ib-pulsation{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);max-width:min(56dvh,530px);margin:auto;overflow:hidden;box-shadow:0 0 0 100vmax var(--p7-bg)}
+#ib-pulsation[hidden],body.ib-pulsation-desk #sec-profile-cal>*,body.ib-pulsation-desk :is(#topbar,#theme-drop,#top-veil),body.ib-pulsation-desk:not(.ca-dock) #dock{display:none!important}
 body[data-appearance=pulsation]{--p7-bg:#f9dfdf;--p7-paper:#fff4ef;--p7-control:#f7e2e0;--p7-ink:#4f1729;--p7-muted:#743b50;--p7-accent:#991438;--p7-line:#a26a79;--p7-focus:#85264d}
 body[data-appearance=pulsation].theme-infernal{--p7-bg:#0c1126;--p7-paper:#10172e;--p7-control:#1a2340;--p7-ink:#fff2e4;--p7-muted:#cecfe4;--p7-accent:#ff9aaf;--p7-line:#7f8aab;--p7-focus:#eabff2}
-body[data-appearance=pulsation] :is(#topbar,#dock,#drawer,#sub-set,#sec-chat-list,#conv,#sheet-pulsation,#sheet-msginfo){--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--p7-line);--glass:var(--p7-control);--panel:var(--p7-paper);--sheetSolid:var(--p7-paper);color:var(--p7-ink)}
-body[data-appearance=pulsation] :is(#topbar,#dock,#drawer,#sub-set,#sub-set .sub-head,#sub-set .sub-foot,#conv,#sheet-pulsation,#sheet-msginfo){background:var(--p7-paper)!important}
-body[data-appearance=pulsation] :is(#dock .dock-i,#topbar .icon-btn,#topbar #tb-title){color:var(--p7-ink)}
-body[data-appearance=pulsation] #dock .dock-i.on{color:var(--p7-accent)}
-body.ib-pulsation-desk::before,body.ib-pulsation-desk::after{background:var(--p7-bg)!important}
-body.ib-pulsation-desk #tb-title{font-size:0}
-body.ib-pulsation-desk #tb-title::after{content:'CHAMBRE VII';font:600 .82rem 'IB P7 Latin',Georgia,serif;letter-spacing:.22em}
-body.ib-pulsation-desk #dock{border-top-color:var(--p7-line)}
 #ib-p7-sheet-content{max-height:62dvh;overflow:auto}
 #ib-p7-sheet-content .p7-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
 #ib-p7-sheet-content button{min-height:42px}

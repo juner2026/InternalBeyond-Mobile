@@ -1,5 +1,10 @@
 (function(g){
 let instance=null;
+const stationery=new URL(`ward07-stationery.css`,document.currentScript.src);
+function styleMail(root){
+ const link=document.createElement(`link`);
+ link.rel=`stylesheet`;link.href=stationery.href;root.append(link);
+}
 function install(api){
  if(instance){instance.sync();return instance;}
  const d=document;
@@ -11,7 +16,7 @@ function install(api){
  bar.id=`ib-ward07-tools`;stage.id=`ib-ward07-stage`;stage.hidden=true;
  bar.style.cssText=`display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0`;
  style.textContent=`#ib-ward07-stage[hidden]{display:none!important}#ib-ward07-stage:not([hidden]){position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100vh;height:100dvh;margin:0!important;padding:0!important;overflow:auto;overscroll-behavior:contain;z-index:9000;background:#e8d8d8;scrollbar-width:none}body.ward07-full #topbar,body.ward07-full #dock,body.ward07-full #ib-ward07-tools,body.ward07-full #theme-drop{display:none!important}body.ward07-full #fw-pick:not([hidden]){z-index:9100!important}`;
- d.head.append(style);box.prepend(bar);d.body.append(stage);
+ d.head.append(style);styleMail(d.head);box.prepend(bar);d.body.append(stage);
  let controller=null,busy=false,active=false,installed=false;
  function button(text,fn){const b=d.createElement(`button`);b.type=`button`;b.className=`btn mini`;b.textContent=text;b.onclick=fn;bar.append(b);return b;}
  const picker=d.createElement(`input`);picker.type=`file`;picker.accept=`.html,.htm,text/html`;picker.hidden=true;bar.append(picker);
@@ -39,7 +44,7 @@ function install(api){
   if(!root)return;
   const s=d.createElement(`style`);
   s.textContent=`.ward-home,.surface{min-height:100svh}.top{padding-top:calc(12px + env(safe-area-inset-top,0px))}.title{font-size:clamp(19px,5.3vw,29px)}.ward-home,.surface,.ward-home button,.title i,.label i,.foot i{font-family:Georgia,Times New Roman,Noto Serif SC,Songti SC,serif!important}.title i,.label i,.foot i{font-weight:400!important;font-style:italic!important}.label{letter-spacing:1.6px}.foot{padding:19px 0 calc(22px + env(safe-area-inset-bottom,0px))}`;
-  root.append(s);
+  root.append(s);styleMail(root);
   const home=root.querySelector(`.ward-home`);
   function color(){if(c===controller)stage.style.backgroundColor=home?.dataset.mode===`night`?`#10192b`:`#e8d8d8`;}
   if(home)new MutationObserver(color).observe(home,{attributes:true,attributeFilter:[`data-mode`]});color();

@@ -20,12 +20,11 @@
       writing=true;ui.status("正在处理本地场景……",true,renderer.ready());
       try{
         if(file)await S.save(await S.parse(file));else await S.remove();
-        if(T.selected()==="cabinet")state.original();else state.suspend();
-        writing=false;
+        state.original();writing=false;
         ui.status(file?"已导入，可选择圣诞树桌面。":"本地场景已删除。",false,false);
       }catch(e){writing=false;ui.status("操作失败："+e.message,false,renderer.ready());}
     }
-    window.IBCabinetSettings={select:function(mode){return mode==="original"?state.original():mode==="cabinet"?activate():false;},suspend:state.suspend};
+    window.IBCabinetSettings={select:function(mode){if(mode==="original"){state.original();return true;}return mode==="cabinet"?activate():false;}};
     const attrs=["class","style","hidden","inert","aria-hidden"];
     const watch=new MutationObserver(refresh);
     for(const node of [page,section,desk,id("drawer"),d.body,d.documentElement]){

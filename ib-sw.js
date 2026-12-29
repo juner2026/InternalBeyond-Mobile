@@ -22,10 +22,5 @@ self.addEventListener('fetch',function(e){
     }));
     return;
   }
-  // A desktop plate may take longer than the generic asset deadline on mobile.
-  if(u.pathname.startsWith(new URL('assets/pulsation/',self.registration.scope).pathname) && u.pathname.endsWith('.webp')){
-    e.respondWith(net.catch(function(){return caches.match(e.request).then(function(m){if(m)return m;throw new Error('offline')})}));
-    return;
-  }
   e.respondWith(withTimeout(net,ASSET_TIMEOUT).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(m){if(m)return m;throw new Error('offline')})}));
 });

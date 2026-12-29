@@ -1,0 +1,31 @@
+name: Prepare Ward VII mailbox removal
+on:
+  push:
+    branches: [prepare/remove-ward07-mail]
+    paths: [.github/workflows/prepare-remove-ward07-mail.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Remove only the mailbox integration on a clean task branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp scripts/remove-ward07-mail.py "$RUNNER_TEMP/remove-ward07-mail.py"
+          git switch -c chore/remove-ward07-mail HEAD^
+          python3 "$RUNNER_TEMP/remove-ward07-mail.py"
+          git rm -r -- assets/ward07 scripts/add-ward07-entry.mjs scripts/test-ward07-mail.mjs
+          git add -- index.html README.md
+          git diff --cached --check
+          read -r added removed file < <(git diff --cached --numstat -- index.html)
+          test "$added" = 0 && test "$removed" = 35 && test "$file" = index.html
+          git diff --cached --quiet -- assets/pulsation assets/cabinet
+          if git grep -inE 'ward07|Ward VII' -- ':!.github/workflows/ward07-locate.yml'; then exit 1; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Remove Ward VII mailbox and restore native letter styles"
+          git push origin HEAD:refs/heads/chore/remove-ward07-mail

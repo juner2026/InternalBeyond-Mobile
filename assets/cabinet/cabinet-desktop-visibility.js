@@ -8,6 +8,7 @@
     let last=[];
     function mark(n,key,on){if(n?.classList.contains(key)!==on)n?.classList.toggle(key,on);}
     function visible(){
+      if(d.body.classList.contains("ib-pulsation-desk"))return false;
       if(!page.matches(".active")||!section.matches(".on"))return false;
       if(desk.closest("[hidden],[inert],[aria-hidden=true]"))return false;
       return Boolean(desk.getClientRects().length);

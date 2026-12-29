@@ -16,6 +16,20 @@ try{if(localStorage.getItem('ib_m_theme')==='infernal'){document.documentElement
 try{var _vp=document.querySelector('meta[name="viewport"]'),_ua=navigator.userAgent||'';if(_vp&&(/iP(hone|ad|od)/.test(_ua)||(/Macintosh/.test(_ua)&&navigator.maxTouchPoints>1))&&!/maximum-scale/.test(_vp.content))_vp.setAttribute('content',_vp.content+',maximum-scale=1')}catch(e){}
 </script>
 <style id="ib-splash-firstpaint">html{background:#dfe9f6}html.sp-dark{background:#141a2e}</style>
+<script>
+try{if(localStorage.getItem('ib_m_appearance_v1')==='1'){
+  var p7night=/^(infernal|aurora)$/.test(localStorage.getItem('ib_m_theme'));
+  document.documentElement.dataset.appearance='pulsation';
+  document.documentElement.classList.toggle('sp-dark',p7night);
+  document.getElementById('meta-theme-color').content=p7night?'#0c1126':'#f9dfdf';
+}}catch(e){}
+</script>
+<style>
+html[data-appearance=pulsation]{--p7-first:#f9dfdf;background:var(--p7-first)}
+html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
+html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
+</style>
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -6592,6 +6606,11 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
           <span class="lb-note" id="lk-wp-state" style="display:block;margin-top:6px">当前：默认</span>
         </div>
       </div>
+      <div class="sec-label">Appearance — 整机主题</div>
+      <div class="card"><div class="f-group"><label for="ib-p7-choice">整机主题</label>
+        <div class="sel"><select id="ib-p7-choice" disabled><option value="0">IB 原生（默认）</option><option value="1">CHAMBRE VII · 第七病房</option></select></div>
+        <p class="hint" id="ib-p7-status" role="status">原有桌面、壁纸和装扮会保留。昼夜仍由顶栏按钮控制。</p>
+      </div></div>
       <div class="sec-label" style="margin-top:22px">Desk — 桌面项目</div>
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10h17M10.5 10v10.5"/></svg></div>
         <div id="dk-setlist"></div>
@@ -7098,6 +7117,10 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
     <h3>LISTEN TOGETHER</h3>
     <p class="hint" style="margin:2px 0 8px">选定后会自动开启「共享正在播放」，且此后正在播放与歌词只随消息带给 TA（其他好友暂不共享，结束一起听即恢复全局）；TA 也会被告知你正和 TA 一起听。</p>
     <div id="mate-list" style="max-height:50vh;overflow:auto;margin:0 0 8px"></div>
+    <div class="sheet-btns"><button class="btn" data-close="1">关闭</button></div>
+  </div>
+  <div class="sheet" id="sheet-pulsation" aria-labelledby="ib-p7-sheet-title">
+    <h3 id="ib-p7-sheet-title"></h3><div id="ib-p7-sheet-content"></div>
     <div class="sheet-btns"><button class="btn" data-close="1">关闭</button></div>
   </div>
   <div class="sheet" id="sheet-msginfo">
@@ -8929,6 +8952,7 @@ function applyTheme(dark){
   try{if(currentPage==='profile'&&_sec.profile==='card')renderProfile()}catch(e){}
   try{_tbUserDraw()}catch(e){}
   try{if(typeof _activeCfg!=='undefined'&&_activeCfg&&window._pfApply)window._pfApply(_activeCfg.id)}catch(e){}/* v327-p：切主题重挂专属装扮 */
+  window.IBPulsation?.themeChanged();
 }
 $('theme-drop').addEventListener('click',()=>applyTheme(!document.body.classList.contains('theme-infernal')));
 
@@ -18114,6 +18138,7 @@ function _lkPatternSheet(){
   try{await _lkBoot()}catch(e){}try{_lkStateDraw()}catch(e){}
   window._ibBootDone=true;try{_ibVeilHeal()}catch(x5){}/* v246-p */
   navTo('profile');
+  window._ibPulsationHostReady=true;window.IBPulsation?.boot();
   }catch(e){
     console.error('[IB] init 失败',e);
     try{toast('启动异常：'+String(e&&e.message||e).slice(0,80))}catch(x0){}
@@ -34008,6 +34033,7 @@ function backStep(){try{
   if(el&&el.classList.contains('show')){if(typeof window._dlgEnd==='function'){window._dlgEnd(false)}else{el.click()}return true}
   el=document.getElementById('fw-pick');if(el&&!el.hidden){el.hidden=true;try{_fwPillsQ()}catch(e){}return true}/* 手机端 v752：挑好友小窗开着先关 */try{if(window.IBSerenade&&IBSerenade.back&&IBSerenade.back())return true}catch(e){}/* 手机端 v687：夜曲坐在琴前时，返回键先把琴谱升回来，再按一次回到房间 */
   if(document.querySelector('.sheet.open')){if(typeof window.closeSheets==='function'){window.closeSheets()}else{var sc=document.getElementById('sheet-scrim');if(sc)sc.click()}return true}
+  if(window.IBPulsation?.backOverlay())return true;
   try{if(window._ibGalUI&&window._ibGalUI.back())return true}catch(e){}/* v397-p：相册里先一层层退（选择、细节、预览回格子、相册回列表） */
   el=document.getElementById('drawer');
   if(el&&el.classList.contains('open')){if(typeof window.drawer==='function'){window.drawer(false)}else{var ds=document.getElementById('drawer-scrim');if(ds)ds.click()}return true}
@@ -34024,6 +34050,7 @@ function backStep(){try{
   if(document.body.classList.contains('blog-reading')&&typeof window.backToListM==='function'){window.backToListM();return true}
   var pg=document.querySelector('.page.active');
   if(pg&&pg.id==='page-icode'){el=document.getElementById('ic-back');if(el&&el.style.display!=='none'&&_vis(el)){el.click();return true}}
+  if(window.IBPulsation?.backToDesk())return true;
   if(pg&&pg.id!=='page-profile'&&typeof window.navTo==='function'){window.navTo('profile');return true}
   return exitAsk();
 }catch(e){return exitAsk()}}
@@ -50367,7 +50394,7 @@ window.IBUnderwater = (function () {
   function wxOf(g) { if (!rndOn(g)) return (g && g.wx) || 'clear'; if (!RW.w) { var last = ''; try { last = localStorage.getItem('ib_gd_wxl') || ''; } catch (e) { } var pool = WXS.filter(function (w) { return w !== last; }); rwSet(pool[Math.floor(Math.random() * pool.length)] || 'clear'); } return RW.w; } /* 默认近景 */
   function dark() { return document.body.classList.contains('theme-infernal'); }
   function cover() { var sp = document.getElementById('ib-splash'), pv = document.getElementById('lk-preveil'), lk = document.getElementById('lockscr'); if ((sp && !sp.classList.contains('leaving') && !sp.classList.contains('done')) || (pv && !pv.classList.contains('off')) || (lk && !lk.classList.contains('lk-out'))) return 2; return (sp || pv || lk) ? 1 : 0; }  
-  function want() { var b = document.body; return gOn() && b.classList.contains('on-desk') && !b.classList.contains('ib-sub') && !document.hidden; } /* v409-p：盖着也开机（预建），见 sync */ 
+  function want() { var b = document.body; return !b.classList.contains('ib-pulsation-desk') && gOn() && b.classList.contains('on-desk') && !b.classList.contains('ib-sub') && !document.hidden; } /* v409-p：盖着也开机（预建），见 sync */ 
   function under() { var b = document.body; return b.classList.contains('ib-appov') || b.classList.contains('sheet-on') || b.classList.contains('ib-cvov'); } 
   function lowEnd() { try { var c = navigator.hardwareConcurrency || 0, m = navigator.deviceMemory || 0; return (c > 0 && c <= 4) || (m > 0 && m <= 4); } catch (e) { return false; } } /* 手机端 v604：低端机判定（核数 ≤4 或内存 ≤4G，同 IB 自己那条 _lowEndM 的线） */
   function fxOf() { var b = document.body; return b.classList.contains('ib-reduce') ? 'low' : (b.classList.contains('ib-fx-mid') || lowEnd()) ? 'mid' : 'auto'; } /* 手机端 v604：低端机上回廊至少走中档，不等手动降（自动档里回廊自己只在内存 ≤3G 时才降） */
@@ -52226,5 +52253,318 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <script src="./assets/ward07/ward07-controller.js"></script>
 <script src="./assets/ward07/ward07-host.js"></script>
 <!-- /ib-ward07-entry -->
+<template id="ib-p7-template"><style>
+#shell{color-scheme:light;--canvas:#f9dfdf;--paper:#fff4ef;--sheet:#f7e2e0;--polish:#fffdfa;--film:#f8dadad6;--haze:#fff8f38c;--ink:#4f1729;--letter:#481927;--dim:#743b50;--rose:#991438;--signal:#bb1739;--sm:#ff7180;--ghost:#fffded;--fine:#9a5d6d91;--rule:#9041535c;--shadow:#6b172d40;--dark:#371229;--blur:#fad7d9;--edge:#fff9f7;--red:#a41538;--ser:'IB P7 Latin',Georgia,serif;--zh:'IB P7 Song','IB P7 Scene','Songti SC','Noto Serif CJK SC',STSong,serif;--sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC',sans-serif}
+#shell.noct{color-scheme:dark;--canvas:#0c1126;--paper:#10172e;--sheet:#1a2340;--polish:#8ca4c9;--film:#141932df;--haze:#20325273;--ink:#fff2e4;--letter:#f0f1fc;--dim:#cecfe4;--rose:#ff93a4;--signal:#fa1743;--sm:#ff4a6c;--ghost:#adc4ff;--fine:#b8d4fe72;--rule:#adbbdd54;--shadow:#030414a8;--dark:#0a0419;--blur:#112345;--edge:#bbcaff87;--red:#a2062a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button,textarea,input{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;padding:0;border:0;appearance:none;position:relative;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:1.6px solid var(--rose);outline-offset:1px;border-radius:6px}button:not(.port):active{transform:scale(.95)}p,h1,h2,h3,blockquote{margin:0}i,em{font-family:var(--ser);font-weight:530}img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}svg{display:block;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.55;flex:none;overflow:visible}.fill{stroke:none;fill:currentColor}[hidden]{display:none!important}
+#shell{--u:1px;--v:1px;position:relative;isolation:isolate;overflow:hidden;width:100%;height:100%;background:var(--canvas);color:var(--ink);font:15px var(--sans)}
+#field,#desk,#veins,#inside{position:absolute;inset:0;width:100%;height:100%}#field{z-index:-2;background:var(--canvas);overflow:hidden;transition:filter .42s,transform .55s}#field img,.piece>img,.inspect-face>img,.pin-picture img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .7s ease}.piece>img{object-fit:contain}.moonlit,.noct .sunlit{opacity:0}.noct .moonlit{opacity:1}
+#desk{--opt:0;touch-action:pan-y;overflow:hidden}#desk>*{position:absolute}#veins{inset:0;pointer-events:none;overflow:hidden;transition:opacity .42s}#pulse-b{opacity:.86}.noct #pulse-b{opacity:.62}
+.top{inset:calc(3 * var(--v)) calc(13 * var(--u)) auto;display:flex;height:calc(53 * var(--v));align-items:center;justify-content:space-between;z-index:3}.top button{width:max(44px,calc(44 * var(--u)));height:100%;display:grid;place-items:center;color:var(--ink)}.top button svg{width:calc(25 * var(--u));height:calc(25 * var(--u));stroke-width:1.6}.top .fill{color:var(--rose)}#menu svg{width:calc(27 * var(--u));height:calc(27 * var(--u))}#light svg{position:absolute;transition:opacity .47s,transform .59s}.light-night,.noct .light-day{opacity:0;transform:rotate(-80deg) scale(.6)}.noct .light-night{opacity:1;transform:none}
+.room,.stamp{display:flex;align-items:center;justify-content:center}.room{font:630 calc(11 * var(--u))/1.2 var(--ser);gap:calc(13 * var(--u));letter-spacing:calc(2.25 * var(--u));color:var(--dim)}.room i{width:calc(36 * var(--u));height:1px;background:linear-gradient(90deg,transparent,var(--fine));position:relative}.room i::after{content:'';position:absolute;right:0;top:50%;width:calc(3 * var(--u));height:calc(3 * var(--u));transform:translateY(-50%) rotate(45deg);background:var(--rose);box-shadow:0 0 0 1px var(--edge),0 0 0 1.4px var(--fine)}.room i:last-child{transform:scaleX(-1)}
+.mast{left:0;top:calc(56 * var(--v));height:calc(83 * var(--v));width:100%;pointer-events:none;color:var(--ink);display:flex;align-items:center;justify-content:center}.mast>*{flex:none}#now{width:calc(171 * var(--u));display:flex;align-items:center;justify-content:center;font:470 min(calc(33 * var(--u)),calc(37 * var(--v)))/1 var(--ser);font-variant-numeric:lining-nums;white-space:nowrap;letter-spacing:calc(-.9 * var(--u))}#sec{margin:0 0 calc(9 * var(--v)) calc(6 * var(--u));font-size:calc(11 * var(--u));letter-spacing:calc(.15 * var(--u));font-weight:620;color:var(--rose);border-bottom:1px solid var(--fine);line-height:1.12;min-width:calc(14 * var(--u));text-align:center}.stamp{width:calc(171 * var(--u));gap:calc(8 * var(--u));letter-spacing:calc(1.1 * var(--u));color:var(--dim);font:650 calc(10.8 * var(--u))/1.2 var(--ser);text-transform:uppercase;white-space:nowrap}.stamp i{height:1px;width:calc(12 * var(--u));background:var(--fine)}#date{letter-spacing:calc(.94 * var(--u));font-size:calc(12.5 * var(--u));font-weight:590}.staff{position:absolute;left:calc(50% - calc(4.5 * var(--u)));height:calc(46 * var(--v));width:calc(9 * var(--u));stroke-width:.9;stroke:var(--fine);color:var(--rose)}
+#first{inset:0;pointer-events:none}#first,.mast,#pages,.dock,.top,.port .piece,.port .label,.enlarge{transition:opacity .3s ease,transform .48s cubic-bezier(.19,.72,.33,1)}.port{position:absolute;text-align:left;z-index:2;touch-action:pan-y;pointer-events:auto;transition:opacity .31s,transform .53s cubic-bezier(.2,.76,.35,1);-webkit-touch-callout:none}.port>*{position:absolute;pointer-events:none;display:block}.piece{filter:drop-shadow(calc(-1.1 * var(--u)) calc(-.7 * var(--u)) calc(.35 * var(--u)) var(--haze)) drop-shadow(calc(1.3 * var(--u)) calc(3.6 * var(--u)) calc(3 * var(--u)) var(--shadow));transition:filter .19s;transform:rotate(var(--rot,0deg))}.piece:after{content:'';position:absolute;inset:15% 16%;border-radius:50%;opacity:0;background:linear-gradient(111deg,transparent 23%,#fffdf8aa 49%,transparent 68%) 125% 0/180% 100%;mix-blend-mode:screen;transition:opacity .25s}.port.pressed .piece:after{opacity:1;animation:shine .6s both}@keyframes shine{to{background-position:-70% 0}}
+.label{font:italic 600 calc(15 * var(--u))/1.04 var(--ser);color:var(--ink);letter-spacing:calc(-.16 * var(--u));display:flex;flex-direction:column;align-items:flex-start;text-shadow:0 1px 4px var(--sheet),1px 0 5px var(--sheet);isolation:isolate;white-space:nowrap;transition:color .18s,transform .37s;--sgn:1}.label.right{text-align:right;align-items:flex-end;--sgn:-1}.label small{position:relative;margin-top:calc(7.5 * var(--v));display:flex;align-items:center;gap:calc(6 * var(--u));color:var(--dim);font:580 max(10px,calc(11 * var(--u)))/1.25 var(--zh);letter-spacing:calc(1.35 * var(--u))}.label.right small{margin-right:calc(-1.35 * var(--u))}.label:before,.label:after{content:'';position:absolute;height:.74px;left:calc(-13 * var(--u));right:calc(-3 * var(--u));top:calc(100% - calc(16.5 * var(--u)));background:linear-gradient(90deg,var(--fine),var(--rule) 73%,transparent);box-shadow:0 1px var(--edge);transform-origin:left}.label:after{background:var(--rose);height:calc(3.65 * var(--u));width:calc(3.65 * var(--u));left:calc(-13.2 * var(--u));top:calc(100% - calc(17.9 * var(--u)));transform:rotate(45deg);box-shadow:0 0 0 1px var(--edge)}.label.right:before{transform:rotate(180deg);transform-origin:center;left:calc(-3 * var(--u));right:calc(-12 * var(--u))}.label.right:after{right:calc(-14.7 * var(--u));left:auto}.label:before{transition:transform .35s,opacity .4s}.port.pressed .piece{transform:translateY(calc(-2 * var(--v))) rotate(0deg) scale(1.064)}.port.pressed .label{transform:translateY(calc(2 * var(--v)));color:var(--rose)}.port.pressed{z-index:4}.port.pressed .label:before{background:var(--rose)}
+.cal{left:calc(16 * var(--u));top:calc(166 * var(--v));width:calc(191 * var(--u));height:calc(104 * var(--v));--out:translate(calc(-44 * var(--u)),calc(-14 * var(--v)))}.dial{left:0;top:calc(2 * var(--v));width:calc(108 * var(--u));height:calc(99 * var(--v))}.dayprint{display:grid;position:absolute;left:29%;width:42%;top:31%;height:37%;align-content:center;justify-items:center;color:var(--ink);font:640 min(calc(21 * var(--u)),calc(23 * var(--v)))/.94 var(--ser);letter-spacing:calc(-.48 * var(--u))}.dayprint b{font-weight:590}.dayprint small{font-size:calc(8.5 * var(--u));font-weight:700;letter-spacing:calc(1.1 * var(--u));color:var(--rose)}.cal .label{left:calc(114 * var(--u));top:calc(33 * var(--v))}
+.guide{left:calc(219 * var(--u));top:calc(165 * var(--v));width:calc(155 * var(--u));height:calc(110 * var(--v));--out:translate(calc(48 * var(--u)),calc(-31 * var(--v)))}.bookmark{width:calc(64 * var(--u));height:calc(101 * var(--v));right:calc(6 * var(--u));top:calc(2 * var(--v));--rot:6deg}.guide .label{right:calc(81 * var(--u));top:calc(38 * var(--v))}
+.memory{left:calc(18 * var(--u));top:calc(263 * var(--v));width:calc(173 * var(--u));height:calc(142 * var(--v));--out:translate(calc(-59 * var(--u)),calc(-31 * var(--v)))}.slide{left:calc(4 * var(--u));top:calc(8 * var(--v));width:calc(160 * var(--u));height:calc(76 * var(--v));--rot:-11deg}.memory .label{left:calc(28 * var(--u));top:calc(94 * var(--v));font-size:calc(15.5 * var(--u))}.memory .label small{margin-top:calc(7 * var(--v))}.enlarge{display:flex;gap:calc(2 * var(--u));align-items:center;color:var(--dim);font:550 calc(10.3 * var(--u))/1 var(--zh);letter-spacing:calc(.8 * var(--u));left:calc(94 * var(--u));top:calc(95 * var(--v))}.enlarge svg{width:calc(13 * var(--u));height:calc(13 * var(--u));stroke-width:1.3}.memory .label:before{width:calc(61 * var(--u))}.blog{left:calc(191 * var(--u));top:calc(289 * var(--v));width:calc(185 * var(--u));height:calc(127 * var(--v));--out:translate(calc(58 * var(--u)),calc(-15 * var(--v)))}.notes{top:0;right:calc(5 * var(--u));width:calc(109 * var(--u));height:calc(121 * var(--v));--rot:9deg}.blog .label{right:calc(126 * var(--u));top:calc(45 * var(--v));font-size:calc(15.5 * var(--u))}
+.fav{left:calc(16 * var(--u));top:calc(402 * var(--v));width:calc(211 * var(--u));height:calc(90 * var(--v));--out:translate(calc(-51 * var(--u)),calc(13 * var(--v)))}.pin{left:0;top:calc(1 * var(--v));width:calc(112 * var(--u));height:calc(87 * var(--v))}.fav .label{left:calc(122 * var(--u));top:calc(23 * var(--v))}.eye{position:absolute;width:26.6%;height:23%;top:38.3%;left:36.7%;display:grid;place-items:center;transform:rotate(-15deg);overflow:hidden;border-radius:94% 3% 94% 3%;background:radial-gradient(ellipse at center,#fff9ef 35%,#f2a9a5 82%,#51041c);box-shadow:0 -1px 2px #621536,inset 1px 2px 5px #350617aa;clip-path:ellipse(58% 0%);opacity:0}.eye i{height:87%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 27% 31%,white 0 6%,transparent 10%),radial-gradient(ellipse at 50% 50%,#240012 0 27%,transparent 33%),repeating-conic-gradient(#af001b,#fe6940 12deg,#50011b 15deg);box-shadow:inset 0 0 4px 1px #300018;transform:translate(-23%,8%)}.noct .eye{animation:wake 13s -3.25s infinite}.noct .eye i{animation:watch 13s -3.25s infinite}@keyframes wake{0%,21%,58%,100%{clip-path:ellipse(58% 0%);opacity:0}27%,41%,46%,54%{clip-path:ellipse(76% 76%);opacity:1}44%{clip-path:ellipse(58% 2%);opacity:1}}@keyframes watch{26%,32%{transform:translate(-18%,4%)}34%,48%{transform:translate(28%,-4%)}50%,66%{transform:translate(1%,6%)}}
+.chat{top:calc(461 * var(--v));left:calc(24 * var(--u));width:calc(345 * var(--u));height:calc(160 * var(--v));z-index:1;--out:scale(.95)}.reson{width:calc(145 * var(--u));height:calc(133 * var(--v));transform-origin:center}.reson-a{left:calc(101 * var(--u));top:calc(4 * var(--v));--rot:-13deg}.reson-b{left:calc(183 * var(--u));top:calc(25 * var(--v));--rot:11deg}.reson-b,.reson-a{filter:drop-shadow(calc(.5 * var(--u)) calc(1.4 * var(--u)) calc(1 * var(--u)) var(--shadow)) drop-shadow(calc(1 * var(--u)) calc(5 * var(--u)) calc(7 * var(--u)) var(--shadow))}.ring{left:calc(83 * var(--u));top:calc(0 * var(--v));width:calc(262 * var(--u));height:calc(161 * var(--v));transform:rotate(-9deg);border:1px solid var(--fine);border-radius:48% 51% 45% 56%/64% 49% 54% 45%;box-shadow:inset 0 .6px var(--edge),0 12px 30px -18px var(--shadow);background:radial-gradient(ellipse,var(--haze),transparent 73%)}.ring:after,.ring:before{position:absolute;content:'';inset:3% -1% 0 2%;border:1px solid var(--edge);border-radius:50% 40%;transform:rotate(7deg)}.ring:before{inset:1% .5%;border:1px dotted var(--rule);transform:rotate(5deg)}.chat .label{left:calc(19 * var(--u));top:calc(61 * var(--v));font-size:calc(22 * var(--u));letter-spacing:calc(-.6 * var(--u));font-weight:580}.chat .label small{margin-top:calc(9 * var(--v));font-size:calc(11.5 * var(--u));letter-spacing:calc(1.35 * var(--u))}.chat .label:before,.mail .label:before{top:calc(100% - calc(19.4 * var(--u)))}.chat .label:after,.mail .label:after{top:calc(100% - calc(20.7 * var(--u)))}.chat .label:before{left:0;width:calc(81 * var(--u));transform:rotate(180deg);transform-origin:center}.chat .label:after{left:calc(79 * var(--u))}.jewel{font:650 calc(11.5 * var(--u))/1 var(--ser);height:calc(16 * var(--u));min-width:calc(21 * var(--u));padding:0 calc(3.5 * var(--u));background:radial-gradient(ellipse at 42% 16%,#f9667b,#b00631 60%,#5a0929);border:1px solid #ffdcdb;display:inline-flex;align-items:center;justify-content:center;letter-spacing:calc(.42 * var(--u));border-radius:50% 47% 50% 44%;color:#fff7ec;box-shadow:0 0 0 1px #94516187,0 2px 5px var(--shadow);text-shadow:none;font-variant-numeric:lining-nums}.noct .jewel{box-shadow:0 0 2px #ff4146,0 0 11px #ff0f3994}.jewel[hidden]+*{opacity:0}.mail{left:calc(84 * var(--u));top:calc(617 * var(--v));width:calc(274 * var(--u));height:calc(107 * var(--v));--out:translate(calc(32 * var(--u)),calc(44 * var(--v)))}.post{left:calc(98 * var(--u));top:calc(8 * var(--v));width:calc(139 * var(--u));height:calc(94 * var(--v));--rot:4deg}.mail .label{right:calc(190 * var(--u));top:calc(34 * var(--v));font-size:calc(16.5 * var(--u))}.mail .label small,.chat .label small{min-height:calc(16 * var(--u))}.mail .label small{gap:calc(6 * var(--u));flex-direction:row-reverse;text-indent:calc(1.5 * var(--u))}
+#pages,.dock{left:0;right:0;display:flex;justify-content:center;align-items:center;z-index:4}#pages{top:calc(731 * var(--v));height:calc(46 * var(--v));gap:calc(4 * var(--u));font:530 calc(10.8 * var(--u))/1 var(--zh);color:var(--dim)}#pages button{width:calc(77 * var(--u));height:100%;letter-spacing:calc(1.3 * var(--u));display:flex;align-items:center;justify-content:center;gap:calc(6 * var(--u))}#pages em{font:italic 500 calc(14 * var(--u))/1 var(--ser);letter-spacing:0}#pages i{width:calc(28 * var(--u));height:1px;background:linear-gradient(90deg,transparent,var(--fine),transparent)}#pages [aria-current]{color:var(--rose)}#pages [aria-current]:before{content:'';position:absolute;bottom:calc(4 * var(--v));width:69%;height:1px;background:linear-gradient(90deg,transparent,var(--rose),transparent)}#pages [aria-current]:after{content:'';position:absolute;bottom:calc(2.2 * var(--v));left:48%;height:calc(4 * var(--u));width:calc(4 * var(--u));transform:rotate(45deg);background:var(--rose);box-shadow:0 0 0 1px var(--sheet)}
+#pulse-a{opacity:.79}#pulse-c{stroke-dasharray:2 4 42 1 7 2 18 2 1 4}#veins{stroke:none}#motes{opacity:.97}.noct #pulse-a{filter:drop-shadow(0 0 2px var(--signal))}.noct #pulse-c{stroke:var(--sm)}
+
+.reson-a img{animation:breathe 3.9s -.37s ease-in-out infinite alternate}.reson-b img{animation:breathe 2.55s -2.1s ease-in-out infinite alternate-reverse}
+@keyframes breathe{0%{transform:translate(calc(-1 * var(--u)),calc(-2.5 * var(--v))) rotate(-1.5deg)}48%{transform:translate(calc(.45 * var(--u)),calc(-.5 * var(--v))) rotate(0)}56%{transform:translate(calc(.3 * var(--u)),calc(-.75 * var(--v))) rotate(.13deg)}100%{transform:translate(calc(.9 * var(--u)),calc(2.3 * var(--v))) rotate(1.5deg)}}
+#first .port:not(.chat).pressed .piece{filter:drop-shadow(0 calc(1 * var(--u)) calc(2.8 * var(--u)) var(--shadow))}
+.port.pressed .piece,.port.pressed .label{transition-duration:.14s}.port.pressed .piece{transition-timing-function:ease-out}
+.chat.pressed .reson{transform:rotate(var(--rot)) scale(1.018)}
+.chat .ring,.ring:after,.ring:before{transition:transform .26s,opacity .25s}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* The papers dissolve under a single uninterrupted red line. */
+.ground{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .62s,visibility 0s .63s}
+.ground.current{opacity:1;visibility:visible;transition-delay:0s}
+#desk[data-page="1"] #pulse-c{stroke-dasharray:1 2 1 2 17 3}
+#desk[data-page="2"] #pulse-b{stroke-width:1.5;opacity:.62}
+#desk[data-page="2"] #pulse-c{stroke-dasharray:1 2 1 2 1 2 1 2 1 4 5 3}
+.scene{inset:0;pointer-events:none;--ratio:1;--rot:0deg}
+/* Hit targets follow the cluster of artwork and type, not an invisible grid of tiles. */
+.scene .port{pointer-events:none;--out:translate(calc(-43 * var(--u)),calc(8 * var(--v)))}
+.scene .port:nth-child(even){--out:translate(calc(38 * var(--u)),calc(-12 * var(--v)))}
+.scene .piece,.scene .label,.scene .enlarge{pointer-events:auto;cursor:pointer}
+.scene .pinpoint{width:var(--size);aspect-ratio:var(--ratio);left:var(--cx);top:var(--cy);transform:translate(-50%,-50%)}
+.scene .piece{position:absolute;inset:0;display:block}.scene .turntable .arm{pointer-events:auto}
+.scene .label{left:var(--tx);top:var(--ty)}
+.scene .right{left:auto;right:var(--tx)}
+.scene .label:before{top:calc(1.04em + calc(3.4 * var(--v)))}.scene .label:after{top:calc(1.04em + calc(2 * var(--v)))}
+.scene .label small{font-family:var(--ser),var(--zh);letter-spacing:calc(1.24 * var(--u))}
+.scene .label small:after,.scene .enlarge:before{content:'';position:absolute;inset:calc(-4 * var(--u)) calc(-12 * var(--u)) calc(-5 * var(--u))}
+.scene .enlarge{font-size:calc(10.2 * var(--u));gap:calc(3 * var(--u))}
+.scene .piece *,.specimen .piece *{position:absolute;pointer-events:none;display:block}
+.layer,.layer img,.iris img,.sclera,.sclera>img{inset:0;width:100%;height:100%}
+.piece img,.nocturnal{transition:opacity .68s}
+.nocturnal{opacity:0}.noct .nocturnal{opacity:1}
+.hero .label{font-size:calc(22.5 * var(--u));letter-spacing:calc(-.8 * var(--u));font-weight:570}
+.hero .label small{margin-top:calc(9 * var(--v));font-size:calc(11.6 * var(--u))}
+.hero .piece,.specimen .piece{filter:drop-shadow(calc(.5 * var(--u)) calc(1 * var(--u)) calc(.7 * var(--u)) var(--shadow)) drop-shadow(calc(2.1 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)) var(--shadow))}
+.hero .piece{border-radius:50%}
+/* II. The recording, its trace and the surrounding keepsakes. */
+.music{left:calc(18 * var(--u));top:calc(143 * var(--v));width:calc(340 * var(--u));height:calc(233 * var(--v));--size:min(calc(223 * var(--u)),calc(225 * var(--v)));--cx:calc(121 * var(--u));--cy:calc(118 * var(--v));--tx:calc(267 * var(--u));--ty:calc(53 * var(--v))}
+.music .enlarge{left:calc(270 * var(--u));top:calc(110 * var(--v))}
+.music .label:before{left:calc(-29 * var(--u))}.music .label:after{left:calc(-30 * var(--u))}
+.gallery{left:calc(174 * var(--u));top:calc(279 * var(--v));width:calc(201 * var(--u));height:calc(143 * var(--v));--size:min(calc(124 * var(--u)),calc(126 * var(--v)));--cx:calc(139 * var(--u));--cy:calc(69 * var(--v));--tx:calc(141 * var(--u));--ty:calc(110 * var(--v));--rot:8deg}
+.voice{left:calc(18 * var(--u));top:calc(375 * var(--v));width:calc(155 * var(--u));height:calc(150 * var(--v));--size:min(calc(148 * var(--u)),calc(146 * var(--v)));--ratio:152/112;--cx:calc(76 * var(--u));--cy:calc(61 * var(--v));--tx:calc(37 * var(--u));--ty:calc(110 * var(--v));--rot:-9deg}
+.circle{left:calc(177 * var(--u));top:calc(433 * var(--v));width:calc(188 * var(--u));height:calc(122 * var(--v));--size:min(calc(135 * var(--u)),calc(134 * var(--v)));--ratio:180/150;--cx:calc(124 * var(--u));--cy:calc(55 * var(--v));--tx:calc(134 * var(--u));--ty:calc(40 * var(--v));--rot:-5deg}
+.map{left:calc(17 * var(--u));top:calc(525 * var(--v));width:calc(132 * var(--u));height:calc(157 * var(--v));--size:min(calc(107 * var(--u)),calc(108 * var(--v)));--ratio:144/158;--cx:calc(66 * var(--u));--cy:calc(56 * var(--v));--tx:calc(23 * var(--u));--ty:calc(114 * var(--v));--rot:-4deg}
+.reverie{left:calc(239 * var(--u));top:calc(544 * var(--v));width:calc(133 * var(--u));height:calc(170 * var(--v));--size:min(calc(126 * var(--u)),calc(128 * var(--v)));--cx:calc(70 * var(--u));--cy:calc(64 * var(--v));--tx:calc(45 * var(--u));--ty:calc(126 * var(--v));--rot:11deg}
+.cinema{left:calc(141 * var(--u));top:calc(592 * var(--v));width:calc(119 * var(--u));height:calc(132 * var(--v));--size:min(calc(115 * var(--u)),calc(118 * var(--v)));--ratio:146/108;--cx:calc(59 * var(--u));--cy:calc(46 * var(--v));--tx:calc(28 * var(--u));--ty:calc(86 * var(--v));--rot:7deg}
+/* III. A bright optical centre on the right; a loose arc of smaller instruments. */
+.visual{left:calc(42 * var(--u));top:calc(263 * var(--v));width:calc(331 * var(--u));height:calc(227 * var(--v));--size:min(calc(224 * var(--u)),calc(222 * var(--v)));--cx:calc(212 * var(--u));--cy:calc(112 * var(--v));--tx:calc(254 * var(--u));--ty:calc(137 * var(--v))}
+.visual .label:before{right:calc(-23 * var(--u))}.visual .label:after{right:calc(-24 * var(--u))}.visual .enlarge{left:calc(34 * var(--u));top:calc(194 * var(--v))}
+.visual .piece{touch-action:none}
+.lab{left:calc(17 * var(--u));top:calc(131 * var(--v));width:calc(184 * var(--u));height:calc(133 * var(--v));--size:min(calc(100 * var(--u)),calc(101 * var(--v)));--ratio:124/152;--cx:calc(52 * var(--u));--cy:calc(69 * var(--v));--tx:calc(113 * var(--u));--ty:calc(40 * var(--v));--rot:-8deg}
+.api{left:calc(182 * var(--u));top:calc(137 * var(--v));width:calc(187 * var(--u));height:calc(136 * var(--v));--size:min(calc(112 * var(--u)),calc(115 * var(--v)));--ratio:137/153;--cx:calc(126 * var(--u));--cy:calc(68 * var(--v));--tx:calc(122 * var(--u));--ty:calc(77 * var(--v));--rot:7deg}
+.icode{left:calc(19 * var(--u));top:calc(251 * var(--v));width:calc(128 * var(--u));height:calc(141 * var(--v));--size:min(calc(117 * var(--u)),calc(118 * var(--v)));--ratio:156/115;--cx:calc(61 * var(--u));--cy:calc(54 * var(--v));--tx:calc(39 * var(--u));--ty:calc(102 * var(--v));--rot:11deg}
+.data{left:calc(20 * var(--u));top:calc(477 * var(--v));width:calc(168 * var(--u));height:calc(88 * var(--v));--size:min(calc(112 * var(--u)),calc(113 * var(--v)));--ratio:155/118;--cx:calc(55 * var(--u));--cy:calc(44 * var(--v));--tx:calc(124 * var(--u));--ty:calc(31 * var(--v));--rot:-6deg}
+.apps{left:calc(192 * var(--u));top:calc(471 * var(--v));width:calc(183 * var(--u));height:calc(114 * var(--v));--size:min(calc(111 * var(--u)),calc(114 * var(--v)));--ratio:152/134;--cx:calc(119 * var(--u));--cy:calc(59 * var(--v));--tx:calc(139 * var(--u));--ty:calc(42 * var(--v));--rot:9deg}
+.plugins{left:calc(17 * var(--u));top:calc(569 * var(--v));width:calc(119 * var(--u));height:calc(139 * var(--v));--size:min(calc(114 * var(--u)),calc(117 * var(--v)));--ratio:156/116;--cx:calc(58 * var(--u));--cy:calc(51 * var(--v));--tx:calc(29 * var(--u));--ty:calc(100 * var(--v));--rot:-20deg}
+.see{left:calc(135 * var(--u));top:calc(561 * var(--v));width:calc(125 * var(--u));height:calc(159 * var(--v));--size:min(calc(122 * var(--u)),calc(125 * var(--v)));--ratio:158/135;--cx:calc(62 * var(--u));--cy:calc(61 * var(--v));--tx:calc(39 * var(--u));--ty:calc(115 * var(--v));--rot:-3deg}
+.diy{left:calc(261 * var(--u));top:calc(588 * var(--v));width:calc(105 * var(--u));height:calc(142 * var(--v));--size:min(calc(101 * var(--u)),calc(102 * var(--v)));--ratio:142/136;--cx:calc(54 * var(--u));--cy:calc(49 * var(--v));--tx:calc(27 * var(--u));--ty:calc(101 * var(--v));--rot:7deg}
+/* Independent cornea, iris, film and pupil. The cornea is never in the rotating lacquer. */
+.orb{border-radius:50%;aspect-ratio:1;width:30%;top:35%;left:35%;background:radial-gradient(#3e0423 57%,#7e0835 65%,transparent 71%);box-shadow:0 calc(1 * var(--u)) calc(6 * var(--u)) #40022185}
+.sclera{clip-path:ellipse(51% 50%);overflow:hidden;border-radius:50%}
+.iris{width:66%;height:66%;top:17%;left:17%;border-radius:50%;transition:transform .49s cubic-bezier(.13,.69,.37,1);transform:translate(var(--look-x,0%),var(--look-y,0%))}
+.iris i{inset:32.6%;background:radial-gradient(circle at 27% 24%,#ffffff8f,transparent 12%),radial-gradient(#080313 20%,#100416 74%,#5b0226);border-radius:50%;transition:transform .3s}
+.iris:after{content:'';position:absolute;inset:6%;border-radius:50%;background:repeating-conic-gradient(#ffdddd08,transparent 8deg,#ffaf9866 13deg,transparent 16deg,transparent 32deg);-webkit-mask-image:radial-gradient(transparent 25%,black 38%,transparent 66%);mask-image:radial-gradient(transparent 25%,black 38%,transparent 66%);mix-blend-mode:screen}
+.mirror .orb{width:53.2%;left:23.4%;top:18.6%}
+.flask .orb{width:28%;left:25.5%;top:51%}
+.cabinet .stranger{width:16%;left:41.5%;top:60%;opacity:0}
+.turntable .sclera{clip-path:ellipse(51% 0);transition:clip-path 1.48s cubic-bezier(.39,0,.27,1)}
+.noct .turntable .sclera{clip-path:ellipse(51% 50%)}
+.mirror .orb:before,.mirror .orb:after{content:'';position:absolute;inset:6%;border-radius:50%;z-index:1;transition:opacity .7s}
+.mirror .orb:before{background:repeating-conic-gradient(#7f4b3a 0 1deg,transparent 1deg 5deg);-webkit-mask-image:radial-gradient(transparent 56%,black 57%);mask-image:radial-gradient(transparent 56%,black 57%);border:1px solid #a8715e}
+.mirror .orb:after{inset:15%;border:1px solid #f9ecd0;box-shadow:0 0 0 1px #9f6553,inset 0 0 calc(5 * var(--u)) #0726459e;background:linear-gradient(118deg,transparent 31%,#fff7e563 33%,#bde5ff4f 49%,transparent 51%)}
+.noct .mirror .orb:before,.noct .mirror .orb:after{opacity:0}
+/* A very slow turn and a soft radial expansion on playback only. */
+.disc{animation:revolve 36s linear infinite paused}.rose{inset:12.5%;width:75%;height:75%;animation:bloom 9.1s ease-in-out infinite alternate paused}
+.playing .disc,.playing .rose{animation-play-state:running}
+.arm{left:61%;top:6%;width:46.5%;height:59.68%;filter:drop-shadow(calc(1 * var(--u)) calc(2.6 * var(--u)) calc(2 * var(--u)) var(--shadow));transform-origin:75% 19.48%;transform:rotate(-6deg);transition:transform 1.5s cubic-bezier(.25,.5,.28,1)}
+.playing .arm{transform:rotate(3deg)}
+.gleam{mix-blend-mode:screen;transform:rotate(var(--shine,0deg))}
+@keyframes revolve{to{transform:rotate(1turn)}}
+@keyframes bloom{from{transform:scale(.973)}to{transform:scale(1.035) rotate(1.9deg)}}
+/* A second image, a thin diaphragm, a silk thread and the map inside the glass. */
+.visitor{width:16%;height:36%;left:37%;top:34%;transform:rotate(-9deg);filter:blur(calc(.85 * var(--u)));background:radial-gradient(ellipse 26% 19% at 49% 23%,#090519 77%,transparent 97%),radial-gradient(ellipse 43% 66% at 49% 95%,#160b1e 47%,transparent);clip-path:polygon(0 100%,35% 40%,12% 0,93% 0,72% 43%,100% 100%)}
+.noct .visitor{opacity:.58}
+.afterglow{width:54%;height:54%;left:16%;top:17%;transform:rotate(-9deg);background:linear-gradient(111deg,transparent 42%,#fff4d98c 51%,transparent 56%) 45% 0/220% 100%;transition:background-position 1.6s .48s}
+.wire{transform-origin:25% 58%}.membrane{width:8%;height:17%;left:13.6%;top:51%;border-radius:50%;transform:rotate(26deg);background:radial-gradient(ellipse,#1f051d,#420121 54%,#ff7185 72%,transparent 74%)}
+.silk-thread{transform-origin:50% 42%}.atlas{transform-origin:50% 40.506%}
+.moth{left:2%;top:3%;width:94%;height:94%;filter:drop-shadow(calc(1 * var(--u)) calc(2 * var(--u)) calc(1.5 * var(--u)) var(--shadow));transform:scaleX(.86);transition:transform 1.8s}
+.noct .moth{transform:scaleX(1.06)}.binding{top:82%;left:25%;height:7%;width:54%;background:radial-gradient(ellipse,#ff2157,transparent 70%);mix-blend-mode:screen}
+.exposure{inset:15% 9% 13% 37%;background:linear-gradient(100deg,transparent 35%,#fff3bcaa 48%,transparent 59%) 110% 50%/240% 100%;clip-path:polygon(0 8%,20% 7%,54% 43%,100% 60%,100% 97%,72% 99%,27% 58%,0 49%)}
+/* The setting holds still, but the muscle, the window over it and its glints do not. */
+.facets{transform:perspective(calc(560 * var(--u))) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .54s}
+.tracing .facets{transition:none}
+.ventricle{left:30%;top:30%;width:40%;height:40%;transform:translate(var(--depth-x,0%),var(--depth-y,0%));filter:drop-shadow(0 0 calc(3 * var(--u)) #ff0735)}
+.noct .beat{animation:systole 3.62s ease-in-out infinite}
+@keyframes systole{0%,10%,28%,56%,100%{transform:scale(.979)}16%{transform:scale(1.052,1.086) rotate(-1deg)}35%{transform:scale(1.026,1.044)}}
+.window{inset:26%;border-radius:47%;background:linear-gradient(141deg,transparent 28%,#bcddff50 30%,#fbe7e810 40%,transparent 42% 65%,#b4093d33 66%,#fff3ed4d 68%,transparent 72%);box-shadow:inset calc(1 * var(--u)) calc(1 * var(--u)) calc(3 * var(--u)) #ffa3ac71,inset calc(-3 * var(--u)) calc(-2 * var(--u)) calc(6 * var(--u)) #3e0230aa;clip-path:polygon(50% 0,91% 17%,100% 64%,67% 96%,34% 100%,4% 66%,6% 22%)}
+.flare{border-radius:50%;mix-blend-mode:screen;background:linear-gradient(119deg,transparent 32%,#b5ffff55 35%,#fff5d961 37%,transparent 42% 51%,#fff9e738 52%,transparent 56%) var(--facet-pos,51%) 50%/231% 130%;clip-path:polygon(8% 44%,33% 2%,74% 28%,96% 18%,83% 68%,72% 97%,20% 71%,9% 93%)}
+.noct .flare{animation:refract-light 3.62s ease infinite}
+@keyframes refract-light{0%,10%,30%,57%,100%{opacity:.3}18%,37%{opacity:.95}}
+.shard{inset:14% 16%;clip-path:polygon(8% 31%,24% 11%,43% 32%,22% 42%,6% 53%);transform:rotate(var(--shine,0deg));background:linear-gradient(145deg,#ffdada55,transparent 13%,#ffffeb98 27%,transparent 38%)}
+.cell{width:11%;aspect-ratio:1;top:72%;left:24%;border-radius:50%;border:calc(.6 * var(--u)) solid var(--edge);background:radial-gradient(at 26% 21%,white 4%,#ffdfe833 13%,#f2486b4d 62%,#ffc6d296);box-shadow:inset calc(.6 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)) #fffa,0 calc(.7 * var(--u)) calc(2 * var(--u)) var(--shadow)}
+.twin{left:30%;top:76%;width:9%}.atelier .cell{left:51%;top:47%}
+.circuit{width:100%;height:100%;inset:0;stroke-width:2.4;stroke:#ff6471;stroke-dasharray:2 6 1 5 8 52;filter:drop-shadow(0 0 calc(1.3 * var(--u)) #ff002e)}
+.neuron{inset:9% 16%;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(#ff573c94,transparent 65%)}
+.tissue{width:43%;height:41%;left:31%;top:36%;transform:translate(var(--offset-x,0%),var(--offset-y,0%)) rotate(-9deg);transition:transform 1.2s}
+.cog{width:56%;height:75.3%;top:10%;left:2%;filter:drop-shadow(calc(1 * var(--u)) calc(2 * var(--u)) calc(1.6 * var(--u)) var(--shadow))}
+/* Tactile feedback does not move the type into the illustration. */
+.scene .steel.pressed .piece{transform:rotate(5deg) scale(1.037);filter:drop-shadow(0 calc(1 * var(--u)) calc(1 * var(--u)) var(--shadow))}
+.scene .fibre.pressed .piece{transform:perspective(calc(380 * var(--u))) rotateY(-15deg) rotate(-4deg) scale(1.06)}
+.scene .fluid.pressed .piece{transform:rotate(-11deg) translateY(calc(-1.5 * var(--v))) scale(1.05)}
+.scene .enamel.pressed .piece{transform:translateY(calc(2 * var(--v))) rotate(var(--rot)) scale(.976)}
+.scene .hero.pressed .piece{transform:scale(1.037)}
+.scene .port.pressed .piece:after{opacity:.52}
+.scene .port.pressed .iris i{transform:scale(.76)}
+.scene .port.hush *,.scene[hidden] *{animation-play-state:paused!important}
+
+/* Examination, at the native resolution of the specimen. */
+#inside[data-view=prism] #content,#inside[data-view=vinyl] #content{padding:calc(18 * var(--v)) calc(25 * var(--u)) calc(24 * var(--v))}
+.optical-id{display:flex;align-items:center;gap:calc(13 * var(--u));font:650 calc(11.8 * var(--u))/1.4 var(--ser),var(--zh);letter-spacing:calc(1.7 * var(--u));white-space:nowrap;color:var(--dim)}
+.optical-id i{height:1px;background:var(--fine);flex:1}
+.aperture{height:calc(455 * var(--v));width:calc(390 * var(--u));overflow:hidden;position:relative;left:calc(-25 * var(--u));cursor:grab;touch-action:none;display:grid;place-items:center;isolation:isolate;perspective:calc(720 * var(--u));-webkit-touch-callout:none}
+.aperture:active{cursor:grabbing}
+.aperture:before,.aperture:after,.showcase:before{content:'';position:absolute;width:min(calc(357 * var(--u)),calc(401 * var(--v)));aspect-ratio:1;border:1px solid var(--rule);outline:calc(1.1 * var(--u)) dotted var(--fine);outline-offset:calc(5 * var(--u));border-radius:50%;background:radial-gradient(ellipse at 34% 21%,var(--paper),transparent 71%);box-shadow:0 0 0 calc(12 * var(--u)) var(--haze),0 calc(9 * var(--u)) calc(28 * var(--u)) var(--shadow);z-index:-1}
+.aperture:after{width:min(calc(377 * var(--u)),calc(428 * var(--v)));transform:rotate(-19deg) scaleY(.84);box-shadow:none;outline:none;background:none}
+.specimen{display:block;position:relative;aspect-ratio:var(--ratio,1);width:min(calc(318 * var(--u)),calc(363 * var(--v)))}
+.specimen .piece{position:absolute;inset:0;--rot:0deg;pointer-events:none}
+.aperture .specimen{transform-style:preserve-3d;will-change:transform}
+.aperture .piece{filter:drop-shadow(calc(1 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) var(--shadow))}.aperture .facets{transition:none}
+.aperture .arm{filter:drop-shadow(calc(1 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u)) var(--shadow))}
+.zoom-scale{display:flex;align-items:center;gap:calc(8 * var(--u));margin:calc(2 * var(--v)) auto calc(5 * var(--v));color:var(--dim)}
+.zoom-scale button{width:calc(44 * var(--u));height:calc(46 * var(--v));font:500 calc(26 * var(--u))/1 var(--ser)}
+.zoom-scale input{appearance:none;background:linear-gradient(var(--fine),var(--fine)) center/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(7 * var(--u))) center/100% calc(11 * var(--u)) no-repeat;padding:0;margin:0;width:calc(229 * var(--u));height:calc(36 * var(--u));cursor:pointer;accent-color:var(--rose)}
+.zoom-scale input::-webkit-slider-thumb{appearance:none;width:calc(14 * var(--u));height:calc(14 * var(--u));background:radial-gradient(ellipse at 30% 27%,white,#d71645 27%,#630123 68%,#ffadb1);border-radius:50%;box-shadow:0 0 0 calc(1 * var(--u)) var(--edge),0 0 0 calc(2 * var(--u)) var(--rule),calc(1 * var(--u)) calc(2 * var(--u)) calc(4 * var(--u)) var(--shadow)}
+.instrument-info{display:flex;justify-content:space-between;color:var(--dim);font:590 calc(12.2 * var(--u))/1.4 var(--ser),var(--zh);letter-spacing:calc(1.4 * var(--u));padding:calc(7 * var(--v)) calc(11 * var(--u)) calc(26 * var(--v))}
+.instrument-info output{min-width:calc(45 * var(--u));font:620 calc(16 * var(--u))/1 var(--ser);letter-spacing:calc(.4 * var(--u));color:var(--rose)}
+.showcase{display:grid;place-items:center;position:relative;isolation:isolate;margin:calc(20 * var(--v)) auto calc(35 * var(--v));height:calc(320 * var(--v))}
+.showcase:before{width:min(calc(285 * var(--u)),calc(284 * var(--v)));transform:rotate(-15deg) scaleY(.92)}
+.showcase .specimen{width:min(calc(227 * var(--u)),calc(224 * var(--v)))}
+.showcase .specimen.major{width:min(calc(269 * var(--u)),calc(264 * var(--v)))}
+.showcase .turntable{transform:translateX(-3%)}
+.caption{text-align:center;padding:0 calc(9 * var(--u)) calc(29 * var(--v));color:var(--letter)}
+.caption em{font:italic 560 calc(24 * var(--u))/1.4 var(--ser);color:var(--rose)}
+.caption p{margin:calc(17 * var(--v)) auto 0;font:570 calc(14.5 * var(--u))/1.96 var(--ser),var(--zh);letter-spacing:calc(.54 * var(--u));max-width:calc(267 * var(--u))}
+.caption .status{font-size:calc(11.4 * var(--u));letter-spacing:calc(1.3 * var(--u));color:var(--dim)}
+.reflection{left:22%;top:25%;width:27%;height:29%;opacity:.42;transform:scaleX(-1) rotate(45deg);clip-path:polygon(0 27%,97% 0,69% 75%,49% 100%,0 72%);mix-blend-mode:screen}
+
+#field .ground img{height:calc(864 * var(--v))} .top{justify-content:center;top:0;height:44px} .top #menu{display:block;width:auto;padding:0 12px;color:var(--dim);font:600 12px var(--zh);letter-spacing:.06em} #pages button{min-height:40px} .label small{font-size:max(11px,calc(10.8 * var(--u)))} #shell.paused *{animation-play-state:paused!important} #shell.reduced *,#shell.reduced *::before,#shell.reduced *::after{animation:none!important;transition:none!important}
+
+</style>
+<div id="shell">
+  <div id="field" aria-hidden="true"><div class="ground current"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/field0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/field1.webp"></div><div class="ground"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/linen0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/linen1.webp"></div><div class="ground"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/tray0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/tray1.webp"></div></div>
+  <div id="desk" data-page="0">
+    <svg id="veins" viewBox="0 0 390 775" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="signal" x1="0" y1="0" x2="0.25" y2="1">
+        <stop offset="0" stop-color="var(--signal)" stop-opacity=".12"/><stop offset=".26" stop-color="var(--signal)" stop-opacity=".9"/>
+        <stop offset=".53" stop-color="var(--signal)"/><stop offset=".86" stop-color="var(--signal)" stop-opacity=".84"/><stop offset="1" stop-color="var(--signal)" stop-opacity=".08"/>
+      </linearGradient>
+      <radialGradient id="dot"><stop stop-color="#fffcf0"/><stop offset=".22" stop-color="var(--sm)"/><stop offset="1" stop-color="var(--signal)" stop-opacity="0"/></radialGradient>
+     </defs>
+     <g fill="none"><path id="pulse-a" stroke="url(#signal)" stroke-width="1.14"/><path id="pulse-b" stroke="var(--ghost)" stroke-width="1.12"/><path id="pulse-c" stroke="var(--signal)" stroke-opacity=".53" stroke-width=".52"/></g>
+     <g id="motes" fill="url(#dot)"></g>
+    </svg>
+    <header class="top"><button id="menu" data-open="directory" aria-label="全部应用">Répertoire · 全部应用</button></header>
+    <section class="mast" aria-label="时间与空间">
+      <div id="now"><time id="hm">12:00</time><span id="sec">00</span></div>
+      <div class="stamp"><span id="date">12 · 29</span><i></i><span id="weekday">TUESDAY</span></div>
+      <svg viewBox="0 0 17 100" preserveAspectRatio="none" class="staff"><path d="M9 0C9 20 6 29 9 43M9 57C12 76 9 79 9 100"/><path class="fill" d="M9 39L11 48 16 50 11 52 9 61 7 52 2 50 7 48Z"/></svg>
+    </section>
+    <section id="first" aria-label="通信桌面">
+      <button class="port cal" data-open="calendar" aria-label="Planner 约定簿">
+        <span class="piece dial"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/calendar0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/calendar1.webp"><span class="dayprint"><small id="month">DEC</small><b id="today">29</b></span></span>
+        <span class="label">Planner<small>约定簿</small></span>
+      </button>
+      <button class="port guide" data-open="guide" aria-label="Handbook 入住手册">
+        <span class="piece bookmark"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/guide0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/guide1.webp"></span>
+        <span class="label right">Handbook<small>入住手册</small></span>
+      </button>
+      <button class="port memory" data-open="memory" data-hold="inspect" aria-label="Memoirs 回忆录，长按可观察载玻片">
+        <span class="piece slide"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/memory0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/memory1.webp"></span>
+        <span class="label">Memoirs<small>回忆录</small></span>
+        <span class="enlarge"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M10 7v6M7 10h6M15 15l6 6"/></svg>长按</span>
+      </button>
+      <button class="port blog" data-open="blog" aria-label="Journal 随笔">
+        <span class="piece notes"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/blog0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/blog1.webp"></span>
+        <span class="label right">Journal<small>随笔</small></span>
+      </button>
+      <button class="port fav" data-open="favorites" aria-label="Treasures 珍藏">
+        <span class="piece pin"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/favorites0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/favorites1.webp"><span class="eye"><i></i></span></span>
+        <span class="label">Treasures<small>珍藏</small></span>
+      </button>
+      <button id="chat" class="port chat" data-open="chat" aria-label="Whispers 私语">
+        <span class="ring" aria-hidden="true"></span>
+        <span class="piece reson reson-a"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/left0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/left1.webp"></span>
+        <span class="piece reson reson-b"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/right0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/right1.webp"></span>
+        <span class="label">Whispers<small>私语</small></span>
+      </button>
+      <button class="port mail" data-open="letters" aria-label="Mail 来信">
+        <span class="piece post"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/letters0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/letters1.webp"></span>
+        <span class="label right">Mail<small>来信</small></span>
+      </button>
+    </section>
+    <section id="second" class="scene" aria-label="II 陪伴 · Résonance" hidden>
+      <button class="port music hero" data-open="music" data-hold="vinyl" aria-label="Lullaby 摇篮曲，长按观察唱片">
+        <span class="pinpoint"><span class="piece turntable">
+          <span class="layer disc"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/record0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/record1.webp"><span class="layer rose"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/rose0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/rose1.webp"></span></span>
+          <span class="orb nocturnal"></span>
+          <span class="layer gleam"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/sheen0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/sheen1.webp"></span>
+          <span class="layer arm"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/arm0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/arm1.webp"></span>
+        </span></span>
+        <span class="label">Lullaby<small>摇篮曲</small></span>
+        <span class="enlarge"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M10 7v6M7 10h6M15 15l6 6"/></svg>长按</span>
+      </button>
+      <button class="port gallery fibre" data-open="gallery">
+        <span class="pinpoint"><span class="piece prints"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/gallery0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/gallery1.webp"><span class="visitor nocturnal"></span><span class="afterglow"></span></span></span>
+        <span class="label right">Album<small>影集</small></span>
+      </button>
+      <button class="port voice enamel" data-open="voice">
+        <span class="pinpoint"><span class="piece receiver"><span class="layer wire"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/wire0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/wire1.webp"></span><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/voice0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/voice1.webp"><span class="membrane nocturnal"></span></span></span>
+        <span class="label">Intercom<small>内线电话</small></span>
+      </button>
+      <button class="port circle enamel" data-open="circle">
+        <span class="pinpoint"><span class="piece swallows"><span class="layer silk-thread"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/fil0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/fil1.webp"></span><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/circle0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/circle1.webp"></span></span>
+        <span class="label right">Moments<small>友人近况</small></span>
+      </button>
+      <button class="port map steel" data-open="map">
+        <span class="pinpoint"><span class="piece globe"><span class="layer atlas"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/atlas0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/atlas1.webp"></span><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/map_art0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/map_art1.webp"></span></span>
+        <span class="label">Globe<small>地球仪</small></span>
+      </button>
+      <button class="port reverie fibre" data-open="reverie">
+        <span class="pinpoint"><span class="piece diary"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/reverie0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/reverie1.webp"><span class="binding nocturnal"></span><span class="layer moth"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/moth0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/moth1.webp"></span></span></span>
+        <span class="label">Dreams<small>梦境手记</small></span>
+      </button>
+      <button class="port cinema enamel" data-open="cinema">
+        <span class="pinpoint"><span class="piece reel"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cinema0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cinema1.webp"><span class="exposure"></span></span></span>
+        <span class="label">Theatre<small>放映厅</small></span>
+      </button>
+    </section>
+    <section id="third" class="scene" aria-label="III 系统 · Alchimie" hidden>
+      <button class="port visual hero" data-open="visual" data-hold="prism" aria-label="Palette 调色盘，长按观察水晶">
+        <span class="pinpoint"><span class="piece crystal">
+          <span class="layer facets"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/crystal0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/crystal1.webp">
+            <span class="ventricle nocturnal"><span class="layer beat"><img class="" alt="" draggable="false" loading="lazy" src="./assets/pulsation/heart.webp"></span></span>
+            <span class="window nocturnal"></span>
+            <span class="layer flare"></span><span class="shard"></span>
+          </span>
+        </span></span>
+        <span class="label right">Palette<small>调色盘</small></span>
+        <span class="enlarge"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M10 7v6M7 10h6M15 15l6 6"/></svg>长按</span>
+      </button>
+      <button class="port lab fluid" data-open="bubblelab">
+        <span class="pinpoint"><span class="piece flask"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/flask0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/flask1.webp"><span class="orb nocturnal"></span><span class="cell"></span><span class="cell twin"></span></span></span>
+        <span class="label">Bubbles<small>气泡瓶</small></span>
+      </button>
+      <button class="port api fluid" data-open="api">
+        <span class="pinpoint"><span class="piece tubes"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/ampoules0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/ampoules1.webp"><svg class="circuit nocturnal" viewBox="0 0 137 153"><path d="M30 122L32 34C18 -21 120 13 108 33C96 55 43 29 84 7C117 -11 151 34 112 70L91 119"/></svg></span></span>
+        <span class="label right">Models<small>模型库</small></span>
+      </button>
+      <button class="port icode steel" data-open="icode">
+        <span class="pinpoint"><span class="piece chip"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/chip0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/chip1.webp"><span class="neuron nocturnal"></span></span></span>
+        <span class="label">Workbench<small>工作台</small></span>
+      </button>
+      <button class="port data enamel" data-open="data">
+        <span class="pinpoint"><span class="piece archive"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/archive0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/archive1.webp"><span class="layer tissue nocturnal"><img class="" alt="" draggable="false" loading="lazy" src="./assets/pulsation/inclusion.webp"></span></span></span>
+        <span class="label">Vault<small>档案室</small></span>
+      </button>
+      <button class="port apps fibre" data-open="apps">
+        <span class="pinpoint"><span class="piece cabinet"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cabinet0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cabinet1.webp"><span class="orb nocturnal stranger"></span></span></span>
+        <span class="label right">Cabinet<small>应用柜</small></span>
+      </button>
+      <button class="port plugins steel" data-open="plugins">
+        <span class="pinpoint"><span class="piece coupling"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/coupling0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/coupling1.webp"><span class="layer cog"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cog0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cog1.webp"></span></span></span>
+        <span class="label">Add-ons<small>插件盒</small></span>
+      </button>
+      <button class="port see enamel" data-open="see">
+        <span class="pinpoint"><span class="piece mirror"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/mirror0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/mirror1.webp"><span class="orb"></span></span></span>
+        <span class="label">Remote<small>遥控器</small></span>
+      </button>
+      <button class="port diy steel" data-open="sbxlab">
+        <span class="pinpoint"><span class="piece atelier"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/atelier0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/atelier1.webp"><span class="cell"></span></span></span>
+        <span class="label">Studio<small>应用工坊</small></span>
+      </button>
+    </section>
+    <template id="optic"><span class="sclera"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cornea0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/cornea1.webp"><span class="iris"><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/pupil0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/pupil1.webp"><i></i></span><img class="sunlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/topfilm0.webp"><img class="moonlit" alt="" draggable="false" loading="lazy" src="./assets/pulsation/topfilm1.webp"></span></template>
+
+    <nav id="pages" aria-label="桌面分页">
+      <button data-page="0" aria-current="page"><em>I</em>通信</button><i></i>
+      <button data-page="1"><em>II</em>陪伴</button><i></i>
+      <button data-page="2"><em>III</em>系统</button>
+    </nav>
+  </div>
+</div>
+</template>
+<script src="./assets/pulsation/desk.js"></script>
 </body>
 </html>

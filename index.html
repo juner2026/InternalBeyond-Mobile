@@ -5544,6 +5544,10 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <div class="set-card" id="gd-card">
         <div class="sc-t">Theme — 桌面主题</div>
         <div class="gdm-row"><div class="gdm" id="gd-mode"><button class="gdm-ch on" type="button" data-v="classic" data-d="有可自定义图片的桌面图标、壁纸，与可交互的 DIY 桌面组件。从 SANCTUARY 切回时，图标排列不变。" aria-pressed="true"><i class="gdm-g"></i><i class="gdm-art" aria-hidden="true"><svg viewBox="0 0 84 53" preserveAspectRatio="xMaxYMid meet"><rect class="gda-k" x="23" y="10" width="22" height="22" rx="5"/><rect class="gda-f gda-h" x="49" y="10" width="9" height="9" rx="2.3"/><rect class="gda-f gda-h" x="62" y="10" width="9" height="9" rx="2.3"/><rect class="gda-f gda-h" x="49" y="23" width="9" height="9" rx="2.3"/><rect class="gda-f gda-h" x="62" y="23" width="9" height="9" rx="2.3"/><circle class="gda-f" cx="42.5" cy="41.6" r="1.1"/><circle class="gda-f gda-h" cx="47" cy="41.6" r="1.1"/><circle class="gda-f gda-h" cx="51.5" cy="41.6" r="1.1"/></svg></i><span class="gdm-tx"><b>Classic</b><small>分页式桌面</small></span><i class="gdm-mk"></i></button><button class="gdm-ch" type="button" data-v="sanctuary" data-d="回廊与房间左右相连，窗外的景色随实时天气变化，雾气、光影与陈设皆可交互。" aria-pressed="false"><i class="gdm-g"></i><i class="gdm-art" aria-hidden="true"><svg viewBox="0 0 84 53" preserveAspectRatio="xMaxYMid meet"><path d="M42 43V20a11 11 0 0 1 22 0V43"/><path class="gda-m" d="M53 9.7V43M42 29.6h22"/><path class="gda-w1" d="M17.1 41.1q9.6-2.9 19.2 0t19.2 0 19.2 0 19.2 0"/><path class="gda-w2" d="M12.3 44.4q9.6-2.4 19.2 0t19.2 0 19.2 0 19.2 0"/></svg></i><span class="gdm-tx"><b class="caps">SANCTUARY</b><small>第二代桌面主题</small></span><i class="gdm-mk"></i></button></div><p class="gdm-desc" id="gd-mode-d">有可自定义图片的桌面图标、壁纸，与可交互的 DIY 桌面组件。从 SANCTUARY 切回时，图标排列不变。</p></div>
+      <div class="f-group" id="ib-p7-setting"><label for="ib-p7-choice">整机主题</label>
+        <div class="sel"><select id="ib-p7-choice" disabled><option value="0">IB 原生（默认）</option><option value="1">CHAMBRE VII · 第七病房</option></select></div>
+        <p class="hint" id="ib-p7-status" role="status">原有桌面、壁纸和装扮会保留。昼夜仍由顶栏按钮控制。</p>
+      </div>
         <div id="gd-opts" style="display:none">
         <div class="tog"><div class="tog-m"><div class="tog-t">跟随实时天气</div><div class="tog-s">按定位取当地天气（定位不到用 Presence 里的「手动城市」），换成晴、多云、雾、雨、雷雨、雪。关着时用下面选的天气。</div></div><div class="sw2" id="gd-wxf"></div></div>
         <div class="tog"><div class="tog-m"><div class="tog-t">随机世界</div><div class="tog-s">每次打开 IB 时从七个外面的世界里随机挑一个，关掉重开才换。关着时用下面选的。</div></div><div class="sw2" id="gd-wxr"></div></div>
@@ -6606,11 +6610,6 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
           <span class="lb-note" id="lk-wp-state" style="display:block;margin-top:6px">当前：默认</span>
         </div>
       </div>
-      <div class="sec-label">Appearance — 整机主题</div>
-      <div class="card"><div class="f-group"><label for="ib-p7-choice">整机主题</label>
-        <div class="sel"><select id="ib-p7-choice" disabled><option value="0">IB 原生（默认）</option><option value="1">CHAMBRE VII · 第七病房</option></select></div>
-        <p class="hint" id="ib-p7-status" role="status">原有桌面、壁纸和装扮会保留。昼夜仍由顶栏按钮控制。</p>
-      </div></div>
       <div class="sec-label" style="margin-top:22px">Desk — 桌面项目</div>
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10h17M10.5 10v10.5"/></svg></div>
         <div id="dk-setlist"></div>

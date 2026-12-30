@@ -15,7 +15,7 @@ try{if(localStorage.getItem('ib_m_theme')==='infernal'){document.documentElement
 
 try{var _vp=document.querySelector('meta[name="viewport"]'),_ua=navigator.userAgent||'';if(_vp&&(/iP(hone|ad|od)/.test(_ua)||(/Macintosh/.test(_ua)&&navigator.maxTouchPoints>1))&&!/maximum-scale/.test(_vp.content))_vp.setAttribute('content',_vp.content+',maximum-scale=1')}catch(e){}
 </script>
-<style id="ib-splash-firstpaint">html{background:#dfe9f6}html.sp-dark{background:#141a2e}</style>
+<style id="ib-splash-firstpaint">html{background:#dfe9f6}html.sp-dark{background:#141a2e}html[data-appearance=pulsation]{background:var(--p7-first)}</style>
 <script>
 // One immutable three-page pack per light. Start during IB startup, not on the first swipe.
 const _ibP7Packs=[];
@@ -38,7 +38,7 @@ try{if(localStorage.getItem('ib_m_appearance_v1')==='1'){
 }}catch(e){}
 </script>
 <style>
-html[data-appearance=pulsation]{--p7-first:#f9dfdf;background:var(--p7-first)}
+html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>

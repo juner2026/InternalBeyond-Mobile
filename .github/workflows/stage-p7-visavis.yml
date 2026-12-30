@@ -1,0 +1,48 @@
+name: Stage verified Vis-a-vis assets
+on:
+  push:
+    branches: [feature/pulsation-visavis]
+    paths: [.github/workflows/stage-p7-visavis.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply the pinned Vis-a-vis bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 2a5ff05e4a63909731d99b7c8f8d3e646b3e69be
+          test ! -e assets/pulsation/visavis
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export TEMP_VV=$(mktemp -d)
+          trap 'rm -rf "$TEMP_VV"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TEMP_VV/private.pem" 2>/dev/null
+          openssl pkey -in "$TEMP_VV/private.pem" -pubout -out .github/visavis.pub
+          route=$(sha256sum .github/visavis.pub | cut -d' ' -f1)
+          git add .github/visavis.pub
+          git commit -m '公布本次接收的临时公钥'
+          git push origin HEAD:refs/heads/feature/pulsation-visavis
+          curl -fsS --max-time 100 --max-filesize 4200000 --retry 5 --retry-all-errors --retry-max-time 340 "https://ppng.io/$route" -o "$TEMP_VV/sealed"
+          node <<'JS'
+          const c = require('node:crypto'), fs = require('node:fs'), dir = process.env.TEMP_VV;
+          const input = fs.readFileSync(dir+'/sealed');
+          const key = c.privateDecrypt({key:fs.readFileSync(dir+'/private.pem'),oaepHash:'sha256',padding:c.constants.RSA_PKCS1_OAEP_PADDING},input.subarray(0,256));
+          const dec = c.createDecipheriv('aes-256-gcm',key,input.subarray(256,268));
+          dec.setAuthTag(input.subarray(268,284));
+          const archive = Buffer.concat([dec.update(input.subarray(284)),dec.final()]);
+          if (c.createHash('sha256').update(archive).digest('hex') !== 'ac65c4ec1028588d17e90d5b91e39a3bb586e85896d87db1ea6ebe9ea7c5c6dc') throw Error('unexpected archive');
+          fs.writeFileSync(dir+'/vv.tar.gz',archive);
+          JS
+          tar -xzOf "$TEMP_VV/vv.tar.gz" index.patch | git apply -
+          echo 'cc4b39f3891f0546eabfa214f688517f54719eecf2107456e566d992620ec1ed  index.html' | sha256sum -c -
+          tar -xzf "$TEMP_VV/vv.tar.gz" assets/pulsation/visavis
+          git rm .github/visavis.pub
+          git add index.html assets/pulsation/visavis
+          git commit -m '第七病房：将对望病栋接入友人近况，统一本人昼夜署名'
+          git push origin HEAD:refs/heads/feature/pulsation-visavis

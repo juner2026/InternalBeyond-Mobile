@@ -1,0 +1,67 @@
+name: Apply checked Maree loading sequence
+on:
+  push:
+    branches: [fix/maree-ready-reveal]
+    paths: [.github/workflows/maree-ready.yml]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch inline code and compare with the tested build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('La-Maree.html')
+          s=p.read_text()
+          def change(a,b):
+              global s
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          change('</style>\n</head>\n<body>', '</style>')
+          change('<style>', '''<style>
+          #ma-wait{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:#f9dfdf;color:#561228;font:14px/1.8 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.2em}
+          .noct #ma-wait{background:#0c1126;color:#fff6e9}
+          </style>
+          </head>
+          <body>
+          <div id="ma-wait" role="status">潮声渐近，请稍候。</div>
+          <style>''')
+          change('loaded=false,night,freeze,ready,idle,','loaded=false,night,freeze,ready,waiting=false,idle,')
+          change('!hidden&&loaded&&!raf','!hidden&&loaded&&!waiting&&!raf')
+          change("    last=now;\n    if(!ready){ready=true;notify('ready');}","""    // Keep frame zero until the page uncovers it, even across visibility changes.
+              if(!ready){ready=waiting=true;notify('ready');return;}
+              last=now;""")
+          change("    }else if(m.type==='wake'){", """    }else if(m.type==='play'){
+                waiting=false;next();
+              }else if(m.type==='wake'){""")
+          change('if(loaded&&cut<0){resize();if(freeze)paint(0);}', 'if(loaded&&cut<0){resize();if(freeze||waiting)paint(0);}')
+          change("  let canvas=$('#ma-scene')", """  const cover=$('#ma-wait');
+            const assets=Promise.allSettled([
+              new Promise(resolve=>window.addEventListener('load',resolve,{once:true})),
+              document.fonts.ready,...Array.from(document.images,img=>img.decode())
+            ]);
+            let canvas=$('#ma-scene')""")
+          change('    film.remove();','    cover.remove();film.remove();')
+          change('  function notify(phase){',"""  function reveal(){
+              if(done)return;
+              film.dataset.shot='intro';change.disabled=enter.disabled=false;
+              cover.remove();send({type:'play'});
+            }
+            function notify(phase){""")
+          change("      film.dataset.shot='intro';change.disabled=enter.disabled=false;", """      if(cover.isConnected){
+                  // Composite the real first frame under the cover, without running the intro.
+                  film.dataset.shot='primed';
+                  assets.then(()=>requestAnimationFrame(()=>requestAnimationFrame(reveal)));
+                }else reveal();""")
+          p.write_text(s)
+          PY
+          echo 'b7a729f349825ea9b69f3adcfd8f843bdf399025e7b9db0a99fd885969c82a1d  La-Maree.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add La-Maree.html
+          git commit -m '显示轻量提示，等图像与水面首帧就绪后同步开场'
+          git push origin HEAD:refs/heads/fix/maree-ready-reveal

@@ -17,10 +17,7 @@
       </div>
       <i class="vv-star a"></i><i class="vv-star b"></i><i class="vv-star c"></i><i class="vv-star d"></i>
       <div class="vv-brand">CHAMBRE VII</div>
-      <i class="vv-emblem"><svg viewBox="0 0 32 32" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.14">
-        <path d="M16 1L31 16 16 31 1 16Z M6 11V6H11M21 6H26V11M26 21V26H21M11 26H6V21"/>
-        <path fill="currentColor" d="M13.6 7.5H18.4V13.6H24.5V18.4H18.4V24.5H13.6V18.4H7.5V13.6H13.6Z"/>
-      </svg></i>
+      <i class="vv-emblem"></i>
     </div>`);
   hero.querySelector('.ph-title').insertAdjacentHTML('beforeend', '<span class="ph-cn vv-title">友人近况</span>');
   page.querySelector('#ibf-list').insertAdjacentHTML('afterend', '<div class="vv-footer"><i>Vis-à-vis</i></div>');
@@ -74,10 +71,8 @@
         </div>
       </div>`);
     item.querySelector('.bx-act').insertAdjacentHTML('afterbegin', `
-      <svg class="vv-ecg" viewBox="0 0 160 20" aria-hidden="true" fill="none" stroke="currentColor">
-        <path d="M0 10H48M106 10H160"/><path d="M42 10H49L54 7L59 13L65 10H70L75 1L81 19L86 6L89 10H97L101 8L105 10H113"/>
-      </svg>`);
+      <i class="vv-ecg" aria-hidden="true"></i>`);
     if(privatePost) item.querySelector('.bx-visb').insertAdjacentHTML('afterbegin', `
-      <svg viewBox="0 0 32 32" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M6 14H26V28H6Z M9 14V10a7 7 0 1 1 14 0V14M16 19V22.5"/></svg>`);
+      <i class="vv-lock" aria-hidden="true"></i>`);
   };
 })();

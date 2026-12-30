@@ -1,0 +1,38 @@
+name: Apply P7 desktop height patch
+on:
+  push:
+    branches: ['fix/p7-desktop-height']
+    paths: ['.github/workflows/p7-desktop-height-once.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact tested CSS and entry revision
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          def edit(path, before, after, digest):
+              file = Path(path)
+              original = file.read_bytes()
+              assert original.count(before) == 1, path
+              result = original.replace(before, after)
+              assert sha256(result).hexdigest() == digest, path
+              file.write_bytes(result)
+          edit('assets/pulsation/host.css',
+               b'max-width:min(56dvh,530px);margin:auto;overflow:hidden;box-shadow:',
+               b'--p7-h:calc(100% - var(--satR) - var(--sab));height:var(--p7-h);min-height:var(--p7-h);max-width:min(56dvh,530px);margin:0 auto;overflow:hidden;box-shadow:',
+               '2a4da55d3c43f93cbb1c7c1299567c79e87efaf1e445e44593c662a9ecb6eda3')
+          edit('index.html',b'./assets/pulsation/host.css?v=57c5dba126ec',b'./assets/pulsation/host.css?v=2a4da55d3c43',
+               'ae6b266680a8e33dac678c51566c4e1fa55c3805d14a494d6b0c856eb230366a')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/pulsation/host.css index.html
+          git diff --cached --check
+          git commit -m 'Keep the Chambre VII desktop at full available height after splash'
+          git push origin HEAD:refs/heads/fix/p7-desktop-height

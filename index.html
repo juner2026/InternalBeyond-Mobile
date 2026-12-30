@@ -42,7 +42,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=2a4da55d3c43">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f7c37e312d53">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -9350,6 +9350,7 @@ function showSec(){
   document.querySelectorAll('#page-'+currentPage+' .psec').forEach(el=>{
     el.classList.toggle('on',el.id==='sec-'+currentPage+'-'+k);
   });
+  window.IBPulsation?.pageChanged?.();
   const fn=SEC_RENDER[currentPage+':'+k];
   if(fn)fn();
   try{bxSearchSync()}catch(e){}/* v76-m r4：搜索胶囊随分区显隐 */
@@ -18222,6 +18223,10 @@ async function loadLettersM(){
   var c=$('m-letters'),stats=$('m-letters-stats');
   var totalSize=0;realLetters.forEach(function(l){try{totalSize+=new Blob([JSON.stringify(l)]).size}catch(e){totalSize+=JSON.stringify(l).length*2}});
   if(stats)stats.textContent=realLetters.length+' 封信 · '+(totalSize/1024).toFixed(1)+' KB';
+  if(document.body.classList.contains('ib-pulsation-letters')){
+    c.replaceChildren();
+    return window.IBPulsation.renderLetters(realLetters,demoLetter,_uMap);
+  }
   var userName=(_about&&_about.name)||'Sui';
   if(!realLetters.length&&!demoLetter){c.innerHTML='<div class="empty">Letters lost...</div>';return}
   function _lwStickHtml(l){if(!l||!l.replyTo)return '';var u=_uMap[l.replyTo];if(!u)return '';
@@ -18272,17 +18277,17 @@ async function loadLettersM(){
     var id=el.getAttribute('data-lclose');var env=$('env-'+id),card=$('letter-'+id);
     if(card)card.style.display='none';if(env)env.style.display='block';
   })});
-  c.querySelectorAll('[data-del]').forEach(function(el){el.addEventListener('click',async function(){
-    var id=el.getAttribute('data-del');
-    if(id===DEMO_LETTER_ID){if(await confirmDlg('确定删除？','删除'))deleteDemoLetterM();return}
-    if(!await confirmDlg('确定删除？','删除'))return;
-    try{var lDel=await dbGet('letters',id);if(lDel&&lDel.replyTo)await dbDelete('letters',lDel.replyTo)}catch(e){}/* 本轮：删回信连带清掉贴着的来信，不留孤儿 */
-    await dbDelete('letters',id);loadLettersM();toast('已删除');
-  })});
+  c.querySelectorAll('[data-del]').forEach(function(el){el.addEventListener('click',function(){deleteLetterM(el.getAttribute('data-del'))})});
   c.querySelectorAll('[data-mem]').forEach(function(el){el.addEventListener('click',function(){genMemoryFromLetterM(el.getAttribute('data-mem'))})});
   c.querySelectorAll('[data-lfav]').forEach(function(el){el.addEventListener('click',function(){_favAddLetterM(el.getAttribute('data-lfav'))})});
 c.querySelectorAll('[data-lfwd]').forEach(function(el){el.addEventListener('click',function(){_ltrFwdM(el.getAttribute('data-lfwd'))})});/* 手机端 v784：信纸「收藏」 */
   filterLettersM($('m-letter-search').value);
+}
+async function deleteLetterM(id){
+    if(id===DEMO_LETTER_ID){if(await confirmDlg('确定删除？','删除'))deleteDemoLetterM();return}
+    if(!await confirmDlg('确定删除？','删除'))return;
+    try{var lDel=await dbGet('letters',id);if(lDel&&lDel.replyTo)await dbDelete('letters',lDel.replyTo)}catch(e){}/* 本轮：删回信连带清掉贴着的来信，不留孤儿 */
+    await dbDelete('letters',id);loadLettersM();toast('已删除');
 }
 function _ltrCardHtmlM(l){var pv=String(l.c||'').replace(/\s+/g,' ').slice(0,60);
   return '<div class="fw-card ltr-card"><div class="fw-ct">\ud83d\udcee\u4e00\u5c01\u4fe1 \u00b7 '+esc(l.from||'')+'</div><div class="fw-cl">'+esc(pv)+'</div></div>'}
@@ -18366,9 +18371,10 @@ var _lastLetterRequestTime=0,_letterRequestBusy=false;
 $('m-letter-req').addEventListener('click',requestLetterM);
 try{$('m-letter-mat').addEventListener('change',async function(){var v=this.value;try{await loadMP()}catch(e){}_mp.letters=_mp.letters||{};if(v)_mp.letters.mat=v;else delete _mp.letters.mat;try{await saveMP()}catch(e){}toast('写信素材：'+(v?'约 '+v+'K':'约 9K（默认）'))})}catch(e){}/* v312-p */
 
-var _lwPend=null,_lwFid='';
+var _lwPend=null,_lwFid='',_lwDraftTimer;
 function _lwDraftId(fid){return 'ldraft_'+fid}
 async function _lwSaveDraft(silent){
+  clearTimeout(_lwDraftTimer);
   try{var v=String(($('lw-body')&&$('lw-body').value)||'');if(!_lwFid)return;
     if(v.trim()){await dbPut('letters',{id:_lwDraftId(_lwFid),draft:true,friendId:_lwFid,content:v,created:Date.now()});var st=$('lw-state');if(st)st.textContent='草稿已存 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}
     else{try{await dbDelete('letters',_lwDraftId(_lwFid))}catch(e0){}var st2=$('lw-state');if(st2)st2.textContent=''}
@@ -18394,9 +18400,10 @@ async function _lwClose(){await _lwSaveDraft(true);$('lw-ov').hidden=true;var v=
 $('m-letter-write').addEventListener('click',_lwOpen);
 $('lw-close').addEventListener('click',_lwClose);
 document.querySelector('#lw-ov .lw-bk').addEventListener('click',function(){var n=document.querySelector('.lw-note');_lwSaveDraft(true);toast('内容已自动存草稿；要离开请点「存草稿并退出」')/* v194-p：撤掉误触时的左右晃动 */});
-(function(){var tI=null;var bd=$('lw-body');if(bd)bd.addEventListener('input',function(){clearTimeout(tI);tI=setTimeout(function(){_lwSaveDraft(true)},700)})})();
+$('lw-body').addEventListener('input',function(){clearTimeout(_lwDraftTimer);_lwDraftTimer=setTimeout(function(){_lwSaveDraft(true)},700)});
 document.addEventListener('visibilitychange',function(){try{if(document.hidden&&$('lw-ov')&&!$('lw-ov').hidden)_lwSaveDraft(true)}catch(e){}});
-$('lw-send').addEventListener('click',async function(){
+$('lw-send').addEventListener('click',_lwSend);
+async function _lwSend(){
   var v=String($('lw-body').value||'').trim();
   if(!v){toast('信还空着');return}
   if(v.length>4000){toast('信太长了（上限 4000 字），删减一下再寄');return}
@@ -18407,7 +18414,8 @@ $('lw-send').addEventListener('click',async function(){
   _lwPend={friendId:_lwFid,content:v,uid:'letteru_'+Date.now()};
   $('lw-ov').hidden=true;
   requestLetterM();
-});
+  return true;
+}
 async function requestLetterM(){
   /* 成功收到一封信后冷却 3 分钟；失败或空回复不进入冷却 */
   var now=Date.now(),cooldown=180000;
@@ -52569,6 +52577,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
 </div>
 </template>
-<script src="./assets/pulsation/desk.js?v=369398ed1b7f"></script>
+<script src="./assets/pulsation/desk.js?v=3ffeb4271be8"></script>
 </body>
 </html>

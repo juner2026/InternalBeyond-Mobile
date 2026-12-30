@@ -16,3 +16,10 @@ body[data-appearance=pulsation].theme-infernal{--p7-bg:#0c1126;--p7-paper:#10172
 .p7-specimen-art{position:relative;width:86%;height:90%;pointer-events:none}
 .p7-specimen-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .p7-specimen-controls{display:flex;gap:12px;align-items:center;margin:12px 0}
+
+/* The same safe area as the desk, without the native mailbox or its chrome. */
+@font-face{font-family:'IB P7 Lettres';font-weight:600;font-display:swap;src:url(lettres/glyphs.ttf)}
+body.ib-pulsation-letters :is(#page-letters,#topbar,#theme-drop,#top-veil),body.ib-pulsation-letters:not(.ca-dock) #dock{display:none!important}
+#ib-p7-letters{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);--p7-h:calc(100% - var(--satR) - var(--sab));height:var(--p7-h);min-height:var(--p7-h);max-width:min(56dvh,530px);margin:0 auto;overflow:hidden;background:var(--p7-bg);box-shadow:0 0 0 100vmax var(--p7-bg)}
+#ib-p7-letters .eck-box{background:transparent;border-color:var(--p7-line)}
+#ib-p7-letters .eck-box svg{stroke:var(--p7-accent)}

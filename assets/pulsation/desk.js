@@ -27,10 +27,32 @@
     for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
+  let mailbox;
+  function pageChanged(){
+    const show = body.dataset.appearance === 'pulsation' && currentPage === 'letters' && _sec.letters === 'box';
+    body.classList.toggle('ib-pulsation-letters', show);
+    if(!show && mailbox){mailbox.destroy(); mailbox=null;}
+  }
+  async function renderLetters(real, sample, originals){
+    try{
+      if(!mailbox){
+        const {mount} = await import('./lettres/mailbox.js?v=f0d5c71e87da');
+        if(!body.classList.contains('ib-pulsation-letters')) return;
+        mailbox ||= mount();
+      }
+      mailbox.render(real, sample, originals);
+    }catch(error){
+      console.error('[Pulsation] Lettres', error);
+      if(!body.classList.contains('ib-pulsation-letters')) return;
+      toast('缄封花园加载失败，请稍后重试');
+      _sec.profile='cal';navTo('profile');
+    }
+  }
   let artwork, ready;
   async function themeChanged(){
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
+    mailbox?.themeChanged();
     root.classList.toggle('sp-dark',night);
     byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
     palette();
@@ -302,6 +324,7 @@ img:not([src]){visibility:hidden}
     host?.remove();host=shadow=shell=scene=tables=fields=tab=ports=paths=null;
     origin=panelAnchor=null;ownedOverlay='';engaged=false;
     delete body.dataset.appearance;delete root.dataset.appearance;body.classList.remove('ib-pulsation-desk');
+    if(currentPage==='letters') showSec();
     restoreStatus();
   }
   function enable(save){
@@ -319,6 +342,7 @@ img:not([src]){visibility:hidden}
       if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
       body.dataset.appearance=root.dataset.appearance='pulsation';
       body.append(host);
+      if(currentPage==='letters') showSec();
       observation=new MutationObserver(queue);
       observation.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
       if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(host);}
@@ -340,6 +364,7 @@ img:not([src]){visibility:hidden}
     catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
   };
   function backOverlay(){
+    if(mailbox) return mailbox.back();
     if(!host || !origin) return false;
     if(ownedOverlay==='apps' && d.querySelector('.ibap-ov')) return IBApps._back();
     const close={favorites:['#fav-ov:not([hidden])','fav-back'],bubblelab:['#ib-bl-ov','bl-close'],sbxlab:['#ib-sx-ov','sx-close'],calendar:['#cal-app.open','ca-back']}[ownedOverlay];
@@ -350,7 +375,7 @@ img:not([src]){visibility:hidden}
     if(!origin || currentPage==='profile') return false;
     _sec.profile='cal';navTo('profile');return true;
   }
-  window.IBPulsation={boot,themeChanged,backOverlay,backToDesk};
+  window.IBPulsation={boot,themeChanged,pageChanged,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

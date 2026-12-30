@@ -1,0 +1,42 @@
+name: Inline Journal
+on:
+  push:
+    branches: [fix/journal-inline]
+    paths: [.github/workflows/journal-inline.yml]
+permissions:
+  contents: write
+jobs:
+  move:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('fs'),assert=require('assert'),path=require('path');
+          const read=p=>fs.readFileSync(p,'utf8'), dir='assets/pulsation/journal/';
+          let html=read('index.html');
+          const js=read(dir+'journal.js').replace(/^      if \(!getComputedStyle\(list\).*--j7-ready.*\n/m,'');
+          const css=read(dir+'journal.css').replace(/^body.*--j7-ready.*\n/m,'').replace(/url\(([^)]+)\)/g,(_,file)=>{
+            const url=path.join(dir,file);assert(fs.existsSync(url),url);return 'url(./'+url+')';
+          });
+          function replace(from,to){assert.equal(html.split(from).length,2);html=html.replace(from,()=>to)}
+          replace('<link rel="stylesheet" href="./assets/pulsation/journal/journal.css?v=d7106ffb290a">','<style id="ib-journal-css">\n'+css+'</style>');
+          replace('<script src="./assets/pulsation/journal/journal.js?v=4795e9156f0c"></script>\n','');
+          const shelf='<script id="ib-blogshelf-pack">';
+          replace(shelf,'<script id="ib-journal-pack">\n'+js+'</script>\n'+shelf);
+          assert(!html.includes('--j7-ready') && !html.includes('journal/journal.'));
+          assert(js.includes("body.dataset.appearance !== 'pulsation'") && js.includes("body.classList.contains('on-blog')"));
+          assert(html.indexOf('id="sheet-diary"')<html.indexOf('id="ib-journal-pack"'));
+          assert(css.match(/url\(/g).length===17 && !css.includes('</style>'));
+          new (require('vm').Script)(html.split('<script id="ib-journal-pack">')[1].split('</script>')[0]);
+          fs.writeFileSync('index.html',html);
+          NODE
+          git rm assets/pulsation/journal/journal.{js,css}
+          git add index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '第七病房：日志样式与脚本内置，在原生书架前初始化'
+          git push origin HEAD:refs/heads/fix/journal-inline

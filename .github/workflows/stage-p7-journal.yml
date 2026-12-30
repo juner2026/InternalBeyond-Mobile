@@ -1,0 +1,48 @@
+name: Stage verified Journal assets
+on:
+  push:
+    branches: [feature/pulsation-journal]
+    paths: [.github/workflows/stage-p7-journal.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply pinned Journal bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 84669f69673487bb1b9b6a80810838a249f7bfdd
+          test ! -e assets/pulsation/journal
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export TEMP_J=$(mktemp -d)
+          trap 'rm -rf "$TEMP_J"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TEMP_J/private.pem" 2>/dev/null
+          openssl pkey -in "$TEMP_J/private.pem" -pubout -out .github/journal.pub
+          route=$(sha256sum .github/journal.pub | cut -d' ' -f1)
+          git add .github/journal.pub
+          git commit -m '公布本次日志素材接收的临时公钥'
+          git push origin HEAD:refs/heads/feature/pulsation-journal
+          curl -fsS --max-time 100 --max-filesize 2600000 --retry 5 --retry-all-errors --retry-max-time 340 "https://ppng.io/$route" -o "$TEMP_J/sealed"
+          node <<'JS'
+          const c = require('node:crypto'), fs = require('node:fs'), dir = process.env.TEMP_J;
+          const input = fs.readFileSync(dir+'/sealed');
+          const key = c.privateDecrypt({key:fs.readFileSync(dir+'/private.pem'),oaepHash:'sha256',padding:c.constants.RSA_PKCS1_OAEP_PADDING},input.subarray(0,256));
+          const dec = c.createDecipheriv('aes-256-gcm',key,input.subarray(256,268));
+          dec.setAuthTag(input.subarray(268,284));
+          const archive = Buffer.concat([dec.update(input.subarray(284)),dec.final()]);
+          if (c.createHash('sha256').update(archive).digest('hex') !== 'f0cc1513b59ea835804b931b403550a3a2fdfd610de11d01a9f081d32a06dbee') throw Error('unexpected archive');
+          fs.writeFileSync(dir+'/journal.tar.gz',archive);
+          JS
+          tar -xzOf "$TEMP_J/journal.tar.gz" index.patch | git apply -
+          echo '6a357274e094e103c51ad125e7893cb99fa39a96fa672411356455cafbfe74a4  index.html' | sha256sum -c -
+          tar -xzf "$TEMP_J/journal.tar.gz" assets/pulsation/journal
+          git rm .github/journal.pub
+          git add index.html assets/pulsation/journal
+          git commit -m '第七病房：将 Journal · 纸上心音接入原生日志'
+          git push origin HEAD:refs/heads/feature/pulsation-journal

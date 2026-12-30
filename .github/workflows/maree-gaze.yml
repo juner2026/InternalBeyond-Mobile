@@ -1,0 +1,35 @@
+name: Apply verified Maree eye fix
+on:
+  push:
+    branches: [fix/maree-first-gaze]
+    paths: [.github/workflows/maree-gaze.yml]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          js=Path('assets/pulsation/maree/splash.js');page=Path('index.html');s=js.read_text();p=page.read_text()
+          assert hashlib.sha256(s.encode()).hexdigest().startswith('161677ff446f')
+          for a,b in [
+           ('const scale=gl?Math.max(1,Math.min(density,2,Math.sqrt(1050000/(width*height)))*quality):Math.min(density,1.5);','// Match the 2.5x reflection plate; keep the moving layer at 2x on dense phones under load.\n    const scale=Math.min(density,gl?2.5*quality:2,Math.max(1,1050/width),Math.max(1,2200/height));'),
+           ('quality>.6','quality>.8'),('quality=Math.max(.6,','quality=Math.max(.8,'),
+           ('left:27.34375%;top:22.22222%;width:45.3125%;height:15.27778%;transform:scaleY(0)','left:26.5625%;top:22.22222%;width:46.875%;height:15.27778%'),
+           ('0%,48%,75%,100%{transform:translateX(-5%) scaleY(0)}','0%,48%,75%,100%{transform:translateX(0) scaleY(1)}')]:
+           assert s.count(a)==1,a
+           s=s.replace(a,b)
+          js.write_text(s);v=hashlib.sha256(s.encode()).hexdigest()[:12];page.write_text(p.replace('maree/splash.js?v=161677ff446f','maree/splash.js?v='+v))
+          PY
+          echo 'b602509abcdb8b0b0ae5dec00fd1096d97907b308086f7f0ec3972c32991ffef  index.html' | sha256sum -c -
+          echo 'd62997b29331229b6cb1fc054abbb73f7e5d3f6a000f2f4e146eccab3ad95dea  assets/pulsation/maree/splash.js' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/maree/splash.js
+          git commit -m '夜间门眼从首帧睁开，提升鱼群和倒影的渲染分辨率'
+          git push origin HEAD:refs/heads/fix/maree-first-gaze

@@ -1,4 +1,4 @@
-name: Visavis textures
+name: Finish Visavis atlas
 on:
   push:
     branches: [fix/visavis-textures]
@@ -11,62 +11,23 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
       - run: |
           python3 -m pip install -q pillow cairosvg
+          git restore --source=6a5e56babb0c0d4165bda5c67c063c8618f1b9b5 -- assets/pulsation/visavis index.html
           cd assets/pulsation/visavis
+          git show bb1699a0a47991c6d452859662e2279667ded5bb:.github/workflows/vv-layers.yml | sed -n '/^          from PIL/,/^          index.write_bytes/p' | sed 's/^          //' > /tmp/bake.py
           python3 - <<'PY'
-          from PIL import Image
-          from pathlib import Path as P
-          from hashlib import sha256
-          import re,cairosvg,io,base64
-          css=P('visavis.css').read_text()
-          js=P('visavis.js').read_text()
-          pre='body[data-appearance="pulsation"]'
-          root=pre+' #page-beyond.vv-ready '
-          def scaled(p):
-              i=Image.open(p).convert('RGBA')
-              return i.resize(tuple(x*2//3 for x in i.size),Image.Resampling.LANCZOS)
-          # One request for the entire night facade, with separate moving layers.
-          atlas=Image.new('RGBA',(904,1200))
-          for name,sel,x,y in [('court1','night-court',4,4),('sclera','eye',4,660),('glare','glare',456,660),('upper','lid',4,932),('lower','lid.vv-lower',456,932),('iris','iris',0,0)]:
-              if name=='iris': continue
-              p=P(name+'.webp'); i=scaled(p); w,h=i.size
-              atlas.paste(i,(x,y));p.unlink()
-              css=css.replace('url('+p.name+')','none').replace('background:#240318 none','background:none')
-              css+=root+'.vv-'+sel+'{background-image:url(facade.webp);background-size:%.7f%% %.7f%%;background-position:%.7f%% %.7f%%;background-repeat:no-repeat}\n'%(90400/w,120000/h,x*100/(904-w),y*100/(1200-h))
-          atlas.save('facade.webp',quality=86,method=6)
-          for p in P('.').glob('*.webp'):
-              if p.stem!='facade': scaled(p).save(p,quality=86,method=6)
-          css+='\n'+pre+':not(.theme-infernal) #page-beyond.vv-ready :is(.vv-night-layer,.vv-art-night),'+pre+'.theme-infernal #page-beyond.vv-ready :is(.vv-day-layer,.vv-art-day){display:none}\n'
-          # Keep only the animated artery as a live SVG. Static shapes use tinted masks.
-          def mask(svg,w,h):
-              data=cairosvg.svg2png(bytestring=svg.replace('currentColor','black').encode(),output_width=w,output_height=h)
-              buf=io.BytesIO();Image.open(io.BytesIO(data)).save(buf,'WEBP',lossless=True)
-              v='url(data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()+') center/contain no-repeat;'
-              return 'background-color:currentColor;-webkit-mask:'+v+'mask:'+v
-          badge,ecg,lock=[s for s in re.findall('<svg.*?</svg>',js,re.S) if 'vv-cord' not in s]
-          for svg,selector,size in [(badge,'.vv-emblem::before','1em'),(lock,'.vv-lock','1.1em')]:
-              css+=root+selector+'{content:"";display:block;flex:none;width:'+size+';height:'+size+';'+mask(svg,96,96)+'}\n'
-          js=js.replace(badge,'').replace(lock,'<i class="vv-lock" aria-hidden="true"></i>').replace(ecg,'<i class="vv-ecg" aria-hidden="true"></i>')
-          css=re.sub(r'[^\n]*\.vv-ecg path:last-child[^\n]*','',css)
-          css+=root+'.vv-ecg{position:relative}\n'
-          for path,pseudo,color in zip(re.findall('<path[^>]+/>',ecg),['before','after'],['metal','accent']):
-              svg='<svg viewBox="0 0 160 20" fill="none" stroke="black" stroke-width="1.02">'+path+'</svg>'
-              css+=root+'.vv-ecg::'+pseudo+'{content:"";position:absolute;inset:0;color:var(--vv-'+color+');'+mask(svg,480,60)+'}\n'
-          assert js.count('<svg')==1 and 'vv-cord' in js and css.count('url(facade.webp)')==5
-          for f in set(re.findall(r'url\(([\w.]+)\)',css)):
-              assert P(f).is_file(), f
-              if f.endswith('.webp'):
-                  Image.open(f).load();css=css.replace('url('+f+')','url('+f+'?v='+sha256(P(f).read_bytes()).hexdigest()[:12]+')')
-          index=P('../../../index.html');html=index.read_bytes()
-          for ext,data in [('css',css),('js',js)]:
-              f='visavis.'+ext;P(f).write_text(data)
-              html,n=re.subn(rb'visavis\.'+ext.encode()+rb'\?v=[0-9a-f]+',(f+'?v='+sha256(data.encode()).hexdigest()[:12]).encode(),html);assert n==1
-          index.write_bytes(html)
+          from pathlib import Path
+          s=Path('/tmp/bake.py').read_text().replace('904','1068').replace("'iris','iris',0,0", "'iris','iris',852,4").replace("if name=='iris': continue",'').replace("root+'.vv-'+sel", "root+('.vv-eye ' if name in ('upper','lower','glare','iris') else '')+'.vv-'+sel").replace("url(facade.webp)')==5", "url(facade.webp)')==6")
+          exec(s)
+          assert css.count('url(facade.webp?v=')==6 and '.vv-eye .vv-lid{background-image:url(facade' in css and 'iris.webp' not in css
+          print(sum(p.stat().st_size for p in P('.').glob('*.webp')))
           PY
           node --check visavis.js
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A . ../../../index.html
-          git commit -m '按昼夜加载对望病栋贴图，合并眼眶与眼部图层，静态 SVG 改用 WebP 遮罩'
+          git commit -m '让虹膜与眼眶同时出现，修正眼睑和高光的图集裁切'
           git push

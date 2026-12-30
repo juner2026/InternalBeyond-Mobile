@@ -43,6 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f7c37e312d53">
+<link rel="stylesheet" href="./assets/pulsation/journal/journal.css?v=d7106ffb290a">
 <link id="ib-vv-css" rel="stylesheet" href="./assets/pulsation/visavis/visavis.css?v=4a5d1558a986">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9060,6 +9061,10 @@ function renderDock(){
     var _t=it.t,_i=it.i;try{if(currentPage==='blog'&&it.k==='diary'&&bDiaryMode&&bDiaryUnlocked){_t='返回 Blog';_i='unlock'}}catch(e){}/* v246-p */
     b.innerHTML='<svg viewBox="0 0 24 24">'+(IC[_i]||'')+'</svg><span>'+esc(_t)+'</span>';
     b.addEventListener('click',()=>{
+      if(window.IBJournal?.active()&&it.k==='list'){
+        if(document.body.classList.contains('blog-reading'))return backToListM();
+        if($('sec-blog-list').dataset.journal!=='home')return $('ib-blog-back').click();
+      }
       if(it.act){dockAction(it.act);return}
       _sec[currentPage]=it.k;showSec();renderDock();window.scrollTo(0,0);
     });
@@ -18696,6 +18701,7 @@ async function _dcSplitRunM(){if(typeof db==='undefined'||!db)throw new Error('d
   await dbPut('apiSettings',{id:'diaryCatsSplit',at:Date.now(),moved:mv.length,added:add})}
 function estimateSizeM(pp){try{return new Blob([JSON.stringify(pp)]).size}catch(e){return JSON.stringify(pp).length*2}}
 async function blogRender(){migrateLegacyDiary();
+  if(window.IBJournal?.active()){document.body.classList.remove('blog-reading');_bLiteDrop()}
   /* 回到列表口径时收起阅读视图（含从别的页切回） */
   const rv=$('m-blog-read');if(rv)rv.style.display='none';
   window.removeEventListener('scroll',_bScrollProg);
@@ -18856,6 +18862,7 @@ async function viewPostM(id){
   _cfgs.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=cfgName(a);sel.appendChild(o)});
   $('m-cm-req').addEventListener('click',()=>requestBlogCommentM(pp.id));
   var _pvm9=$('m-pv-mem');if(_pvm9)_pvm9.addEventListener('click',()=>genMemoryFromPostM(pp.id));/* v134-p：#2 Blog 生成记忆入口 */
+  if(window.IBJournal?.active())IBJournal.reader(host);
   loadBlogCommentsM(pp.id);_annoRenderM(pp.id);
   const _bsr=$('m-brv-search');if(_bsr){_bsr.classList.remove('open');$('m-brv-q').value='';$('m-brv-cnt').textContent='0/0'}_brvHits=[];_brvAt=-1;
   window.addEventListener('scroll',_bScrollProg,{passive:true});
@@ -19181,6 +19188,10 @@ async function blogOpenEditor(editId){
   names.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o)});
   if(ex)sel.value=ex.category||'';
   edStatsM();
+  if(window.IBJournal?.active()){
+    $('m-ed-heading').textContent=(editId?'编辑':'写')+(_dm9?'日记':'日志');
+    IBJournal.formats();
+  }
   openSub('sub-blog-editor');
 }
 function edStatsM(){
@@ -38703,6 +38714,7 @@ async function build(){if(BUSY)return;BUSY=true;try{var h=host();if(!h)return;
     else bump({x:mine},'x',pp)});
   var ids=Object.keys(ai).sort(function(x,y){return ai[y].n-ai[x].n});
   h.innerHTML='';
+  if(window.IBJournal?.active())return IBJournal.shelf(h,{authors:SUB,ids:ids,ai:ai,names:nm,all:all,mine:mine,friends:aiAll,cats:cats,byCat:byCat});
   if(SUB){ids.forEach(function(id){h.appendChild(card('friend','ai:'+id,(nm[id]||'TA'),ai[id]))});return}
   h.appendChild(card('all','all','全部分类',all));h.appendChild(card('mine','mine','My Blog',mine));
   if(aiAll.n)h.appendChild(card('ta','__friends','Friends Blog',aiAll));
@@ -38716,6 +38728,7 @@ function titles(){try{var dm=!!bDiaryMode,tt=document.getElementById('tb-title')
 function sync(){var h=host();if(!h)return;amb();titles();var ok=!bDiaryMode||bDiaryUnlocked;if(LASTD!==bDiaryMode){LASTD=bDiaryMode;ON=true;SUB=false;FROM=false}
   h.classList.toggle('diary',!!bDiaryMode);
   var home=ON&&ok&&!bSearchQ&&bActiveCat==='all';
+  window.IBJournal?.sync(home,SUB,bActiveCat,bDiaryMode);
   h.style.display=home?'':'none';
   var sb=document.querySelector('#sec-blog-list .blog-sticky-bar');if(sb)sb.classList.toggle('ibsf-hide',home);
   var mp=document.getElementById('m-posts');if(mp)mp.classList.toggle('ibsf-hide',home);
@@ -40005,7 +40018,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(ta.value.trim()){if(await confirmDlg('正文里已经有内容了。用导入的内容替换吗？（取消则追加到末尾）','替换'))ta.value=t;else ta.value=ta.value.replace(/\s*$/,'')+'\n\n'+t}
     else ta.value=t;
     var ti=$id('m-ed-title');if(ti&&!ti.value.trim()&&name)ti.value=String(name).replace(/\.[^.]+$/,'').slice(0,80);
-    var fs=$id('m-ed-format');if(fs&&fmt==='md')fs.value='md';
+    var fs=$id('m-ed-format');if(fs&&fmt==='md')fs.value='md';if(window.IBJournal?.active())IBJournal.formats();
     try{edStatsM()}catch(e){}toast('已导入 '+name)}
   async function createDocPost(name,ext,text,sub){var t=String(text||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');if(!t.trim()){toast('这个文件里没有提取到文字');return}
     var cat=($id('m-ed-cat')||{}).value||'',id='post_'+Date.now();
@@ -52582,6 +52595,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
 </div>
 </template>
+<script src="./assets/pulsation/journal/journal.js?v=4795e9156f0c"></script>
 <script src="./assets/pulsation/visavis/visavis.js?v=8327723eef52"></script>
 <script src="./assets/pulsation/desk.js?v=3ffeb4271be8"></script>
 </body>

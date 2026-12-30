@@ -12,15 +12,32 @@ self.addEventListener('fetch',function(e){
   var u=new URL(e.request.url);
   if(u.origin!==self.location.origin)return;
   var isNav=e.request.mode==='navigate'||e.request.destination==='document';
-  var net=fetch(e.request).then(function(r){if(r&&r.ok){var cp=r.clone();caches.open(IB_CACHE).then(function(c){c.put(e.request,cp)}).catch(function(){})}return r});
+  var scope=self.registration.scope,path=u.origin+u.pathname;
+  var entry=isNav&&(path===scope||path===scope+'index.html');
+  var net=entry&&e.request.cache==='default'?fetch(e.request,{cache:'no-cache'}):fetch(e.request);
+  /* 快速回退后仍要等响应体写完，不能在刚收到响应头时结束更新。 */
+  e.waitUntil(net.then(function(r){
+    if(!r||!r.ok)return;
+    var cp=r.clone();
+    return caches.open(IB_CACHE).then(function(c){return c.put(e.request,cp)});
+  }).catch(function(){}));
   if(isNav){
-    e.waitUntil(net.then(function(){},function(){}));/* 快速回退后让网络请求继续跑完、补写缓存 */
-    e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(function(cached){
-      if(!cached)return withTimeout(net,NAV_TIMEOUT).catch(function(){return offlinePage()});
+    /* 首页只用同一 URL 快速启动；手动刷新等网络，离线仍可用其他入口参数的副本。 */
+    e.respondWith(caches.match(e.request,{ignoreSearch:!entry}).then(function(cached){
+      var fresh=withTimeout(net,NAV_TIMEOUT).catch(function(){
+        if(cached)return cached;
+        if(!entry)return offlinePage();
+        return caches.match(e.request,{ignoreSearch:true}).then(function(m){return m||offlinePage()});
+      });
+      if(!cached||entry&&(e.request.cache==='reload'||e.request.cache==='no-cache'))return fresh;
       var fast=new Promise(function(res){setTimeout(function(){res(cached)},FAST_FALLBACK)});
-      return Promise.race([withTimeout(net,NAV_TIMEOUT).catch(function(){return cached}),fast]);
+      return Promise.race([fresh,fast]);
     }));
     return;
   }
-  e.respondWith(withTimeout(net,ASSET_TIMEOUT).catch(function(){return caches.match(e.request,{ignoreSearch:true}).then(function(m){if(m)return m;throw new Error('offline')})}));
+  /* 第七病房的 v 是内容版本；旧桌面脚本没有缄封花园入口。 */
+  var pinned=path.startsWith(scope+'assets/pulsation/')&&u.searchParams.has('v');
+  e.respondWith(withTimeout(net,ASSET_TIMEOUT).catch(function(){
+    return caches.match(e.request,{ignoreSearch:!pinned}).then(function(m){if(m)return m;throw new Error('offline')});
+  }));
 });

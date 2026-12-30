@@ -1,0 +1,22 @@
+name: Apply P7 first paint fix
+on:
+  push:
+    branches: [fix/p7-firstpaint-background]
+    paths: [.github/workflows/prepare-p7-firstpaint.yml]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test "$(git hash-object index.html)" = c2fedb2e8534d87cf5d838e3e528902d5e131672
+          sed -i '18s|</style>|html[data-appearance=pulsation]{background:var(--p7-first)}</style>|;41s/;background:var(--p7-first)//' index.html
+          test "$(git hash-object index.html)" = 76d644f9ec230010b8b5df581e0379323a96ba3f
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html
+          git commit -m '第七病房：开屏结束时释放根背景，避免长页面分段变色'
+          git push origin HEAD:refs/heads/fix/p7-firstpaint-background

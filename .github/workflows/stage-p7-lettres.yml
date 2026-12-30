@@ -7,6 +7,7 @@ permissions:
   contents: write
 jobs:
   stage:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
@@ -29,7 +30,7 @@ jobs:
           git add .github/lettres.pub
           git commit -m '公布本次接收的临时公钥'
           git push origin HEAD:refs/heads/feature/pulsation-lettres
-          curl -fsS --max-time 410 --max-filesize 3500000 "https://ppng.io/$route" -o "$TEMP_MAIL/sealed"
+          curl -fsS --max-time 100 --max-filesize 3500000 --retry 5 --retry-all-errors --retry-max-time 340 "https://ppng.io/$route" -o "$TEMP_MAIL/sealed"
           node <<'JS'
           const c = require('node:crypto'), fs = require('node:fs'), dir = process.env.TEMP_MAIL;
           const input = fs.readFileSync(dir+'/sealed');
@@ -42,7 +43,7 @@ jobs:
           JS
           tar -xzOf "$TEMP_MAIL/p7.tar.gz" index.patch | git apply -
           echo '09d112384011506159ca58b8eeee48c7246ceb523f6b9f6ea5deb5e3cb558469  index.html' | sha256sum -c -
-          tar -xzf "$TEMP_MAIL/p7.tar.gz" assets/pulsation/desk.js assets/pulsation/host.css --wildcards 'assets/pulsation/lettres/*'
+          tar -xzf "$TEMP_MAIL/p7.tar.gz" --wildcards assets/pulsation/desk.js assets/pulsation/host.css 'assets/pulsation/lettres/*'
           git rm .github/lettres.pub
           git add index.html assets/pulsation/{desk.js,host.css,lettres}
           git commit -m '第七病房：接入 Lettres · 缄封花园，复用原有信件、草稿和收发逻辑'

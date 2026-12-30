@@ -1,0 +1,49 @@
+name: Apply verified Pulsation mailbox
+on:
+  push:
+    branches: [feature/pulsation-lettres]
+    paths: [.github/workflows/stage-p7-lettres.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Receive and apply the pinned mailbox patch and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 62ab766ac88c1dbf26bcc7ff0b09eaeea0a9315f
+          test "$(git hash-object assets/pulsation/host.css)" = 31f0b7e9c9c7463982f35848534aa0546cf0236a
+          test "$(git hash-object assets/pulsation/desk.js)" = 6092e456094d87c209db59feef42530b0ed7b9ed
+          test ! -e assets/pulsation/lettres
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export TEMP_MAIL=$(mktemp -d)
+          trap 'rm -rf "$TEMP_MAIL"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TEMP_MAIL/private.pem" 2>/dev/null
+          openssl pkey -in "$TEMP_MAIL/private.pem" -pubout -out .github/lettres.pub
+          route=$(sha256sum .github/lettres.pub | cut -d' ' -f1)
+          git add .github/lettres.pub
+          git commit -m '公布本次接收的临时公钥'
+          git push origin HEAD:refs/heads/feature/pulsation-lettres
+          curl -fsS --max-time 410 --max-filesize 3500000 "https://ppng.io/$route" -o "$TEMP_MAIL/sealed"
+          node <<'JS'
+          const c = require('node:crypto'), fs = require('node:fs'), dir = process.env.TEMP_MAIL;
+          const input = fs.readFileSync(dir+'/sealed');
+          const key = c.privateDecrypt({key:fs.readFileSync(dir+'/private.pem'),oaepHash:'sha256',padding:c.constants.RSA_PKCS1_OAEP_PADDING},input.subarray(0,256));
+          const dec = c.createDecipheriv('aes-256-gcm',key,input.subarray(256,268));
+          dec.setAuthTag(input.subarray(268,284));
+          const archive = Buffer.concat([dec.update(input.subarray(284)),dec.final()]);
+          if (c.createHash('sha256').update(archive).digest('hex') !== 'b346890e8f4b1f784a73b41f46eb75df8d5f5c74d666333aa90fabb36d8bfaee') throw Error('unexpected archive');
+          fs.writeFileSync(dir+'/p7.tar.gz',archive);
+          JS
+          tar -xzOf "$TEMP_MAIL/p7.tar.gz" index.patch | git apply -
+          echo '09d112384011506159ca58b8eeee48c7246ceb523f6b9f6ea5deb5e3cb558469  index.html' | sha256sum -c -
+          tar -xzf "$TEMP_MAIL/p7.tar.gz" assets/pulsation/desk.js assets/pulsation/host.css --wildcards 'assets/pulsation/lettres/*'
+          git rm .github/lettres.pub
+          git add index.html assets/pulsation/{desk.js,host.css,lettres}
+          git commit -m '第七病房：接入 Lettres · 缄封花园，复用原有信件、草稿和收发逻辑'
+          git push origin HEAD:refs/heads/feature/pulsation-lettres

@@ -105,7 +105,8 @@ function mareeStage(notify){
     textures[key]={tex,width:image.width,height:image.height};image.close();
   }
   function resize(){
-    const scale=gl?Math.max(1,Math.min(density,2,Math.sqrt(1050000/(width*height)))*quality):Math.min(density,1.5);
+    // Match the 2.5x reflection plate; keep the moving layer at 2x on dense phones under load.
+    const scale=Math.min(density,gl?2.5*quality:2,Math.max(1,1050/width),Math.max(1,2200/height));
     const w=Math.round(width*scale),h=Math.round(height*scale);
     if(cv.width===w&&cv.height===h)return;
     cv.width=w;cv.height=h;
@@ -208,10 +209,10 @@ function mareeStage(notify){
     // Keep frame zero until the page uncovers it, even across visibility changes.
     if(!ready){ready=waiting=true;notify('ready');return;}
     last=now;
-    if(gl&&!freeze&&cut<0&&!wakes[3]&&dt>0&&quality>.6){
+    if(gl&&!freeze&&cut<0&&!wakes[3]&&dt>0&&quality>.8){
       elapsed+=dt;
       if(++samples===24){
-        if(elapsed>24*.026){quality=Math.max(.6,quality*.86);resize();}
+        if(elapsed>24*.026){quality=Math.max(.8,quality*.86);resize();}
         elapsed=samples=0;
       }
     }
@@ -289,10 +290,10 @@ img.ma-plane,.ma-hinge{will-change:transform}
 .ma-well,.ma-door{left:43.33333%;top:43.181818%;width:15.238095%;height:16.363636%}
 .ma-hinge{transform-origin:left center}
 .ma-hinge .ma-lever{left:67.1875%;top:56.25%;width:25%;height:4.166667%;transform-origin:78.125% 50%}
-.ma-hinge .ma-eye{left:27.34375%;top:22.22222%;width:45.3125%;height:15.27778%;transform:scaleY(0)}
+.ma-hinge .ma-eye{left:26.5625%;top:22.22222%;width:46.875%;height:15.27778%}
 #maree:is([data-shot="intro"],[data-shot="idle"]) .ma-eye{animation:ma-gaze 9s ease-in-out infinite}
 @keyframes ma-gaze{
-  0%,48%,75%,100%{transform:translateX(-5%) scaleY(0)}
+  0%,48%,75%,100%{transform:translateX(0) scaleY(1)}
   54%,58%{transform:translateX(-5%) scaleY(1)}
   59.5%,61%,64%,70%{transform:translateX(5%) scaleY(1)}
   62%{transform:translateX(5%) scaleY(0)}

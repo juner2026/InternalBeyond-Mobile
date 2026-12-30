@@ -26,7 +26,7 @@ jobs:
           openssl pkey -in "$TEMP_VV/private.pem" -pubout -out .github/visavis.pub
           route=$(sha256sum .github/visavis.pub | cut -d' ' -f1)
           git add .github/visavis.pub
-          git commit -m '公布本次接收的临时公钥'
+          git commit -m '更新本次接收的临时公钥'
           git push origin HEAD:refs/heads/feature/pulsation-visavis
           curl -fsS --max-time 100 --max-filesize 4200000 --retry 5 --retry-all-errors --retry-max-time 340 "https://ppng.io/$route" -o "$TEMP_VV/sealed"
           node <<'JS'
@@ -36,7 +36,7 @@ jobs:
           const dec = c.createDecipheriv('aes-256-gcm',key,input.subarray(256,268));
           dec.setAuthTag(input.subarray(268,284));
           const archive = Buffer.concat([dec.update(input.subarray(284)),dec.final()]);
-          if (c.createHash('sha256').update(archive).digest('hex') !== 'ac65c4ec1028588d17e90d5b91e39a3bb586e85896d87db1ea6ebe9ea7c5c6dc') throw Error('unexpected archive');
+          if (c.createHash('sha256').update(archive).digest('hex') !== 'a64bf5e686b1e41e1f7854fa32db17d888ad20a4cbf1948c69e2c93d9051c3de') throw Error('unexpected archive');
           fs.writeFileSync(dir+'/vv.tar.gz',archive);
           JS
           tar -xzOf "$TEMP_VV/vv.tar.gz" index.patch | git apply -

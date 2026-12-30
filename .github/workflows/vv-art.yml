@@ -1,4 +1,4 @@
-name: Stage original Beyond
+name: Stage Beyond
 on:
   push:
     branches: [fix/visavis-design-parity]
@@ -8,55 +8,11 @@ permissions:
 jobs:
   stage:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
       - run: |
-          set -eu
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/key 2>/dev/null
-          openssl pkey -in /tmp/key -pubout -out vv.pub
-          git add vv.pub && git commit -m '本次素材传输公钥' && git push
-          route=$(sha256sum vv.pub|cut -d' ' -f1)
-          curl -fsS --max-time 155 "https://ppng.io/$route" -o /tmp/blob
-          node <<'JS'
-          const c=require('crypto'),fs=require('fs'),b=fs.readFileSync('/tmp/blob');
-          const d=c.createDecipheriv('aes-256-gcm',c.privateDecrypt({key:fs.readFileSync('/tmp/key'),oaepHash:'sha256'},b.subarray(0,256)),b.subarray(256,268));
-          d.setAuthTag(b.subarray(268,284));fs.writeFileSync('/tmp/vv.tgz',Buffer.concat([d.update(b.subarray(284)),d.final()]));
-          JS
-          echo 'ab5f7d5fea8f2cd56efdb7b86e427ee4a92b676338a762b17b4f3793e0cacf0c  /tmp/vv.tgz' | sha256sum -c
-          tar -xzf /tmp/vv.tgz -C assets/pulsation
-          git rm vv.pub assets/pulsation/visavis/facade.webp
-          node --check assets/pulsation/visavis/visavis.js
-          python3 - <<'PY'
-          import hashlib,re,pathlib
-          root=pathlib.Path('assets/pulsation/visavis');p=pathlib.Path('index.html');s=p.read_bytes()
-          for f in ['visavis.css','visavis.js']:
-              v=hashlib.sha256((root/f).read_bytes()).hexdigest()[:12]
-              s,n=re.subn(re.escape(str(root/f).encode())+rb'\?v=\w+',(str(root/f)+'?v='+v).encode(),s);assert n==1
-          p.write_bytes(s)
-          PY
-          git add assets/pulsation/visavis index.html
-          git commit -m '第七病房：按对望病栋 HTML 原稿恢复全幅画面、昼夜图层与控件'
-          git push
-          python3 -m http.server 8199 --bind 127.0.0.1 >/tmp/http 2>&1 &
-          npm install --prefix /tmp/vtest puppeteer-core@24 --no-audit --no-fund --fetch-retries=1
-          cd /tmp/vtest
-          timeout 45 node <<'JS'
-          const p=require('puppeteer-core'),a=require('assert');
-          (async()=>{
-            const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-            const t=await b.newPage();await t.setViewport({width:420,height:840});
-            await t.goto('http://127.0.0.1:8199/',{waitUntil:'domcontentloaded'});
-            const m=await t.evaluate(async()=>{
-              document.body.dataset.appearance='pulsation';navTo('beyond');await renderBeyondFeed();
-              const q=x=>document.querySelector(x),r=x=>q(x).getBoundingClientRect(),d=x=>getComputedStyle(q(x)).display;
-              const box=q('#ibf-list');const post={id:'probe',author:{type:'user'},text:'我朝对面挥了下手。',vis:'user',comments:[]};
-              const item=bxFeedItem(post,1,1,{me:{name:'我'},cfgs:[],visavis:true});IBVisavis(item,post,0);box.replaceChildren(item);
-              const day=[];for(let dark of [false,true]){document.body.classList.toggle('theme-infernal',dark);day.push([d('.vv-sun'),d('.vv-moon')])}
-              return [r('#page-beyond').width,r('#page-beyond .pg-hero').height,r('.ibf-compose').height,d('#topbar'),d('#dock'),q('#ibf-list .bx-hdl').textContent,day];
-            }); console.log(m);a.deepStrictEqual(m,[420,324,98,'none','none','@第七病房',[['none','block'],['block','none']]]);
-            await t.waitForSelector('.vv-night-layer.vv-loaded',{timeout:6000});await b.close();
-          })().catch(e=>{console.error(e);process.exit(1)})
-          JS
+          git show e7885acecdae22a7754b089e5cdfc1efcd6df78f:.github/workflows/vv-art.yml | sed -n '/^          set -eu/,$p' | sed 's/^          //;s/curl -fsS /curl --retry 5 --retry-all-errors -fsS /' >/tmp/stage.sh
+          bash /tmp/stage.sh

@@ -2049,6 +2049,7 @@ html.sp-dark #ib-splash,body.theme-infernal #ib-splash{
   --sp-fill-c:rgba(180,194,210,.72);
   --sp-fill-glow:rgba(105,129,157,.12)
 }
+html[data-appearance=pulsation] #ib-splash[aria-hidden] #ibs-ui{display:none}
 #ibs-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 /* 静态退路：同样的构图，一团冷光在灭点 */
 html.ibs-nogl #ibs-cv{display:none}
@@ -2218,6 +2219,15 @@ try{if(localStorage.getItem('ib_reduce')==='1')document.body.classList.add('ib-r
     </div>
   </div>
 </div>
+<script>
+// Keep SHRINE's light DOM intact for GUIDE replay, but never paint it on the ward desk.
+if(document.documentElement.dataset.appearance==='pulsation'){
+  const sp=document.getElementById('ib-splash');
+  sp.attachShadow({mode:'open'}).innerHTML=`<div id="ma-wait" role="status" style="position:absolute;inset:0;z-index:21;display:grid;place-items:center;background:var(--p7-first);color:${p7night?'#fff6e9':'#561228'};font:14px/1.8 'Songti SC','Noto Serif CJK SC',serif;letter-spacing:.2em">潮声渐近，请稍候。</div>`;
+  sp.removeAttribute('aria-hidden');
+  sp.style.height='100dvh';
+}
+</script>
 <noscript><style>#ib-splash{display:none}</style></noscript>
 <template id="ib-onb-tpl"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2804,7 +2814,7 @@ input.pr{padding-right:42px!important}
 </template>
 <script>
 
-(function(){try{if(localStorage.getItem('ib_shrine')!=='0')return;var sp=document.getElementById('ib-splash'),st=document.getElementById('ib-splash-style');if(!sp||!st)return;
+(function(){try{if(document.documentElement.dataset.appearance==='pulsation'||localStorage.getItem('ib_shrine')!=='0')return;var sp=document.getElementById('ib-splash'),st=document.getElementById('ib-splash-style');if(!sp||!st)return;
 window._ibSpNew={css:st.textContent,html:sp.innerHTML};/* 手机端 v698：新开屏的样式和结构留一份，GUIDE 再走一遍新手教程要用 */
 st.textContent="\n\n#ib-splash{\n  position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:6000;overflow:hidden;background:#dfe9f6;\n  isolation:isolate;contain:layout paint;transform:translateZ(0);backface-visibility:hidden;will-change:opacity;\n  --sp-line-w:min(300px,72vw);\n  --sp-gap:14px;\n  --sp-title:rgba(31,53,82,.92);\n  --sp-sub:rgba(43,66,96,.76);\n  --sp-track-top:rgba(247,251,255,.52);\n  --sp-track-bottom:rgba(201,220,242,.23);\n  --sp-track-line:rgba(241,247,255,.78);\n  --sp-track-inner:rgba(62,98,143,.13);\n  --sp-fill-a:rgba(105,153,202,.74);\n  --sp-fill-b:rgba(139,182,222,.80);\n  --sp-fill-c:rgba(190,217,243,.85);\n  --sp-fill-glow:rgba(101,154,207,.22);\n  --sp-breath:rgba(111,163,217,.27)\n}\nhtml.sp-dark #ib-splash,body.theme-infernal #ib-splash{\n  background:#141a2e;\n  --sp-title:rgba(255,255,255,.96);\n  --sp-sub:rgba(232,238,247,.84);\n  --sp-track-top:rgba(214,226,243,.13);\n  --sp-track-bottom:rgba(70,86,111,.09);\n  --sp-track-line:rgba(202,216,236,.23);\n  --sp-track-inner:rgba(0,0,0,.26);\n  --sp-fill-a:rgba(109,129,153,.62);\n  --sp-fill-b:rgba(139,157,179,.68);\n  --sp-fill-c:rgba(180,194,210,.72);\n  --sp-fill-glow:rgba(105,129,157,.12);\n  --sp-breath:rgba(149,167,190,.18)\n}\n#ib-splash .sp-bg{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--bgimg) center/cover no-repeat;\n  transform:translateZ(0);backface-visibility:hidden}\n#ib-splash .sp-veil{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--scrim);\n  transform:translateZ(0);backface-visibility:hidden}\n\n/* 中央信息：所有主体共用同一宽度、同一 50vw 中轴。 */\n#ib-splash .sp-center{position:absolute;left:50%;top:47%;width:100%;transform:translate(-50%,-50%);\n  display:flex;flex-direction:column;align-items:center;gap:var(--sp-gap);padding:0 26px;\n  opacity:0;animation:spIn .72s cubic-bezier(.2,.75,.25,1) .42s forwards}\n@keyframes spIn{from{opacity:0;transform:translate(-50%,-50%)}to{opacity:1;transform:translate(-50%,-50%)}}\n\n\n.sp-loading{position:relative;width:var(--sp-line-w);margin:0;text-align:center;\n  font-family:var(--sys);font-style:italic;font-weight:600;font-synthesis:style;\n  font-size:clamp(.88rem,3.55vw,.98rem);line-height:1.08;letter-spacing:.01em;\n  color:var(--sp-title);text-shadow:0 1px 4px rgba(255,255,255,.40);white-space:nowrap}\nhtml.sp-dark .sp-loading,body.theme-infernal .sp-loading{\n  text-shadow:0 1px 3px rgba(8,16,34,.24),0 3px 12px rgba(8,16,34,.18)}\n.sp-loading-word{position:relative;display:inline-block}\n.sp-dots{position:static;display:inline-block;vertical-align:baseline;margin-left:.08em;width:1.15em;\n  text-align:left;letter-spacing:.02em;white-space:nowrap}/* v219-p ：省略点占位参与居中，整行视觉重心回到中轴 */\n.sp-dots.sp-dots6{width:2.3em}/* v130：Welcome 尾部 6 点循环专用宽度档 */\n\n/* 进度条：轨道本体就是 --sp-line-w，百分比绝对挂右侧，绝不参与居中计算。无滑头。 */\n.sp-prog{position:relative;display:flex;align-items:center;gap:10px;width:auto;margin:0;isolation:isolate}/* v219-p ：轨道＋百分比作为一组居中（原来百分比绝对挂右侧，整组偏右） */\n.sp-prog::before{content:\"\";position:absolute;z-index:0;left:-3%;right:-3%;top:50%;height:16px;transform:translateY(-50%) scaleX(.965);border-radius:999px;\n  background:radial-gradient(ellipse at center,var(--sp-breath) 0%,rgba(112,145,181,.075) 42%,transparent 74%);\n  opacity:.14;pointer-events:none;animation:spBreathGlow 2.45s ease-in-out .55s infinite}/* v219-p ：去掉 filter:blur(6px)，渐变本身已是软边 */\n@keyframes spBreathGlow{0%,100%{opacity:.10;transform:translateY(-50%) scaleX(.965)}50%{opacity:.48;transform:translateY(-50%) scaleX(1.015)}}\n.sp-track{position:relative;z-index:1;flex:none;width:var(--sp-line-w);height:6px;border-radius:999px;overflow:hidden;isolation:isolate;\n  background:linear-gradient(180deg,var(--sp-track-top),var(--sp-track-bottom));\n  border:1px solid var(--sp-track-line);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 var(--sp-track-inner),0 5px 18px rgba(31,61,96,.12);\n  transform:translateZ(0);backface-visibility:hidden}\nhtml.sp-dark .sp-track,body.theme-infernal .sp-track{\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 var(--sp-track-inner),0 5px 18px rgba(0,0,0,.22)}\n.sp-track::before{content:\"\";position:absolute;z-index:3;left:7px;right:7px;top:1px;height:1px;border-radius:999px;\n  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72) 26%,rgba(255,255,255,.32) 70%,transparent);\n  opacity:.7;pointer-events:none}\n.sp-fill{position:absolute;z-index:1;left:0;top:0;bottom:0;width:100%;border-radius:inherit;overflow:hidden;\n  background:linear-gradient(90deg,var(--sp-fill-a) 0%,var(--sp-fill-b) 58%,var(--sp-fill-c) 100%);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -1px 0 rgba(26,83,139,.16),0 0 14px var(--sp-fill-glow);\n  transform-origin:left center;transform:translateZ(0) scaleX(0);will-change:transform;backface-visibility:hidden}\n.sp-fill::before{content:\"\";position:absolute;inset:0;width:62%;\n  background:linear-gradient(105deg,transparent 0 28%,rgba(255,255,255,.26) 45%,transparent 63%);\n  transform:translateX(-135%);animation:spLiquidSheen 3.2s cubic-bezier(.45,0,.3,1) .8s infinite;opacity:.38;pointer-events:none}\n@keyframes spLiquidSheen{0%,18%{transform:translateX(-135%)}68%,100%{transform:translateX(235%)}}\n.sp-pct{position:relative;z-index:2;flex:none;width:2.6em;display:block;text-align:left;\n  font-family:var(--sys);font-style:normal;font-weight:500;font-size:10.5px;line-height:1;letter-spacing:0;\n  color:var(--sp-sub);text-shadow:0 1px 4px rgba(255,255,255,.40);\n  font-variant-numeric:tabular-nums;white-space:nowrap}\nhtml.sp-dark .sp-pct,body.theme-infernal .sp-pct{\n  text-shadow:0 1px 2px rgba(8,14,28,.50),0 3px 10px rgba(8,14,28,.32)}\n\n/* Welcome：与轨道同宽、同中轴；排版参数按锁屏顶部欢迎语口径。 */\n.sp-welcome{width:var(--sp-line-w);min-height:1.08em;text-align:center;\n  font-family:var(--sys);font-weight:600;font-size:clamp(.88rem,3.55vw,.98rem);line-height:1.08;\n  letter-spacing:.01em;color:var(--sp-sub);text-shadow:0 1px 4px rgba(255,255,255,.40);white-space:nowrap;\n  opacity:1;transform:none}\nhtml.sp-dark .sp-welcome,body.theme-infernal .sp-welcome{\n  text-shadow:0 1px 2px rgba(8,14,28,.50),0 3px 10px rgba(8,14,28,.32)}\n\n/* 状态控制 */\n#ib-splash.paused *,#ib-splash.suspended *{animation-play-state:paused!important}\n#ib-splash.paused .sp-prog::before,#ib-splash.paused .sp-fill::before,\n#ib-splash.suspended .sp-prog::before,#ib-splash.suspended .sp-fill::before{animation-play-state:paused!important}\n#ib-splash.done{opacity:0;transition:opacity .72s ease}\n@media (prefers-reduced-motion:reduce){\n  #ib-splash .sp-center{animation-duration:.2s;animation-delay:0s}\n  .sp-fill::before{animation:none;opacity:.2}\n  .sp-prog::before{animation:none;opacity:.14}}\n";
 sp.innerHTML="\n  <div class=\"sp-bg\"><\/div>\n  <div class=\"sp-veil\"><\/div>\n  <div class=\"sp-center\">\n    <div class=\"sp-loading\"><span class=\"sp-loading-word\">Now Loading<span class=\"sp-dots\" id=\"sp-dots\"><\/span><\/span><\/div>\n    <div class=\"sp-prog\"><div class=\"sp-track\"><div class=\"sp-fill\" id=\"sp-fill\"><\/div><\/div><span class=\"sp-pct\" id=\"sp-pct\">0%<\/span><\/div>\n    <div class=\"sp-welcome\" id=\"sp-welcome\"><\/div>\n  <\/div>\n";
@@ -2954,6 +2964,23 @@ function tick(now){if(dead)return;raf=requestAnimationFrame(tick);
   }catch(e){cleanup()}}
 function onVis(){if(dead)return;try{if(document.hidden)S.rate=0;else{S.rate=1;last=performance.now()}if(scene&&scene.frame)scene.frame(S)}catch(e){}}   /* 切到后台：Worker 的钟跟着停，回来接着走 */
 function onSize(){if(dead)return;try{if(ONB&&ONB.hold())return;if(measure()&&scene&&scene.resize)scene.resize(W,H,DPR)}catch(e){}}
+// Use IB's own boot/lock gate and cleanup, without starting a second scene or timeline.
+if(!RE && sp.shadowRoot){
+  const started=performance.now();
+  const boot=new Promise(resolve=>{
+    function check(){
+      clock=performance.now()-started;
+      const painting=document.body.classList.contains('on-desk') && $('ib-pulsation')?.hidden;
+      if(!ready() || (painting && clock<30000)){setTimeout(check,50);return;}
+      stuck();resolve();
+    }
+    check();
+  });
+  const close=()=>boot.then(cleanup);
+  import('./assets/pulsation/maree/splash.js?v=161677ff446f').then(m=>m.default(sp,boot,close)).catch(close);
+  return;
+}
+
 /* 场景那一段只认这个对象：register 交出场景，core 给 Worker 搬时间线内核 */
 var IBSplash={core:IBCore,worker:false,live:null,timing:T,
   register:function(sc){if(RM||LOW){HT.classList.add('ibs-nogl');return}

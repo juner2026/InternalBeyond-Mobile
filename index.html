@@ -43,6 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f7c37e312d53">
+<link id="ib-vv-css" rel="stylesheet" href="./assets/pulsation/visavis/visavis.css?v=4b4396ff5902">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21966,8 +21967,11 @@ async function renderBeyondFeed(){
   var vis=rows.filter(function(p){return bxMatch(p,me,cfgs)});
   if(!vis.length){list.innerHTML='<div class="ibf-empty glass" style="border-radius:18px">没有匹配「'+esc(_bxQ)+'」的动态。</div>';return}
   var N=rows.length,shown=vis.slice(0,_bxPgMain*_BX_PAGE);/* v81-m r6 */
-  shown.forEach(function(p){
-    list.appendChild(bxFeedItem(p,N-rows.indexOf(p),N,{me:me,cfgs:cfgs}));
+  var visavis=document.body.dataset.appearance==='pulsation' && window.IBVisavis;
+  shown.forEach(function(p,i){
+    var item=bxFeedItem(p,N-rows.indexOf(p),N,{me:me,cfgs:cfgs,visavis:!!visavis});
+    if(visavis)visavis(item,p,i);
+    list.appendChild(item);
   });
   _bxSentinel(list,shown.length,vis.length,function(){_bxPgMain++;renderBeyondFeed()});
 }
@@ -22090,7 +22094,8 @@ function bxFeedItem(p,idx,total,opts){
   var an=document.createElement('span');an.className='bx-aname';an.textContent=nm;
   al.appendChild(av);al.appendChild(an);
   var hd=document.createElement('span');hd.className='bx-hdl';
-  if(isU){hd.innerHTML='<span class="ibn-int">@InternalBeyond.com</span><span class="ibn-inf">@InfernalBeyond.com</span>'}
+  if(isU&&opts.visavis){hd.textContent='@第七病房'}
+  else if(isU){hd.innerHTML='<span class="ibn-int">@InternalBeyond.com</span><span class="ibn-inf">@InfernalBeyond.com</span>'}
   else{var _mh=(cfg0&&(cfg0.model||''))||'';hd.textContent=_mh?('@'+_mh):''}
   if(hd.textContent||hd.innerHTML)al.appendChild(hd);
   head.appendChild(al);
@@ -52577,6 +52582,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
 </div>
 </template>
+<script src="./assets/pulsation/visavis/visavis.js?v=0fdb19731b23"></script>
 <script src="./assets/pulsation/desk.js?v=3ffeb4271be8"></script>
 </body>
 </html>

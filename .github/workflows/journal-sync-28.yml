@@ -1,0 +1,33 @@
+name: Sync Journal with 28
+on:
+  push:
+    branches: [feature/pulsation-journal]
+    paths: [.github/workflows/journal-sync-28.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - shell: bash
+        run: |
+          set -euo pipefail
+          base=a4c193eefc012536ab3da80501ad095661a91f29
+          test "$(git rev-parse HEAD^)" = aee365c8b2f9555486b34bde57623c9a572904be
+          test "$(git rev-parse origin/main)" = "$base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-commit "$base"; then
+            test "$(git diff --name-only --diff-filter=U)" = index.html
+            git restore --source=HEAD --staged --worktree -- index.html
+            git diff -U0 "$base^" "$base" -- index.html | git apply --unidiff-zero --index
+          fi
+          echo 'b325b678132948b956fa37941949ba2211a13a806c006f177847803cb6721da8  index.html' | sha256sum -c -
+          git diff --cached --exit-code "$base" -- . ':!assets/pulsation/journal/**' ':!index.html' ':!.github/workflows/journal-sync-28.yml'
+          git commit -m '同步 #28：保留对望病栋最新样式版本和日志入口'
+          git push origin HEAD:refs/heads/feature/pulsation-journal

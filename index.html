@@ -220,7 +220,7 @@ body[data-appearance=pulsation].on-blog.j7 #dock>.j7-hem svg{width:100%;height:1
  @keyframes j7-shine{0%,60%,100%{opacity:.3;transform:scale(.56)}74%{opacity:.98;transform:scale(1.45)}}
 }
 </style>
-<link id="ib-vv-css" rel="stylesheet" href="./assets/pulsation/visavis/visavis.css?v=897cb6331001">
+<link id="ib-vv-css" rel="stylesheet" href="./assets/pulsation/visavis/visavis.css?v=0ef901005e1d">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18036,7 +18036,7 @@ Object.assign(SEC_RENDER,{
   'diy:pay':renderDiyPay,/* v154-p：#1 */
   'diy:tool':renderDiyTool,
   'data:sum':renderDataSum,
-  'beyond:feed':renderBeyondFeed/* v72-m 9b */
+  'beyond:feed':openBeyondFeed/* v72-m 9b */
 });
 
 
@@ -22140,6 +22140,18 @@ async function _bxInboxTail(cfg){
 
 
 var _ibfOpenCmts={};/* 旧展开态残留 key 的清理仍引用，保留声明 */
+async function openBeyondFeed(){
+  if(document.body.dataset.appearance!=='pulsation'||!window.IBVisavis)return renderBeyondFeed();
+  var loading=document.createElement('div');
+  loading.className='vv-loading';
+  loading.setAttribute('role','status');
+  loading.textContent='动态加载中…';
+  $('page-beyond').appendChild(loading);
+  try{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    await renderBeyondFeed();
+  }finally{loading.remove()}
+}
 async function renderBeyondFeed(){
   var list=$('ibf-list');if(!list)return;
   var me=null;try{me=await loadAbout();setAvaEl($('ibfc-ava'),_pfAvatar(me||{}),(me&&me.name)||'我')}catch(e){}

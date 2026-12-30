@@ -3,7 +3,7 @@
 @font-face{font-family:'IB P7 Song';font-weight:600;font-display:swap;src:url(type.ttf)}
 @font-face{font-family:'IB P7 Scene';font-weight:600;font-display:swap;src:url(scene.ttf)}
 #ib-p7-choice{--p7-ready:1}
-#ib-pulsation{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);max-width:min(56dvh,530px);margin:auto;overflow:hidden;box-shadow:0 0 0 100vmax var(--p7-bg)}
+#ib-pulsation{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);--p7-h:calc(100% - var(--satR) - var(--sab));height:var(--p7-h);min-height:var(--p7-h);max-width:min(56dvh,530px);margin:0 auto;overflow:hidden;box-shadow:0 0 0 100vmax var(--p7-bg)}
 #ib-pulsation[hidden],body.ib-pulsation-desk #sec-profile-cal>*,body.ib-pulsation-desk :is(#topbar,#theme-drop,#top-veil),body.ib-pulsation-desk:not(.ca-dock) #dock{display:none!important}
 body[data-appearance=pulsation]{--p7-bg:#f9dfdf;--p7-paper:#fff4ef;--p7-control:#f7e2e0;--p7-ink:#4f1729;--p7-muted:#743b50;--p7-accent:#991438;--p7-line:#a26a79;--p7-focus:#85264d}
 body[data-appearance=pulsation].theme-infernal{--p7-bg:#0c1126;--p7-paper:#10172e;--p7-control:#1a2340;--p7-ink:#fff2e4;--p7-muted:#cecfe4;--p7-accent:#ff9aaf;--p7-line:#7f8aab;--p7-focus:#eabff2}

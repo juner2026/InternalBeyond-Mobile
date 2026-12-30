@@ -1,0 +1,55 @@
+name: Apply La Maree lettering
+on:
+  push:
+    branches: [style/maree-opening-copy]
+    paths: [.github/workflows/maree-copy.yml]
+permissions:
+  contents: write
+jobs:
+  lettering:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render lettering and match locally checked file
+        run: |
+          python3 -m pip install -q fonttools==4.60.1
+          curl -fsSL --retry 2 'https://fonts.gstatic.com/l/font?kit=H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SwqyWv658MyJxl4-AsMO8taElsxBOBH-mg1-E&skey=37fe335b8fd815cc&v=v36' -o /tmp/maree-cn.ttf
+          echo '3d1e9dbd151e6dbc4a66f2d2961edeb179084bbda96fc8561ff2f2a29160a695  /tmp/maree-cn.ttf' | sha256sum -c -
+          python3 - <<'PY'
+          import base64, io, re
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          from fontTools.pens.svgPathPen import SVGPathPen
+          from fontTools.pens.transformPen import TransformPen
+          file=Path('La-Maree.html')
+          s=file.read_text()
+          cn=TTFont('/tmp/maree-cn.ttf')
+          scene=TTFont(io.BytesIO(base64.b64decode(re.search('font-family:Scene;.*?base64,([A-Za-z0-9+/=]+)',s)[1])))
+          def lettering(text,center):
+              x=center-(4000*.0005*11+3.2*3/2)
+              pen=SVGPathPen(None,ntos=lambda n:f'{n:.2f}'.rstrip('0').rstrip('.'))
+              for ch in text:
+                  font=scene if ch=='入' else cn
+                  glyph=font.getGlyphSet()[font.getBestCmap()[ord(ch)]]
+                  glyph.draw(TransformPen(pen,(.011,0,0,-.011,x,15)))
+                  x+=glyph.width*11/1000+3.2
+              return '<path d="'+pen.getCommands()+'"/>'
+          s=re.sub(r'^.*(?:#ma-title|@keyframes ma-ink).*\n','',s,flags=re.M)
+          s=re.sub(r'--ma-foil:#[0-9a-f]+;','',s)
+          s=s.replace('#ma-subtitle{left:7.14%;top:12.84%','#ma-subtitle{left:7.14%;top:5.34%')
+          s=re.sub(r'<svg id="ma-title".*?</svg>','',s)
+          s=s.replace('轻触水面，推开那扇门','轻触水影，随潮入梦')
+          s=s.replace('M116 11L118 9 120 11 118 13Z','M126 11L128 9 130 11 128 13Z')
+          start=s.index('<path d="',s.index('M126 11L128 9 130 11 128 13Z'))
+          end=s.index('</g></svg>',start)
+          file.write_text(s[:start]+lettering('轻触水影',88)+lettering('随潮入梦',168)+s[end:])
+          PY
+          echo '1415014a3f199afb169fad449aa305614a64b1550be13d521af410e7ca82b49f  La-Maree.html' | sha256sum -c -
+      - name: Commit only the standalone page
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add La-Maree.html
+          git commit -m '去掉开屏法文大标题，提示改为「轻触水影 · 随潮入梦」'
+          git push origin HEAD:refs/heads/style/maree-opening-copy

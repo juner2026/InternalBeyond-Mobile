@@ -43,7 +43,183 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f7c37e312d53">
-<link rel="stylesheet" href="./assets/pulsation/journal/journal.css?v=d7106ffb290a">
+<style id="ib-journal-css">
+/* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
+@font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
+.j7-only{display:none}
+body[data-appearance=pulsation].on-blog.j7{--ju:min(.2380952381vw,1.14285714px);--j-base:url(./assets/pulsation/journal/base0.webp);--j-cover:url(./assets/pulsation/journal/ground0.webp);--j-focus:url(./assets/pulsation/journal/focus0.webp);--j-index:url(./assets/pulsation/journal/index0.webp);--j-file:url(./assets/pulsation/journal/file0.webp);--j-pen:url(./assets/pulsation/journal/pen0.webp);--j-lock:url(./assets/pulsation/journal/lock0.webp);--j-key:url(./assets/pulsation/visavis/key0.webp);
+  --j-ivory:#fff1e7;--j-ink:#491326;--j-label:#64172e;--j-red:#9e0d32;--j-faint:#874054;--j-ruby:#b70733;--j-rim:#b3617785;--j-wash:#b5264212;--j-milk:#fff5eacc;--j-shadow:#8a153933;--j-gloss:#fff3e1;--j-panel:#fff1e6;--j-pad:#f6d4ce;
+  --j-latin:'IB P7 Latin','Times New Roman',serif;--j-sc:'IB Journal','Songti SC','Noto Serif CJK SC',serif}
+body[data-appearance=pulsation].on-blog.j7.theme-infernal{--j-base:url(./assets/pulsation/journal/base1.webp);--j-cover:url(./assets/pulsation/journal/ground1.webp);--j-focus:url(./assets/pulsation/journal/focus1.webp);--j-index:url(./assets/pulsation/journal/index1.webp);--j-file:url(./assets/pulsation/journal/file1.webp);--j-pen:url(./assets/pulsation/journal/pen1.webp);--j-lock:url(./assets/pulsation/journal/lock1.webp);--j-key:url(./assets/pulsation/visavis/key1.webp);
+  --j-ivory:#0a0f27;--j-ink:#fff3e9;--j-label:#ffede5;--j-red:#ff93a5;--j-ruby:#ff4c67;--j-faint:#c4cfeb;--j-rim:#9ebce375;--j-wash:#93b2fc13;--j-milk:#0f1631cc;--j-shadow:#020618bb;--j-gloss:#942340;--j-panel:#172342;--j-pad:#0b1228}
+body[data-appearance=pulsation].on-blog.j7 :is(#page-blog,#sub-blog-editor,#sheet-diary,#blog-side){--tx:var(--j-ink);--tx2:var(--j-label);--tx3:var(--j-faint);--acc:var(--j-red);--soft:var(--j-wash);--line:var(--j-rim);--glass-line:var(--line);--serif:var(--j-sc);--disp:var(--j-latin),var(--j-sc);color:var(--tx);font:500 16px/1.6 var(--j-sc);font-synthesis:none}
+body[data-appearance=pulsation].on-blog.j7 :is(#topbar,#top-veil,#theme-drop,#blog-side-btn,#ib-blog-amb,#sec-blog-list>.pg-hero){display:none!important}
+body[data-appearance=pulsation].on-blog.j7 main{padding:var(--satR) 0 var(--sab);background:var(--j-pad)}
+body[data-appearance=pulsation].on-blog.j7 #page-blog{position:relative;isolation:isolate;max-width:480px;min-height:calc(100dvh - var(--satR) - var(--sab));padding-bottom:calc(81 * var(--ju));background:var(--j-base) center top/100% 100% var(--j-ivory);box-shadow:0 0 91px var(--j-shadow)}
+body[data-appearance=pulsation].on-blog.j7 :is(.j7-heading,#ib-shelf,.j7-row,.j7-formats) button{display:flex;align-items:center;justify-content:center;background:none;color:inherit;border:none;padding:0;border-radius:0;appearance:none;font:inherit;cursor:pointer;min-width:0;letter-spacing:inherit}
+body[data-appearance=pulsation].on-blog.j7 :is(.j7-heading,#ib-shelf,.j7-row,.j7-formats) button:active{color:var(--acc);background:var(--soft)}
+body[data-appearance=pulsation].on-blog.j7 :where(.j7-heading,#ib-shelf,.j7-row,.j7-ecg,.j7-sign,#m-ed-save,#m-pv-edit) svg{display:block;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.61;width:calc(18 * var(--ju));height:calc(18 * var(--ju));flex:none}
+body[data-appearance=pulsation].on-blog.j7 svg .solid{fill:currentColor;stroke:none}
+/* Cover art and title */
+body[data-appearance=pulsation].on-blog.j7 #sec-blog-list[data-journal=home] .j7-ground{display:block;position:absolute;inset:0 0 auto;height:calc(880 * var(--ju));z-index:-1;background:var(--j-cover) center top/100% 100%;pointer-events:none}
+body[data-appearance=pulsation].on-blog.j7 .j7-focus{position:absolute;top:calc(132 * var(--ju));left:calc(53 * var(--ju));width:calc(154 * var(--ju));height:calc(154 * var(--ju));transform-origin:52% 58%;background:var(--j-focus) center/contain no-repeat}
+body[data-appearance=pulsation].on-blog.j7 .j7-flash{position:absolute;top:0;left:0;width:100%;height:calc(344 * var(--ju));opacity:0;stroke:#fff0df;fill:none;stroke-width:1.8;stroke-dasharray:5 96;filter:drop-shadow(0 0 calc(3 * var(--ju)) var(--j-ruby))}
+body[data-appearance=pulsation].on-blog.j7 .j7-spark{position:absolute;top:calc(244 * var(--ju));left:calc(314 * var(--ju));width:calc(10 * var(--ju));height:calc(14 * var(--ju));background:#fff7ea;clip-path:polygon(50% 0,59% 42%,100% 50%,59% 58%,50% 100%,41% 58%,0 50%,41% 42%)}
+body[data-appearance=pulsation].on-blog.j7 .j7-heading{display:block;position:relative;flex:none;width:100%;height:calc(82 * var(--ju));color:var(--tx2);text-align:center;user-select:none}
+body[data-appearance=pulsation].on-blog.j7 .j7-brand,body[data-appearance=pulsation].on-blog.j7 .j7-caption{display:flex;align-items:center;justify-content:center;position:absolute;inset:calc(14 * var(--ju)) 0 auto;height:calc(18 * var(--ju));gap:calc(11 * var(--ju));font:600 11.5px/1 var(--j-latin);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 .j7-brand i{height:1px;width:calc(30 * var(--ju));background:linear-gradient(to right,transparent,currentColor);position:relative}
+body[data-appearance=pulsation].on-blog.j7 :is(.j7-brand i,.j7-caption,.j7-break i):before,body[data-appearance=pulsation].on-blog.j7 .j7-caption:after{content:'';display:block;width:calc(3.8 * var(--ju));height:calc(3.8 * var(--ju));background:var(--acc);transform:rotate(45deg)}
+body[data-appearance=pulsation].on-blog.j7 .j7-brand i:before{position:absolute;top:50%;right:0;transform:translateY(-50%) rotate(45deg)}
+body[data-appearance=pulsation].on-blog.j7 .j7-brand i:last-child{transform:rotate(180deg);margin-left:calc(-3 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-heading button{position:absolute;top:calc(6 * var(--ju));width:max(44px,calc(46 * var(--ju)));height:max(44px,calc(46 * var(--ju)));z-index:2}
+body[data-appearance=pulsation].on-blog.j7 .j7-back{left:calc(10 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-light{right:calc(10 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-heading svg{width:calc(27 * var(--ju));height:calc(27 * var(--ju));stroke-width:1.48;filter:drop-shadow(0 0 calc(3 * var(--ju)) var(--j-gloss))}
+body[data-appearance=pulsation].on-blog.j7 .j7-heading .crest{stroke-width:1.13;color:var(--acc)}
+body[data-appearance=pulsation].on-blog.j7 .j7-heading :is(.crest,.sun,.j7-caption),body[data-appearance=pulsation].on-blog.j7.theme-infernal .j7-light .moon,body[data-appearance=pulsation].on-blog.j7 [data-journal=home] .j7-back .left{display:none}
+body[data-appearance=pulsation].on-blog.j7.theme-infernal .j7-light .sun,body[data-appearance=pulsation].on-blog.j7 [data-journal=home] .j7-back .crest{display:block}
+body[data-appearance=pulsation].on-blog.j7 .j7-name{position:absolute;inset:calc(30 * var(--ju)) 0 auto;color:var(--tx);font:italic 500 42px/1 var(--j-latin);letter-spacing:0;text-shadow:0 0 calc(18 * var(--ju)) var(--j-gloss),0 calc(1 * var(--ju)) calc(2 * var(--ju)) var(--j-milk)}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=home] .j7-heading{height:calc(349 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=home] .j7-name{font-size:64px;top:calc(31 * var(--ju));letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=home] .j7-caption{display:flex;top:calc(100 * var(--ju));font:500 15px/1.2 var(--j-sc);letter-spacing:0;text-indent:calc(6 * var(--ju));gap:calc(10 * var(--ju));text-shadow:0 0 calc(6 * var(--ju)) var(--j-milk)}
+body[data-appearance=pulsation].on-blog.j7 #sec-blog-list #m-diary-keys{position:absolute;z-index:2;top:calc(48 * var(--ju));right:calc(20 * var(--ju));color:var(--acc);background:var(--j-milk);border-color:var(--line);font:500 12px var(--j-sc);padding:calc(5 * var(--ju)) calc(8 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=home] #m-diary-keys{top:calc(300 * var(--ju))!important;right:50%!important;transform:translateX(50%)}
+/* The three large buttons line up with the illustrations on the binder. */
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf{margin:0}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=home] #ib-shelf{height:calc(450 * var(--ju));padding-top:calc(20 * var(--ju));background:var(--j-index) center/100% 100%}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf button.shc{width:100%;justify-content:flex-start;text-align:left}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf .j7-major{height:calc(88 * var(--ju));padding:calc(1 * var(--ju)) calc(55 * var(--ju)) 0 calc(144 * var(--ju));gap:calc(3 * var(--ju));line-height:1.35}
+body[data-appearance=pulsation].on-blog.j7 .j7-major>span:first-child{font-size:18.8px;letter-spacing:0;min-width:0;white-space:nowrap;line-height:1.5}
+body[data-appearance=pulsation].on-blog.j7 .j7-major i{font:italic 550 16px/1 var(--j-latin);color:var(--acc);letter-spacing:0;margin-left:calc(2 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf small{display:flex;align-items:baseline;min-width:0;color:var(--tx3);font-size:13.1px;letter-spacing:0;line-height:1.5}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf small span,body[data-appearance=pulsation].on-blog.j7 .j7-minor>span:first-of-type,body[data-appearance=pulsation].on-blog.j7 .j7-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body[data-appearance=pulsation].on-blog.j7 .j7-major small{margin-top:calc(5.5 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-major time{display:flex;align-items:center;white-space:nowrap;color:var(--acc);letter-spacing:0;font:600 15px/1.3 var(--j-latin);font-variant-numeric:lining-nums}
+body[data-appearance=pulsation].on-blog.j7 .j7-major time:after{content:'';width:1px;height:calc(10 * var(--ju));margin:0 calc(8 * var(--ju));background:var(--line)}
+body[data-appearance=pulsation].on-blog.j7 .j7-number{flex:none;display:flex;align-items:baseline;gap:calc(4 * var(--ju));margin-left:auto;color:var(--acc);font-size:11.5px;white-space:nowrap}
+body[data-appearance=pulsation].on-blog.j7 .j7-number b{font:500 30px/1 var(--j-latin);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 .j7-break{display:flex;align-items:center;color:var(--acc);gap:calc(12 * var(--ju));height:calc(34 * var(--ju));margin:0 calc(47 * var(--ju)) 0 calc(68 * var(--ju));font-size:13px;letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 .j7-break i{position:relative;flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent 97%)}
+body[data-appearance=pulsation].on-blog.j7 .j7-break i:before{position:absolute;top:calc(-1.5 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf .j7-directory,body[data-appearance=pulsation].on-blog.j7 .j7-row button{gap:calc(5 * var(--ju));min-height:calc(40 * var(--ju));letter-spacing:0;font-size:13.5px;color:var(--tx2);flex:none}
+body[data-appearance=pulsation].on-blog.j7 .j7-break svg{width:calc(16 * var(--ju));height:calc(16 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-cats{height:calc(100 * var(--ju));overflow-y:auto;scroll-snap-type:y proximity}
+body[data-appearance=pulsation].on-blog.j7 .j7-cats .empty{padding:calc(24 * var(--ju)) 0;color:var(--tx3)}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf .j7-minor{height:calc(50 * var(--ju));padding:0 calc(45 * var(--ju)) 0 calc(70 * var(--ju));letter-spacing:0;font-size:15.5px;gap:calc(10 * var(--ju));scroll-snap-align:start}
+body[data-appearance=pulsation].on-blog.j7 .j7-minor svg{color:var(--acc);width:calc(20 * var(--ju));height:calc(20 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf .chevron{width:calc(12 * var(--ju));height:calc(14 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #ib-shelf .j7-minor small{border-left:1px solid var(--line);line-height:1.3;padding-left:calc(11 * var(--ju));margin-left:calc(3 * var(--ju));flex:1}
+body[data-appearance=pulsation].on-blog.j7 .j7-minor>span:first-of-type{max-width:45%;flex:none}
+body[data-appearance=pulsation].on-blog.j7 .j7-minor b{font-size:21px;letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 [data-journal=authors] #ib-shelf .j7-minor{height:calc(90 * var(--ju));padding:0;border-top:1px solid var(--line)}
+/* Lists and reading retain Blog's real nodes, including Markdown and annotation anchors. */
+body[data-appearance=pulsation].on-blog.j7 #sec-blog-list:not([data-journal=home]),body[data-appearance=pulsation].on-blog.j7 #m-blog-read{padding:calc(114 * var(--ju)) calc(47 * var(--ju)) calc(44 * var(--ju)) calc(68 * var(--ju));min-height:calc(801 * var(--ju));background:var(--j-file) center calc(82 * var(--ju))/100% calc(100% - calc(82 * var(--ju))) no-repeat}
+body[data-appearance=pulsation].on-blog.j7 :is(#sec-blog-list:not([data-journal=home]),#m-blog-read)>.j7-heading{position:absolute;top:0;left:0}
+body[data-appearance=pulsation].on-blog.j7 [data-journal]:not([data-journal=home]) .j7-row{display:flex;align-items:center;justify-content:space-between;min-height:calc(42 * var(--ju));letter-spacing:0;font-size:21px;gap:calc(6 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-row button{color:var(--acc)}
+body[data-appearance=pulsation].on-blog.j7 #sec-blog-list .blog-sticky-bar,body[data-appearance=pulsation].on-blog.j7 #m-blog-read .brv-stick{top:var(--satR);padding:0 0 calc(7 * var(--ju));background:var(--j-milk);backdrop-filter:blur(8px)}
+body[data-appearance=pulsation].on-blog.j7 #page-blog .spill{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;padding:0;gap:calc(8 * var(--ju));height:calc(42 * var(--ju));color:var(--tx3)}
+body[data-appearance=pulsation].on-blog.j7 #page-blog .spill input{font:500 14px/1.3 var(--j-sc);color:var(--tx);min-width:0}
+body[data-appearance=pulsation].on-blog.j7 #page-blog input::placeholder,body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor :is(input,textarea)::placeholder{color:var(--tx3);opacity:.85}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .post-card{gap:calc(15 * var(--ju));align-items:center;min-height:calc(91 * var(--ju));margin:0;padding:calc(10 * var(--ju)) 0;background:none;border:0;border-radius:0;box-shadow:none}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .post-card:before{display:none}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .post-card+.post-card{border-top:1px solid var(--line)}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .pc-date{width:calc(43 * var(--ju));color:var(--acc);background:none;border:0;padding:0;box-shadow:none}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .pc-date b{font:500 33px/1.2 var(--j-latin);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .pc-date small{font:600 11px/1.2 var(--j-latin);color:inherit;letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .post-card-title{font-size:16.8px;font-weight:500;letter-spacing:0;overflow-wrap:anywhere}
+body[data-appearance=pulsation].on-blog.j7 #m-posts :is(.post-card-preview,.post-card-sub,.pc-cat){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;line-height:1.5;color:var(--tx3);margin-top:calc(2 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-posts :is(.post-card-meta,.pc-cat){font:500 11.5px/1.6 var(--j-sc);color:var(--acc);letter-spacing:0;margin-top:calc(2 * var(--ju));padding:0;border:0;background:none}
+body[data-appearance=pulsation].on-blog.j7 #m-posts .pc-cat{max-width:100%}
+body[data-appearance=pulsation].on-blog.j7 #m-blog-read .brv-top-m{padding:0 0 calc(4 * var(--ju));background:none!important;box-shadow:none;border:0;margin:0}
+body[data-appearance=pulsation].on-blog.j7 #m-blog-read :is(.btn,.icon-btn,.msel),body[data-appearance=pulsation].on-blog.j7 :is(#blog-side,#sheet-diary) .btn{color:var(--acc);background:none;box-shadow:none;border:none;padding:calc(5 * var(--ju)) calc(2 * var(--ju));font:500 13.5px/1.5 var(--j-sc);min-height:calc(36 * var(--ju));letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-blog-read .fsb{width:calc(29 * var(--ju));height:calc(29 * var(--ju));padding:0}
+body[data-appearance=pulsation].on-blog.j7 #m-blog-read .fsb.on{border:1px solid currentColor;border-radius:50%}
+body[data-appearance=pulsation].on-blog.j7 #m-blog-read .brv-prog{margin:0}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view{display:flex;flex-direction:column;padding:0;overflow-wrap:anywhere}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-meta{order:-1;text-align:center;color:var(--acc);font:600 13px/1.4 var(--disp);margin:calc(14 * var(--ju)) 0 calc(6 * var(--ju));letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-title{text-align:center;font:500 24px/1.48 var(--j-sc);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-sub{text-align:center;font-size:13.2px;letter-spacing:0;color:var(--tx3);margin-top:calc(4 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-rule{visibility:hidden;margin:calc(12 * var(--ju)) 0}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-body{line-height:1.96;letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view.fontsize-m .pv-body{font-size:1rem}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view.fontsize-l .pv-body{font-size:1.16rem}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-annotated{background:var(--soft);border-color:var(--j-ruby)}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-hit{background:var(--soft);box-shadow:0 0 0 3px var(--line)}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .anno-block{border:0;border-left:2px solid var(--j-ruby);border-radius:0;background:linear-gradient(90deg,var(--soft),transparent)}
+body[data-appearance=pulsation].on-blog.j7 .j7-ecg{width:calc(159 * var(--ju));height:calc(18 * var(--ju));color:var(--acc);margin:calc(17 * var(--ju)) auto calc(8 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-ecg svg,body[data-appearance=pulsation].on-blog.j7 .j7-sign svg{width:100%;height:100%}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-actions{justify-content:space-between;margin:0;gap:calc(2 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-pv-edit{display:flex;align-items:center;gap:calc(5 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .brv-nav{margin-top:calc(5 * var(--ju));padding-top:calc(10 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .brv-nav-k{color:var(--tx3)}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .brv-nav-t{color:var(--tx)}
+body[data-appearance=pulsation].on-blog.j7 #m-post-view .pv-sec{color:var(--tx);font:500 16px var(--j-sc);letter-spacing:0;margin:calc(12 * var(--ju)) 0 calc(4 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #m-comments .blog-comment-card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:calc(10 * var(--ju)) 0}
+body[data-appearance=pulsation].on-blog.j7 #m-comments .blog-comment-from{color:var(--acc);font-size:14px}
+/* Editor: keep the original save/import buttons and inputs. */
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor{padding:var(--satR) 0 var(--sab);overflow-y:auto;background:var(--j-base) center top/100% 100% var(--j-ivory)}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .j7-heading{max-width:480px;margin:auto auto 0;flex:none}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .sub-head{position:relative;z-index:1;max-width:480px;width:100%;margin:0 auto;padding:calc(32 * var(--ju)) calc(47 * var(--ju)) calc(10 * var(--ju)) calc(68 * var(--ju));height:calc(84 * var(--ju));background:none!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:calc(8 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .sub-head [data-subback],body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor #m-ed-save>svg,body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-meta-row>.sel+.sel{display:none}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor #m-ed-heading{font:500 21px/1.25 var(--j-sc);text-align:left;letter-spacing:0;padding:0;color:var(--tx)}
+body[data-appearance=pulsation].on-blog.j7 #m-ed-import{color:var(--acc);padding:0;width:calc(32 * var(--ju));height:calc(38 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor #m-ed-save,body[data-appearance=pulsation].on-blog.j7 #sheet-diary .primary{width:calc(89 * var(--ju));height:calc(35 * var(--ju));padding:0;min-height:0;font:500 13.8px var(--j-sc);color:#fff6ed;background:var(--j-key) center/100% 100% no-repeat;letter-spacing:0;text-shadow:0 calc(1 * var(--ju)) calc(2 * var(--ju)) #50001d;filter:drop-shadow(0 calc(1 * var(--ju)) calc(1.7 * var(--ju)) var(--j-shadow))}
+body[data-appearance=pulsation].on-blog.j7 #m-ed-save span{display:flex;gap:calc(5 * var(--ju));align-items:center;justify-content:center}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-page{position:relative;max-width:480px;width:100%;margin:calc(-84 * var(--ju)) auto 0;padding:calc(84 * var(--ju)) calc(47 * var(--ju)) calc(44 * var(--ju)) calc(68 * var(--ju));height:auto;min-height:calc(610 * var(--ju));flex:1 0 auto;background:var(--j-file) center/100% 100% no-repeat}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-title-l{font:500 24.5px/1.55 var(--j-sc);letter-spacing:0;border-top:1px solid var(--line);padding:calc(22 * var(--ju)) 0 calc(3 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-sub-l{font-size:14px;letter-spacing:0;color:var(--tx3);padding:0}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-meta-row{align-items:center;justify-content:space-between;margin:calc(14 * var(--ju)) 0 calc(9 * var(--ju));font-size:13.4px;letter-spacing:0;color:var(--tx2);border-block:1px solid var(--line);height:calc(45 * var(--ju));padding:0}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .sel select{background:none;padding:calc(4 * var(--ju)) calc(23 * var(--ju)) calc(4 * var(--ju)) 0;border:0;box-shadow:none;color:var(--acc);font:inherit;text-overflow:ellipsis}
+body[data-appearance=pulsation].on-blog.j7 .j7-formats{display:flex;gap:calc(16 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-formats [data-format=md]{font:600 16.5px/1 var(--j-latin)}
+body[data-appearance=pulsation].on-blog.j7 .j7-formats button{height:calc(38 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-formats button[aria-pressed=true]{border-bottom:1px solid currentColor;color:var(--acc)}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor textarea{font-size:16.3px;line-height:calc(34 * var(--ju));letter-spacing:0;caret-color:var(--j-ruby);padding:calc(3 * var(--ju)) 0;background:linear-gradient(transparent calc(100% - 1px),var(--line) 100%) top/100% calc(34 * var(--ju));min-height:calc(225 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-sign,body[data-appearance=pulsation].on-blog.j7 .j7-pen{display:block;position:absolute;pointer-events:none;bottom:calc(90 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 .j7-pen{width:calc(33 * var(--ju));height:calc(207 * var(--ju));right:calc(75 * var(--ju));transform:rotate(26deg);filter:drop-shadow(calc(2 * var(--ju)) calc(3 * var(--ju)) calc(2 * var(--ju)) var(--j-shadow));background:var(--j-pen) center/contain no-repeat}
+body[data-appearance=pulsation].on-blog.j7 .j7-sign{width:calc(133 * var(--ju));height:calc(50 * var(--ju));right:calc(132 * var(--ju));color:var(--acc)}
+body[data-appearance=pulsation].on-blog.j7 #m-ed-content:is(:focus,:not(:placeholder-shown))~:is(.j7-sign,.j7-pen){opacity:.06}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-foot{border:0;justify-content:space-between;gap:calc(4 * var(--ju));padding-top:calc(16 * var(--ju));font:600 14px/1.5 var(--j-latin);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #sub-blog-editor .ed-foot b{font:inherit}
+/* Directory, setup, unlock and recovery all use the native controls. */
+body[data-appearance=pulsation].on-blog.j7 #blog-side .bsd-panel,body[data-appearance=pulsation].on-blog.j7 #sheet-diary{background:linear-gradient(140deg,var(--j-panel),var(--j-ivory) 52%,var(--j-pad))!important;box-shadow:0 calc(-6 * var(--ju)) calc(40 * var(--ju)) var(--j-shadow);outline:1px solid var(--line);outline-offset:calc(-7 * var(--ju));border-radius:0;border:0}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .bsd-panel{padding:calc(calc(38 * var(--ju)) + var(--satR)) calc(28 * var(--ju)) calc(calc(24 * var(--ju)) + var(--sab))}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .bsd-head{font:italic 500 32px/1.1 var(--j-latin);color:var(--acc)}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .bsd-lab{font:500 18px var(--j-sc)}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .btoc-row{border-bottom:1px solid var(--line);padding:calc(10 * var(--ju)) 0;font-size:15.5px}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .btoc-n{color:var(--acc);font:italic 600 22px/1 var(--j-latin)}
+body[data-appearance=pulsation].on-blog.j7 #blog-side .btoc-dots{border:0}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary{max-width:480px;margin:auto;max-height:90dvh;padding:calc(18 * var(--ju)) calc(38 * var(--ju)) calc(calc(36 * var(--ju)) + var(--sab))}
+body[data-appearance=pulsation].on-blog.j7 .j7-lock{display:block;width:calc(145 * var(--ju));height:calc(151 * var(--ju));margin:auto;background:var(--j-lock) center/contain no-repeat}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary h3{font-size:0;color:var(--tx);text-align:center;letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary h3:before{content:'Diary';display:block;font:italic 500 48px/1 var(--j-latin);letter-spacing:0;text-transform:none}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary h3:after{content:'密码日记本';display:block;font:500 15px/1.3 var(--j-sc);letter-spacing:0;margin-top:calc(10 * var(--ju))}
+body[data-appearance=pulsation].on-blog.j7 :is(#sheet-diary,#blog-side) .ed-field{background:var(--soft);color:var(--tx);border:1px solid var(--line);border-radius:0;font:500 14px var(--j-sc)}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary .hint{color:var(--tx3);font:500 13px/1.6 var(--j-sc)}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary #m-ld-body>.hint:first-child{text-align:center}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary #m-ld-pwd{display:block;width:100%;height:47px;font:18px var(--j-sc);text-align:center;padding:0;margin:calc(16 * var(--ju)) auto}
+body[data-appearance=pulsation].on-blog.j7 #sheet-diary .sheet-btns{align-items:center;gap:calc(20 * var(--ju))}
+/* Blog dock, without changing the calendar's shared dock. */
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock{left:0;right:0;bottom:0;margin:auto;max-width:480px;height:calc(calc(81 * var(--ju)) + var(--sab));border:none;border-radius:0;box-shadow:none;padding:calc(15 * var(--ju)) calc(10 * var(--ju)) calc(calc(3 * var(--ju)) + var(--sab));background:linear-gradient(var(--j-ivory),var(--j-pad))!important;color:var(--j-label)}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock .dock-i{color:var(--j-label);gap:calc(4 * var(--ju));padding:0}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock .dock-i.on{color:var(--j-red)}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock .dock-i span{font:500 13.3px/1.6 var(--j-sc);letter-spacing:0}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock .dock-i svg{width:calc(24 * var(--ju));height:calc(24 * var(--ju));stroke-width:1.54;filter:none}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock .dock-i+.dock-i:after{position:absolute;left:0;top:calc(11 * var(--ju));content:'';width:1px;height:calc(39 * var(--ju));background:linear-gradient(transparent,var(--j-rim),transparent)}
+body[data-appearance=pulsation].on-blog.j7:not(.ca-dock) #dock>.j7-hem{display:block;position:absolute;inset:calc(-4 * var(--ju)) calc(15 * var(--ju)) auto;height:calc(21 * var(--ju));color:var(--j-red);pointer-events:none}
+body[data-appearance=pulsation].on-blog.j7 #dock>.j7-hem svg{width:100%;height:100%;stroke:currentColor;stroke-width:.97;fill:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-appearance=pulsation].on-blog.j7.theme-infernal .j7-focus{animation:j7-beat 2.7s ease-in-out infinite}
+ body[data-appearance=pulsation].on-blog.j7 .j7-focus{animation:j7-bloom 6s ease-in-out infinite}
+ body[data-appearance=pulsation].on-blog.j7 .j7-flash{animation:j7-trace 2.7s ease-in-out infinite}
+ body[data-appearance=pulsation].on-blog.j7 .j7-spark{animation:j7-shine 2.7s ease-in-out infinite}
+ @keyframes j7-trace{0%,29%{stroke-dashoffset:0;opacity:0}38%{opacity:.92}73%{opacity:1;stroke-dashoffset:-95}78%,100%{stroke-dashoffset:-100;opacity:0}}
+ @keyframes j7-beat{0%,36%,55%,100%{transform:scale(1)}24%{transform:scale(1.037)}43%{transform:scale(1.019)}}
+ @keyframes j7-bloom{50%{transform:scale(1.017)}}
+ @keyframes j7-shine{0%,60%,100%{opacity:.3;transform:scale(.56)}74%{opacity:.98;transform:scale(1.45)}}
+}
+</style>
 <link id="ib-vv-css" rel="stylesheet" href="./assets/pulsation/visavis/visavis.css?v=4499830574e6">
 <style id="ib-sa-vars">:root{--satR:env(safe-area-inset-top,0px);--sat:max(0px,calc(env(safe-area-inset-top,0px) - 6px));--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38640,6 +38816,106 @@ try{window._ibBlPf={
 }}catch(e){}
 })();
 </script>
+<script id="ib-journal-pack">
+// Journal decorates Blog's existing controls. Book selection and navigation stay in ib-blogshelf-pack.
+(() => {
+  'use strict';
+  const body = document.body, byId = id => document.getElementById(id);
+  const list = byId('sec-blog-list'), editor = byId('sub-blog-editor');
+  const active = () => body.dataset.appearance === 'pulsation' && body.classList.contains('on-blog') && body.classList.contains('j7');
+  const directory = '<button type="button" class="j7-directory"><svg aria-hidden="true" class="list" viewBox="0 0 32 32"><path d="M11 6H29M11 16H29M11 26H29" stroke-width="2"/><path d="M2 6L5 3L8 6L5 9ZM2 16L5 13L8 16L5 19ZM2 26L5 23L8 26L5 29Z" class="solid"/></svg>目录</button>';
+  const heading = `<div class="j7-heading j7-only">
+    <div class="j7-brand"><i></i>CHAMBRE VII<i></i></div>
+    <button class="j7-back" aria-label="返回"><svg aria-hidden="true" class="left" viewBox="0 0 32 32"><path d="M28 16H4L13 7M4 16L13 25"/></svg><svg aria-hidden="true" class="crest" viewBox="0 0 32 32"><path d="M16 1L31 16 16 31 1 16Z M6 11V6H11M21 6H26V11M26 21V26H21M11 26H6V21"/><path class="solid" d="M13.6 7.5H18.4V13.6H24.5V18.4H18.4V24.5H13.6V18.4H7.5V13.6H13.6Z"/></svg></button>
+    <button class="j7-light" aria-label="切换昼夜"><svg aria-hidden="true" class="moon" viewBox="0 0 32 32"><path d="M13 3A13.4 13.4 0 1 0 28 23Q9 28 13 3ZM7 10Q3 24 18 27"/><path class="solid" d="M21 1L22.6 7L28.7 8.4L22.6 9.9L21 16L19.4 9.9L13 8.4L19.4 7ZM26 14L27 16.8L30 17.5L27 18.2L26 21L25 18.2L22 17.5L25 16.8Z"/></svg><svg aria-hidden="true" class="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.4"/><circle cx="16" cy="16" r="2.65" class="solid"/><path d="M16 1V5 M16 27V31 M1 16H5M27 16H31M5.4 5.4L8.4 8.4 M23.6 23.6L26.6 26.6 M5.4 26.6L8.4 23.6 M23.6 8.4L26.6 5.4"/></svg></button>
+    <div class="j7-name">Journal</div><div class="j7-caption">纸上心音</div>
+  </div>`;
+  function mount(){
+    list.insertAdjacentHTML('afterbegin', `<div class="j7-ground j7-only" aria-hidden="true"><div class="j7-focus"></div><svg class="j7-flash" viewBox="0 0 420 344"><path d="M163 233C170 245 181 261 204 257C220 256 221 249 236 252L241 248L246 252H254L258 257L265 230L271 271L276 246L280 252H291L297 245L302 251H319" pathLength="100"/></svg><i class="j7-spark"></i></div>${heading}
+      <div class="j7-row j7-only"><span></span>${directory}</div>`);
+    byId('m-blog-read').insertAdjacentHTML('afterbegin', heading);
+    editor.insertAdjacentHTML('afterbegin', heading);
+    for (const area of [list, byId('m-blog-read'), editor]) {
+      area.querySelector('.j7-light').onclick = () => byId('theme-drop').click();
+    }
+    list.querySelector('.j7-back').onclick = () => {
+      if (list.dataset.journal !== 'home') return byId('ib-blog-back').click();
+      _sec.profile = 'cal'; navTo('profile');
+    };
+    list.addEventListener('click', e => {
+      if (e.target.closest('.j7-directory')) blogOpenCats();
+    });
+    byId('m-blog-read').querySelector('.j7-back').onclick = () => byId('m-brv-back').click();
+    editor.querySelector('.j7-back').onclick = () => editor.querySelector('[data-subback]').click();
+    byId('m-ed-format').parentNode.insertAdjacentHTML('afterend', `<div class="j7-formats j7-only">
+      <button data-format="txt">纯文本</button><button data-format="md">Markdown</button></div>`);
+    editor.querySelectorAll('[data-format]').forEach(button => button.onclick = () => {
+      byId('m-ed-format').value = button.dataset.format;
+      formats();
+    });
+    byId('m-ed-content').insertAdjacentHTML('afterend','<div class="j7-pen j7-only" aria-hidden="true"></div><div class="j7-sign j7-only" aria-hidden="true"><svg aria-hidden="true" class="flourish" viewBox="0 0 135 50"><path d="M3 34C22 20 66 62 79 26C92-12 45 8 67 33C78 44 89 18 94 22Q99 27 91 33Q108 25 111 26Q115 27 110 31Q123 26 132 27M23 39C50 34 100 43 125 36"/></svg></div>');
+    byId('m-ed-save').insertAdjacentHTML('beforeend','<span class="j7-only"><svg aria-hidden="true" class="pen" viewBox="0 0 32 32"><path d="M4 28C9 23 7 19 11 12L21 7L25 11L20 21Q18 23 11 23L4 28ZM21 7L26 2L30 6L25 11M5 27L13 19M12 12L20 20M13 29H29"/><circle cx="14" cy="18" r="1.4"/></svg>保存</span>');
+    byId('sheet-diary').insertAdjacentHTML('afterbegin', '<div class="j7-lock j7-only" aria-hidden="true"></div>');
+    body.classList.add('j7');
+  }
+  function formats(){
+    editor.querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.format === byId('m-ed-format').value)));
+  }
+  function sync(home, authors, cat, diary){
+    if (!body.classList.contains('on-blog') || body.dataset.appearance !== 'pulsation') return;
+    if (!body.classList.contains('j7')) {
+      mount();
+    }
+    if (!byId('dock').querySelector('.j7-hem') && !body.classList.contains('ca-dock')) {
+      byId('dock').insertAdjacentHTML('beforeend','<div class="j7-hem j7-only" aria-hidden="true"><svg aria-hidden="true" class="pulse" viewBox="0 0 390 22"><path d="M1 11H133L143 7L152 15L162 11H178L188 2L197 20L204 11H227L234 6L242 11H389"/><path class="solid" d="M2 8L5 11L2 14L0 11ZM388 8L385 11L388 14L390 11Z"/></svg></div>');
+    }
+    list.dataset.journal = home ? authors ? 'authors' : 'home' : 'list';
+    const friend = cat.startsWith('ai:') && Array.from(byId('ib-shelf').querySelectorAll('[data-cat]')).find(b => b.dataset.cat === cat);
+    const label = cat === 'all' ? '全部日志' : cat === 'mine' ? '我的随笔' : cat.startsWith('ai:')
+      ? _nmByIdM(cat.slice(3),friend?.querySelector('span')?.textContent || '友人随笔') : cat;
+    list.querySelector('.j7-row span').textContent = authors ? '友人随笔' : label;
+    list.querySelector('.j7-caption').textContent = diary ? '密码日记本' : '纸上心音';
+    list.querySelector('.j7-back').setAttribute('aria-label',list.dataset.journal === 'home' ? '返回桌面' : '返回');
+  }
+  function card(cat, label, english, bucket, icon){
+    const button = document.createElement('button');
+    button.className = 'shc ' + (english ? 'j7-major' : 'j7-minor');
+    button.dataset.cat = cat;
+    const n = bucket?.n || 0, last = bucket?.last;
+    const date = new Date(last?.created);
+    const stamp = english && !isNaN(date) ? `<time>${date.getMonth()+1} · ${date.getDate()}</time>` : '';
+    const title = last ? esc(last.title || '无标题') : '暂无日志';
+    const line = `<small>${stamp}<span>${title}</span></small>`;
+    button.innerHTML = (english ? `<span>${label} <i>${english}</i>${line}</span>` : `${icon}<span>${esc(label)}</span>${line}`)
+      + `<span class="j7-number"><b>${String(n).padStart(2,'0')}</b>篇</span>` + (english ? '' : '<svg aria-hidden="true" class="chevron" viewBox="0 0 32 32"><path d="M11 4L23 16L11 28" stroke-width="2.4"/></svg>');
+    return button;
+  }
+  function shelf(host, {authors, ids, ai, names, all, mine, friends, cats, byCat}){
+    if (authors) {
+      for (const id of ids) host.append(card('ai:'+id,names[id] || 'TA','',ai[id],'<svg aria-hidden="true" class="pen" viewBox="0 0 32 32"><path d="M4 28C9 23 7 19 11 12L21 7L25 11L20 21Q18 23 11 23L4 28ZM21 7L26 2L30 6L25 11M5 27L13 19M12 12L20 20M13 29H29"/><circle cx="14" cy="18" r="1.4"/></svg>'));
+      if (!ids.length) host.innerHTML = '<div class="empty">暂无友人随笔</div>';
+      return;
+    }
+    host.append(card('all','全部日志','All',all),card('mine','我的随笔','Mine',mine),card('__friends','友人随笔','Friends',friends));
+    host.insertAdjacentHTML('beforeend',`<div class="j7-break">自建分类<i></i>${directory}</div>`);
+    const scroll = document.createElement('div');
+    scroll.className = 'j7-cats';
+    cats.forEach(({name},i) => {
+      if (name) scroll.append(card(name,name,'',byCat[name],i%2 ? '<svg aria-hidden="true" class="compass" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.7"/><path d="M16 1V5M16 27V31M1 16H5M27 16H31M22 9L18 18L10 23L14 14ZM14 14L18 18"/></svg>' : '<svg aria-hidden="true" class="moon" viewBox="0 0 32 32"><path d="M13 3A13.4 13.4 0 1 0 28 23Q9 28 13 3ZM7 10Q3 24 18 27"/><path class="solid" d="M21 1L22.6 7L28.7 8.4L22.6 9.9L21 16L19.4 9.9L13 8.4L19.4 7ZM26 14L27 16.8L30 17.5L27 18.2L26 21L25 18.2L22 17.5L25 16.8Z"/></svg>'));
+    });
+    if (!scroll.children.length) scroll.innerHTML = '<div class="empty">在目录中添加分类</div>';
+    host.append(scroll);
+  }
+  function reader(host){
+    const actions = host.querySelector('.pv-actions');
+    actions.insertAdjacentHTML('beforebegin','<div class="j7-ecg"><svg aria-hidden="true" class="pulse" viewBox="0 0 390 22"><path d="M1 11H133L143 7L152 15L162 11H178L188 2L197 20L204 11H227L234 6L242 11H389"/><path class="solid" d="M2 8L5 11L2 14L0 11ZM388 8L385 11L388 14L390 11Z"/></svg></div>');
+    actions.insertBefore(byId('m-pv-mem'),byId('m-pv-del'));
+    byId('m-pv-edit')?.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" class="pen" viewBox="0 0 32 32"><path d="M4 28C9 23 7 19 11 12L21 7L25 11L20 21Q18 23 11 23L4 28ZM21 7L26 2L30 6L25 11M5 27L13 19M12 12L20 20M13 29H29"/><circle cx="14" cy="18" r="1.4"/></svg>');
+    host.querySelector('.pv-sec').textContent = '留言';
+  }
+  window.IBJournal = { active, sync, shelf, reader, formats };
+})();
+</script>
 <script id="ib-blogshelf-pack">
 (function(){
 'use strict';
@@ -52595,7 +52871,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
 </div>
 </template>
-<script src="./assets/pulsation/journal/journal.js?v=4795e9156f0c"></script>
 <script src="./assets/pulsation/visavis/visavis.js?v=8327723eef52"></script>
 <script src="./assets/pulsation/desk.js?v=3ffeb4271be8"></script>
 </body>

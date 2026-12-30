@@ -1,0 +1,34 @@
+name: Sync Journal with 30
+on:
+  push:
+    branches: [fix/journal-inline]
+    paths: [.github/workflows/journal-sync-30.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - shell: bash
+        run: |
+          set -euo pipefail
+          base=b413b43105eab5faaea49104ebaf97333ffdf7b8
+          test "$(git rev-parse HEAD^)" = 9304a2284cb6875182a9ec6702e1b19818da4423
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-commit "$base"; then
+            test "$(git diff --name-only --diff-filter=U)" = index.html
+            git restore --source=HEAD --staged --worktree -- index.html
+            git diff -U0 "$base^" "$base" -- index.html | git apply --unidiff-zero --index
+          fi
+          git diff --cached --exit-code "$base" -- assets/pulsation/visavis
+          grep -q 'visavis.css?v=897cb6331001' index.html
+          grep -q 'visavis.js?v=7e0b4f6ff3bb' index.html
+          grep -q 'id="ib-journal-pack"' index.html
+          git commit -m '同步 #30 的对望病栋资源版本，保留内置日志'
+          git push origin HEAD:refs/heads/fix/journal-inline

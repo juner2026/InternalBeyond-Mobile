@@ -1,0 +1,106 @@
+name: Visavis floor check
+on:
+  push:
+    branches: [fix/visavis-long-feed]
+    paths: [.github/workflows/vv-long.yml]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch feed and style
+        shell: python
+        run: |
+          from pathlib import Path
+          import re,hashlib
+          css=Path('assets/pulsation/visavis/visavis.css'); html=Path('index.html')
+          c=css.read_text(); h=html.read_text()
+          def sub(s,a,b):
+              assert s.count(a)==1,a
+              return s.replace(a,b)
+          for n in [385,272,256]:
+              c=sub(c,f'min-height:calc({n} * var(--vv-u))',f'--vv-floor-h:{n};min-height:calc(var(--vv-floor-h) * var(--vv-u))')
+          c=sub(c,'.vv-art-night{position:absolute;inset:0;background-position:center;background-repeat:no-repeat;background-size:100% 100%}', '''.vv-art-night{
+            position:absolute;inset:0;
+            /* 3x artwork: extend only the 1u wall strip above the 14u bottom rail. */
+            border-image-slice:calc((var(--vv-floor-h) - 15) * 3) 0 42 fill;
+            border-image-width:calc((var(--vv-floor-h) - 15) * var(--vv-u)) 0 calc(14 * var(--vv-u));
+          }''')
+          assert c.count('background-image:url(storey')==6
+          c=c.replace('background-image:url(storey','border-image-source:url(storey')
+          c=sub(c,'top:16.103896%;height:72.20779%','top:calc(62 * var(--vv-u));height:calc(278 * var(--vv-u))')
+          c=sub(c,'top:24.21875%;height:58.203125%','top:calc(62 * var(--vv-u));height:calc(149 * var(--vv-u))')
+          c=sub(c,'height:35.2941%;top:30.35294%','height:calc(96 * var(--vv-u));top:calc(82.56 * var(--vv-u))')
+          c=sub(c,'.vv-cord{position:absolute;inset:0;width:100%;height:100%', '.vv-cord{position:absolute;top:0;left:0;width:100%;height:calc(var(--vv-floor-h) * var(--vv-u))')
+          c=sub(c,'/* Floors. */','''body[data-appearance="pulsation"] #page-beyond.vv-ready .vv-loading{
+            position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;
+            background:radial-gradient(ellipse closest-side,var(--vv-haze),transparent),var(--vv-paper);
+            color:var(--vv-label);letter-spacing:.16em;font-size:16px;
+          }
+          body[data-appearance="pulsation"] #page-beyond.vv-ready .vv-loading::before{
+            content:"";width:30px;height:30px;border:2px solid var(--vv-line);border-top-color:var(--vv-accent);border-radius:50%;
+          }
+          @media (prefers-reduced-motion:no-preference){
+            body[data-appearance="pulsation"] #page-beyond.vv-ready .vv-loading::before{animation:vv-spin 1s linear infinite}
+          }
+          @keyframes vv-spin{to{transform:rotate(360deg)}}
+
+          /* Floors. */''')
+          css.write_text(c)
+          h,n=re.subn(r'visavis\.css\?v=[a-f0-9]+','visavis.css?v='+hashlib.sha256(css.read_bytes()).hexdigest()[:12],h); assert n==1
+          h=sub(h,"'beyond:feed':renderBeyondFeed", "'beyond:feed':openBeyondFeed")
+          h=sub(h,'async function renderBeyondFeed(){','''async function openBeyondFeed(){
+            if(document.body.dataset.appearance!=='pulsation'||!window.IBVisavis)return renderBeyondFeed();
+            var loading=document.createElement('div');
+            loading.className='vv-loading';
+            loading.setAttribute('role','status');
+            loading.textContent='动态加载中…';
+            $('page-beyond').appendChild(loading);
+            try{
+              await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+              await renderBeyondFeed();
+            }finally{loading.remove()}
+          }
+          async function renderBeyondFeed(){''')
+          html.write_text(h)
+          functions=h[h.index('async function openBeyondFeed()'):h.index('/* 发布框 */',h.index('async function renderBeyondFeed()'))]
+          Path('vv-check.html').write_text('''<!doctype html><link rel="stylesheet" href="assets/pulsation/visavis/visavis.css"><body data-appearance="pulsation"><section class="vv-ready" id="page-beyond"><div id="ibf-list"></div></section><script>
+          const $=id=>document.getElementById(id), _cfgs=[], loadAbout=async()=>null,loadCfgs=async()=>{},ibfAll=async()=>[],IBVisavis=window.IBVisavis=()=>{};
+          '''+functions+'''
+          function check(x){if(!x)throw Error('assertion')}
+          (async()=>{
+            const pending=openBeyondFeed();
+            check(getComputedStyle(document.querySelector('.vv-loading')).position==='fixed');
+            await pending;
+            check(!document.querySelector('.vv-loading') && document.querySelector('.ibf-empty'));
+            let list=$('ibf-list');
+            $('page-beyond').style.setProperty('--vv-u','1px');
+            for(const [i,h] of [385,272,256].entries()){
+              list.innerHTML=`<div class="bx-post vv-floor-${i} ${i===1?'vv-west':''}"><div class="vv-art"><div class="vv-art-day"></div><div class="vv-art-night"><i class="${i===1?'vv-pulse':'vv-vacant'}"></i><svg class="vv-cord"></svg></div></div></div>`;
+              const post=list.firstChild; post.style.boxSizing='border-box';
+              for(const height of [h,2800]){
+                post.style.height=height+'px';
+                for(const layer of list.querySelectorAll('.vv-art-day,.vv-art-night')){
+                  const s=getComputedStyle(layer);
+                  check(layer.offsetHeight===height && s.borderImageSource.includes('storey') && s.borderImageSlice.includes('fill') && s.borderImageWidth.startsWith((h-15)+'px'));
+                }
+                check(list.querySelector('i').offsetHeight===[278,96,149][i] && parseFloat(getComputedStyle(list.querySelector('svg')).height)===h);
+              }
+            }
+            document.title='PASS';
+          })().catch(e=>document.title=e.stack);
+          </script>''')
+      - name: Verify loading and all three floor heights
+        run: |
+          timeout 25 google-chrome --headless --no-sandbox --disable-gpu --allow-file-access-from-files --timeout=2500 --dump-dom "file://$PWD/vv-check.html" > /tmp/dom
+          head -c 650 /tmp/dom
+          grep -q '<title>PASS</title>' /tmp/dom
+          git diff --check
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/visavis/visavis.css
+          git commit -m '对望病栋：仅延展窗台下的墙面，进入动态时显示昼夜加载页'
+          git push

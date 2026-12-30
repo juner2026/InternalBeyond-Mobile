@@ -16,6 +16,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "::error::Staging failed at line $LINENO"' ERR
           test "$(git hash-object index.html)" = 62ab766ac88c1dbf26bcc7ff0b09eaeea0a9315f
           test "$(git hash-object assets/pulsation/host.css)" = 31f0b7e9c9c7463982f35848534aa0546cf0236a
           test "$(git hash-object assets/pulsation/desk.js)" = 6092e456094d87c209db59feef42530b0ed7b9ed
@@ -41,7 +42,7 @@ jobs:
           if (c.createHash('sha256').update(archive).digest('hex') !== 'b346890e8f4b1f784a73b41f46eb75df8d5f5c74d666333aa90fabb36d8bfaee') throw Error('unexpected archive');
           fs.writeFileSync(dir+'/p7.tar.gz',archive);
           JS
-          tar -xzOf "$TEMP_MAIL/p7.tar.gz" index.patch | git apply -
+          { tar -xzOf "$TEMP_MAIL/p7.tar.gz" index.patch; printf '\n%s\n' '\ No newline at end of file'; } | git apply -
           echo '09d112384011506159ca58b8eeee48c7246ceb523f6b9f6ea5deb5e3cb558469  index.html' | sha256sum -c -
           tar -xzf "$TEMP_MAIL/p7.tar.gz" --wildcards assets/pulsation/desk.js assets/pulsation/host.css 'assets/pulsation/lettres/*'
           git rm .github/lettres.pub

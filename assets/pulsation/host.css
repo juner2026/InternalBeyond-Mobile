@@ -666,7 +666,7 @@ body[data-appearance=pulsation] div#ib-bl-ov{
  --lab-paper:#fff7efe8;--lab-glass:#fffcf482;--lab-edge:#ae758476;--lab-hi:#fffcf3;--lab-shade:#76243e2a;--lab-flare:#fff8db;--lab-wash:#faafbe42;
  --lab-velvet:linear-gradient(173deg,#c83254,#8a0b2b 47%,#640b26 74%,#ac183a);--lab-pearl:radial-gradient(circle at 35% 26%,#fff,#ffeae5 32%,#b69ca5 68%,#fff7de);
  --lab-ruby:radial-gradient(circle at 35% 24%,#ffd7c6,#e92c53 20%,#730121 66%,#fe668c);--lab-rim:inset 0 1px 0 var(--lab-hi),0 3px 10px var(--lab-shade);
- background:var(--lab-wall) center/auto 100% repeat-x var(--p7-bg);color:var(--p7-ink);align-items:center
+ background:var(--lab-wall) center/cover no-repeat var(--p7-bg);color:var(--p7-ink);align-items:center
 }
 body[data-appearance=pulsation].theme-infernal div#ib-bl-ov{
  --lab-wall:url(linen1.webp);--lab-art:url(bubble/elixir1.webp);--lab-flask:url(flask1.webp);--lab-vials:url(ampoules1.webp);

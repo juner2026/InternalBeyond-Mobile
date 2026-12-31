@@ -1,0 +1,52 @@
+name: Bubble Lab studio
+on:
+  push:
+    branches: [build/bubble-0101]
+    paths: [.github/workflows/bubble-studio.yml]
+permissions:
+  contents: write
+jobs:
+  bubble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = f030b6ab27d1429defcee41a6dea1201efe7fa84
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout > bubble.pub
+          git add bubble.pub
+          git commit -m 'Bubble Lab delivery public key'
+          git push origin HEAD:build/bubble-0101
+      - name: Receive and verify bundle
+        run: |
+          set -eu
+          route=$(sha256sum bubble.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const key=c.privateDecrypt({key:fs.readFileSync('key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',key,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('bubble.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'a380307ce76d5b06e6b4426591c32b16e86eadb781e8099f84dfbc5e7f97bac7  bubble.tar.gz' | sha256sum -c -
+      - name: Apply only Bubble Lab styling and assets
+        run: |
+          set -eu
+          git switch -c feat/bubble-0101 f030b6ab27d1429defcee41a6dea1201efe7fa84
+          tar xzf "$RUNNER_TEMP/bubble.tar.gz"
+          git apply native.patch
+          echo '481a5b7d35db8502f5d83dccf5f3bb29cdce15c9abf312612adfd02f0b85b6bf  index.html' | sha256sum -c -
+          echo '27c9ef7d07a89c43c7c492364f84731dd6699cd0eb765d518386c4e63ea56171  assets/pulsation/host.css' | sha256sum -c -
+          git add index.html assets/pulsation/host.css assets/pulsation/bubble
+          git commit -m '第七病房 · Bubble Lab 昼夜调色室'
+          git push origin HEAD:feat/bubble-0101

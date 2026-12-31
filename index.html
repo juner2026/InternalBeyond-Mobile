@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=b81a3c654911">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=5e230a5b88ac">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -9883,6 +9883,7 @@ function navTo(p){
   const hlPage=(p==='data')?'api':p;/* v54-m Data 并入 API 坞后抽屉高亮跟随 API */
   document.querySelectorAll('.dw-item').forEach(el=>el.classList.toggle('active',el.dataset.page===hlPage));
   document.body.classList.toggle('on-blog',p==='blog');
+  document.body.classList.toggle('on-api',p==='api');
   
   if(p!=='blog')document.body.classList.remove('blog-reading');
   const _tt=$('tb-title');if(_tt)_tt.textContent=TITLES[p]||'';/* v60-m：顶栏恢复页面名；用户区按要求移入抽屉顶部 */

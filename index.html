@@ -42,7 +42,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=e2cadd279e16">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=2baf10d1ba0d">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -6018,12 +6018,19 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
 
   <!-- ══ Memory ══ -->
   <section id="page-memory" class="page">
+    <header id="memoirs-head" hidden>
+      <button id="memoirs-home" aria-label="返回桌面"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 1L31 16 16 31 1 16Z M6 11V6H11M21 6H26V11M26 21V26H21M11 26H6V21"/><path fill="currentColor" stroke="none" d="M13.6 7.5H18.4V13.6H24.5V18.4H18.4V24.5H13.6V18.4H7.5V13.6H13.6Z"/></svg></button>
+      <span>CHAMBRE VII</span>
+      <button id="memoirs-theme" aria-label="切换明暗"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M13 3A13.4 13.4 0 1 0 28 23Q9 28 13 3ZM7 10Q3 24 18 27"/><path fill="currentColor" stroke="none" d="M21 1L22.6 7L28.7 8.4L22.6 9.9L21 16L19.4 9.9L13 8.4L19.4 7ZM26 14L27 16.8L30 17.5L27 18.2L26 21L25 18.2L22 17.5L25 16.8Z"/></svg><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.4"/><circle cx="16" cy="16" r="2.65" fill="currentColor" stroke="none"/><path d="M16 1V5 M16 27V31 M1 16H5M27 16H31M5.4 5.4L8.4 8.4 M23.6 23.6L26.6 26.6 M5.4 26.6L8.4 23.6 M23.6 8.4L26.6 5.4"/></svg></button>
+    </header>
     <div class="psec on" id="sec-memory-lib">
       <div class="mem-hero">
         <div class="mh-en">Memories<span class="mh-zh">记忆</span></div>
+        <div class="memoirs-name" hidden>Memoirs<span>回忆录</span></div>
       </div>
       <div class="mem-stats" id="mem-stats"></div>
       <button class="btn wide primary" id="mem-add" style="margin-bottom:12px">＋ 新记忆</button>
+      <span id="memoirs-search" hidden><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="13.6" cy="13.6" r="10.2"/><path d="M21 21L29 29"/></svg></span>
       <input class="search" id="mem-search" placeholder="搜索记忆…">
       <div class="chips" id="mem-filter" style="margin-bottom:12px"></div>
       <div id="mem-list"></div>
@@ -9230,12 +9237,14 @@ try{IC.star='<path d="M12 3.5l2.47 5.36 5.86.62-4.36 3.98 1.2 5.77L12 16.3l-5.17
 function renderDock(){
   try{if(window._caDockM&&window._caDockM())return}catch(e){}/* v414-p：日程表开着时底栏是它的两格（日程表 / 便笺），谁这时调 renderDock 都不冲回本页的格子 */
   const items=DOCKS[currentPage]||[];
+  const memoirs=currentPage==='memory'&&document.body.dataset.appearance==='pulsation'
+    ? {lib:'<svg aria-hidden="true" viewBox="0 0 32 32"><rect x="2" y="7" width="28" height="18" rx="2"/><circle cx="13" cy="16" r="5"/><circle cx="13" cy="16" r="1"/><path d="M22 7V25 M25 11H27M25 14H27M25 17H27"/></svg>',am:'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 3H26V24H8C3 24 3 29 8 29H26M5 26V6Q5 3 8 3M24 24V29M9 3V24M14 10H21M17.5 6.5V13.5M13 18H22"/></svg>',peek:'<svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><path d="M16 0V9M16 23V32M0 16H9M23 16H32"/><circle fill="currentColor" stroke="none" cx="16" cy="16" r="2"/></svg>'} : null;
   const dock=$('dock');dock.innerHTML='';
   items.forEach(it=>{
     const b=document.createElement('button');
     b.className='dock-i'+(!it.act&&_sec[currentPage]===it.k?' on':'');
     var _t=it.t,_i=it.i;try{if(currentPage==='blog'&&it.k==='diary'&&bDiaryMode&&bDiaryUnlocked){_t='返回 Blog';_i='unlock'}}catch(e){}/* v246-p */
-    b.innerHTML='<svg viewBox="0 0 24 24">'+(IC[_i]||'')+'</svg><span>'+esc(_t)+'</span>';
+    b.innerHTML=(memoirs?memoirs[it.k]:'<svg viewBox="0 0 24 24">'+(IC[_i]||'')+'</svg>')+'<span>'+esc(_t)+'</span>';
     b.addEventListener('click',()=>{
       if(window.IBJournal?.active()&&it.k==='list'){
         if(document.body.classList.contains('blog-reading'))return backToListM();
@@ -9534,7 +9543,10 @@ function showSec(){
   });
   window.IBPulsation?.pageChanged?.();
   const fn=SEC_RENDER[currentPage+':'+k];
-  if(fn)fn();
+  if(fn){
+    const rendered=fn();
+    if(currentPage==='memory')window.IBPulsation?.memoryRendered(rendered);
+  }
   try{bxSearchSync()}catch(e){}/* v76-m r4：搜索胶囊随分区显隐 */
   try{if(currentPage==='guide'&&typeof _gtocSpy==='function')setTimeout(_gtocSpy,0)}catch(e){}/* v176-p：切分区即刷新 GUIDE 所在位置条（已在页顶时不会有 scroll 事件） */
 }
@@ -17292,17 +17304,25 @@ async function renderMemLib(){
   _mems.sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0))||((b.importance||0)-(a.importance||0))||((b.created||0)-(a.created||0)));
   const pinned=_mems.filter(m=>m.pinned).length;
   const act=_mems.filter(m=>!m.resolved).length;
+  const ward=document.body.classList.contains('p7-memoirs');
   $('mem-stats').innerHTML=
     '<div class="ms-cell"><div class="ms-num">'+_mems.length+'</div><div class="ms-lab">Total</div></div>'
    +'<div class="ms-cell"><div class="ms-num">'+pinned+'</div><div class="ms-lab">Pinned</div></div>'
    +'<div class="ms-cell"><div class="ms-num">'+act+'</div><div class="ms-lab">Active</div></div>';
+  if(ward){
+    $('mem-stats').querySelectorAll('.ms-lab').forEach((el,i)=>{
+      el.textContent=['记忆总数','置顶','未解决'][i];
+      const num=el.previousElementSibling;
+      if(i)num.textContent=num.textContent.padStart(2,'0');
+    });
+  }
   /* v50-m：域分布条（照搬电脑端） */
   let dbar=$('mem-dbar');
   if(!dbar){dbar=document.createElement('div');dbar.id='mem-dbar';dbar.className='mem-dbar';$('mem-stats').after(dbar)}
   const domains=['情感','日常','创作','思考'];
   const counts=domains.map(d=>_mems.filter(m=>m.domain===d).length);
   const total=counts.reduce((a,b)=>a+b,0)||1;
-  dbar.innerHTML=counts.map((n,i)=>n?'<i style="width:'+(n/total*100)+'%;background:'+DOMAIN_COLOR[domains[i]]+'"></i>':'').join('');
+  dbar.innerHTML=counts.map((n,i)=>n?'<i data-domain="'+domains[i]+'" style="width:'+(n/total*100)+'%;background:'+DOMAIN_COLOR[domains[i]]+'"></i>':'').join('');
   
   try{
     const _ms2=await loadMS();
@@ -17358,6 +17378,7 @@ async function renderMemLib(){
   vBtn.addEventListener('click',()=>actionSheet(_mfVis.map(([k,t])=>({label:t,fn:()=>{_memVisFilter=k;renderMemLib()}}))));
   fbox.appendChild(vBtn);
   drawMemList();
+  if(ward)return window._ibImgMemM?.memThumbs(true);
 }
 function _memVisibleToM(m,aiId){
   if(!m)return false;
@@ -17379,6 +17400,7 @@ $('mem-search').addEventListener('input',drawMemList);
 function drawMemList(){
   const q=$('mem-search').value.trim().toLowerCase();
   const box=$('mem-list');box.innerHTML='';
+  const ward=document.body.classList.contains('p7-memoirs');
   const hit=_mems.filter(m=>{
     if(_memFilter!=='all'&&m.domain!==_memFilter)return false;
     if(window._memVisFilter&&_memVisFilter!=='all'&&!_memVisibleToM(m,_memVisFilter))return false;/* v81-m r13 */
@@ -17402,7 +17424,22 @@ function drawMemList(){
     const line=m.summary||m.content||'';/* 本轮：#2 列表只认概述（oneLine 是电脑端引言位） */
     const tags=_arrM(m.tags,/[,，、\s]+/).slice(0,3).join(' · ');
     const imp=Math.max(0,Math.min(10,m.importance||0));
-    d.innerHTML='<div class="mem-title">'+(m.pinned?'<span class="mem-pin"></span>':'')+esc(m.title||'（无标题）')+'</div>'
+    if(ward){
+      const date=new Date(_memTs(m));
+      const stamp=date.getTime()?String(date.getMonth()+1).padStart(2,'0')+' . '+String(date.getDate()).padStart(2,'0'):'';
+      const writer=m.createdBy==='user'?'你':m.createdByName?_nmByIdM(m.createdBy,m.createdByName):'';
+      d.dataset.domain=m.domain||'';
+      d.innerHTML='<time>'+stamp+'</time><div class="mem-title">'+esc(m.title||'（无标题）')+'</div>'
+        +(line?'<div class="mem-line">'+esc(line)+'</div>':'')
+        +'<div class="mem-meta"><span class="m-domain">'+esc(m.domain||'—')+'</span>'
+        +(writer?'<span class="m-writer">'+esc(writer)+'</span>':'')
+        +(m.pinned?'<span aria-label="置顶"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 2H25V30L16 23L7 30Z" fill="currentColor" stroke="none"/></svg></span>':'')
+        +(m.img&&m.img.g?'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 5.5H29V26.5H3Z M4 23L12 15L17 20L22.5 13L28.5 19M4 26L13.6 16.8"/><circle cx="10.7" cy="11.1" r="2.1"/><path d="M16 2L19 5.5L16 9L13 5.5Z" fill="currentColor" stroke="none"/></svg>':'')
+        +(_memPendingM(m)?'<i class="mem-rv">待审核</i>':'')
+        +(m.resolved===false?'<span>未解决</span>':'')+(m.supersededBy?'<span>已过时</span>':'')
+        +(tags?'<span>'+esc(tags)+'</span>':'')
+        +'<span class="mem-bar" aria-label="重要性 '+imp+'"><i style="width:'+(imp*10)+'%"></i></span>'+imp+'</div>';
+    }else d.innerHTML='<div class="mem-title">'+(m.pinned?'<span class="mem-pin"></span>':'')+esc(m.title||'（无标题）')+'</div>'
       +(line?'<div class="mem-line">'+esc(line)+'</div>':'')
       +'<div class="mem-meta"><span class="mem-dot"></span>'+esc(m.domain||'—')
       +'<span class="mem-bar"><i style="width:'+(imp*10)+'%"></i></span>'+imp
@@ -40051,7 +40088,7 @@ window._ctxLedgerM={begin:begin,noteSave:noteSave,readLast:readLast,reportM:repo
     $('as-tabs').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;S.tab=c.dataset.t;rawPaint()});$('as-rawc').addEventListener('click',copyRaw);
     $('as-save').addEventListener('click',async function(){if(!last)return;var b=$('as-save');b.disabled=true;try{last.content=$('as-txt').value;last.cat=cat.value;last.prio=$('as-prio').value;await write(last);toast('已写入 '+A.name(A.cfg(last.cfgId))+' 的记忆档案');$('as-save').hidden=true;$('as-out').hidden=true;$('as-pl').textContent='已写入档案。';$('as-pt').textContent='';last=null}catch(e){toast(String((e&&e.message)||e))}finally{b.disabled=false}})}
   function open(){build();var cs=$('as-cfg'),keep=cs.value;cs.innerHTML=A.cfgs().map(function(c){return '<option value="'+esc(c.id)+'">'+esc(A.name(c))+'</option>'}).join('')||'<option value="">先到 API 页添加 TA</option>';if(keep&&Array.prototype.some.call(cs.options,function(op){return op.value===keep}))cs.value=keep;/* 重开抽屉不再把「谁来总结」重置回第一位 */openSheet('sh-amsum');S.seen=true;paint();idle()}
-  function boot(){var b=$('mem-add');if(b&&!document.getElementById('mem-sum')){var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-bottom:12px';b.style.marginBottom='0';b.parentNode.insertBefore(row,b);row.appendChild(b);var s=document.createElement('button');s.className='btn wide';s.id='mem-sum';s.textContent='记忆总结';s.addEventListener('click',open);row.appendChild(s)}}
+  function boot(){var b=$('mem-add');if(b&&!document.getElementById('mem-sum')){var row=document.createElement('div');row.className='mem-actions';row.style.cssText='display:flex;gap:8px;margin-bottom:12px';b.style.marginBottom='0';b.parentNode.insertBefore(row,b);row.appendChild(b);var s=document.createElement('button');s.className='btn wide';s.id='mem-sum';s.innerHTML='<span>记忆总结</span><span hidden><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 29L24 8 M8 24L9 14Q14 5 29 3Q27 14 22 18L17 18L19 21L8 24Z"/></svg>总结</span>';s.addEventListener('click',open);row.appendChild(s)}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,0)});else setTimeout(boot,0);
   window.IBAmSum={open:open,run:run,write:write,gather:gather,chunks:chunks,parse:parse,state:S,stop:function(){if(S.on&&S.ctl)S.ctl.stop()},SYS:SYS_T,STAGE:STAGE_T,FINAL:FINAL_T};
 })();
@@ -41945,8 +41982,8 @@ document.addEventListener('click',function(e){var el=e.target&&e.target.closest&
   var v2=!el.classList.contains('on');sw2(el,v2);setPref(FILLID,{galCine:v2})});
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='aset-imgpic'&&FILLID)setPref(FILLID,{imgPic:e.target.value==='img'?'img':'text'})});
 /* v585：记忆页卡片带小图（连着照片的那几条，卡片上有 data-pg；缩略图取 Gallery 目录里那张） */
-var MT={},MTn=0;function memThumbs(){Array.prototype.forEach.call(document.querySelectorAll('.mem-card[data-pg]:not(.pic-on)'),function(d){d.classList.add('pic-on');var g=d.getAttribute('data-pg');
-  (MT[g]?Promise.resolve(MT[g]):GAL.rec(g).then(function(r){if(r&&r.th){if(++MTn>80){Object.keys(MT).forEach(function(k){try{URL.revokeObjectURL(MT[k])}catch(e){}});MT={};MTn=1}MT[g]=URL.createObjectURL(r.th);return MT[g]}return ''})).then(function(u){if(!u||!d.isConnected)return;var im=document.createElement('img');im.className='mem-pic';im.alt='';im.src=u;d.appendChild(im);d.classList.add('has-pic')}).catch(function(){})})}
+var MT={},MTn=0;function memThumbs(wait){return Promise.all(Array.from(document.querySelectorAll('.mem-card[data-pg]:not(.pic-on)'),function(d){d.classList.add('pic-on');var g=d.getAttribute('data-pg');
+  return (MT[g]?Promise.resolve(MT[g]):GAL.rec(g).then(function(r){if(r&&r.th){if(++MTn>80){Object.keys(MT).forEach(function(k){try{URL.revokeObjectURL(MT[k])}catch(e){}});MT={};MTn=1}MT[g]=URL.createObjectURL(r.th);return MT[g]}return ''})).then(function(u){if(!u||!d.isConnected)return;var im=document.createElement('img');im.className='mem-pic';im.alt='';im.src=u;d.appendChild(im);d.classList.add('has-pic');if(wait&&d.getBoundingClientRect().top<innerHeight)return im.decode()}).catch(function(){})}))}
 function wrapML(){var f=window.renderMemLib;if(typeof f!=='function'||f._gal)return;var w=function(){var r=f.apply(this,arguments);try{Promise.resolve(r).then(function(){setTimeout(memThumbs,0)})}catch(e){}return r};w._gal=1;window.renderMemLib=w}
 setTimeout(wrapML,0);document.addEventListener('DOMContentLoaded',wrapML);
 window._ibImgMemM={pics:imPics,picsEl:picsEl,_openMem:openMemFromGal,_mdPic:mdPic,memThumbs:memThumbs,block:imBlock,on:imOn,link:imLink,tail:imTail,take:imTake,fill:imFill,cineOn:function(fid){return !!pref(fid).galCine},pref:pref,_round:roundImgs,_B:IMB};
@@ -52923,6 +52960,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </div>
 </template>
 <script src="./assets/pulsation/visavis/visavis.js?v=7e0b4f6ff3bb"></script>
-<script src="./assets/pulsation/desk.js?v=3d106a61d7bc"></script>
+<script src="./assets/pulsation/desk.js?v=e14186c547e3"></script>
 </body>
 </html>

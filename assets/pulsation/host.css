@@ -83,3 +83,98 @@ body[data-appearance=pulsation].ca-dock #sheet-cal h3{text-align:center;color:va
 body[data-appearance=pulsation].ca-dock #sheet-cal h3:before{content:'Appointment';display:block;font:italic 500 38px/1 'IB P7 Latin',serif;color:var(--p7-ink);letter-spacing:0;margin-bottom:8px}
 body[data-appearance=pulsation].ca-dock #cale-save{background:linear-gradient(#ba173e,#740323);color:#fff0e6;border:3px double #f2baab}
 #cale-delete[hidden],body:not(.ca-dock) #cale-delete{display:none!important}
+
+/* Memoirs · 记忆切片室. The native sections, sheets and dock still own navigation. */
+@font-face{font-family:'IB P7 Memoirs';font-weight:500;src:url(memoirs/zh.ttf?v=4f6cc20cd26b)}
+body.p7-memoirs{
+  --mu:min((100vw - var(--sal) - var(--sar)) / 420,1.142857px);
+  --m-en:'IB P7 Latin',serif;--m-cn:'IB P7 Memoirs','Noto Serif SC','Songti SC',serif;
+  --m-ink:#391424;--m-sub:#724251;--m-red:#89082c;--m-edge:#865560;--m-hair:#99505a55;
+  --m-bg:#fff0e6;--m-wash:#fff9ef66;--m-paper:url(memoirs/glass0.webp?v=4c8cbf565208);--m-slide:url(memoirs/slices0.webp?v=dcf2afa86710);
+  --m-pink:#ab214b;--m-blue:#416887;--m-gold:#95562c;--m-lilac:#756184;
+}
+body.p7-memoirs.theme-infernal{
+  --m-ink:#fff3e8;--m-sub:#cecadd;--m-red:#ffa3b6;--m-edge:#adadc8;--m-hair:#b3bad556;
+  --m-bg:#090f27;--m-wash:#26355966;--m-paper:url(memoirs/glass1.webp?v=ef8c5378d1f4);--m-slide:url(memoirs/slices1.webp?v=0a353f936455);
+  --m-pink:#ff94a9;--m-blue:#8fd4ef;--m-gold:#ffc08a;--m-lilac:#c1a2e4;
+}
+body.p7-memoirs :is(#topbar,#theme-drop,#top-veil),body.p7-memoirs:not(.theme-infernal) #memoirs-theme svg+svg,
+body.p7-memoirs.theme-infernal #memoirs-theme svg:first-child,body.p7-memoirs #sec-memory-lib .mh-en,body.p7-memoirs #mem-sum span:first-child{display:none!important}
+html body.p7-memoirs>main{padding:var(--satR) var(--sar) 0 var(--sal);background:var(--m-bg);min-height:100dvh}
+body.p7-memoirs #page-memory{width:calc(420 * var(--mu));max-width:100%;margin:auto;min-height:100dvh;padding:0 calc(20 * var(--mu)) calc(calc(104 * var(--mu)) + var(--sab));
+  --tx:var(--m-ink);--tx2:var(--m-sub);--tx3:var(--m-edge);--acc:var(--m-red);--line:var(--m-hair);color:var(--tx);font:500 calc(15 * var(--mu))/1.5 var(--m-cn)}
+body.p7-memoirs #page-memory.memoirs-library{background:linear-gradient(transparent calc(700 * var(--mu)),var(--m-bg) calc(880 * var(--mu))),var(--m-paper) top center/100% auto no-repeat}
+.p7-memoirs #memoirs-head{height:calc(46 * var(--mu));display:flex;align-items:center;justify-content:space-between;margin:0 calc(-16 * var(--mu))}
+.p7-memoirs #memoirs-head button{width:calc(46 * var(--mu));height:100%;background:none;display:grid;place-items:center;color:var(--m-red);border:none;padding:0}
+.p7-memoirs :is(#memoirs-head,#sec-memory-lib) svg{display:block;width:calc(26 * var(--mu));height:calc(26 * var(--mu));fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.p7-memoirs #memoirs-head span{font:600 calc(12 * var(--mu))/1 var(--m-en);letter-spacing:calc(3 * var(--mu));position:relative}
+.p7-memoirs #memoirs-head span:before,.p7-memoirs #memoirs-head span:after{content:'◆';color:var(--m-red);font-size:calc(6 * var(--mu));position:absolute;right:calc(100% + calc(15 * var(--mu)));width:calc(34 * var(--mu));text-align:right;top:calc(3 * var(--mu));background:linear-gradient(var(--m-hair),var(--m-hair)) left center/90% 1px no-repeat}
+.p7-memoirs #memoirs-head span:after{right:auto;left:calc(100% + calc(12 * var(--mu)));transform:rotate(180deg)}
+.p7-memoirs #page-memory .mem-hero{text-align:center;padding:0;margin-bottom:calc(16 * var(--mu))}
+.p7-memoirs #page-memory .mem-hero:after{display:none}
+.p7-memoirs #page-memory .mh-en{font:italic 550 calc(44 * var(--mu))/1 var(--m-en);text-shadow:none}
+.p7-memoirs #page-memory .mh-zh,.p7-memoirs .memoirs-name span{display:block;font:500 calc(15 * var(--mu))/calc(22 * var(--mu)) var(--m-cn);letter-spacing:calc(5 * var(--mu));padding-left:calc(5 * var(--mu))}
+.p7-memoirs #sec-memory-lib.on{display:grid;grid-template-columns:minmax(0,1fr) calc(185 * var(--mu));column-gap:calc(10 * var(--mu))}
+.p7-memoirs #sec-memory-lib>*{grid-column:1/-1;min-width:0}
+.p7-memoirs #sec-memory-lib .mem-hero{height:calc(269 * var(--mu));position:relative;margin:0}
+.p7-memoirs .memoirs-name{position:absolute;display:block;inset:calc(-17 * var(--mu)) 0 auto;font:italic 550 calc(62 * var(--mu))/calc(56 * var(--mu)) var(--m-en);letter-spacing:calc(-2 * var(--mu))}
+.p7-memoirs .memoirs-name span:before,.p7-memoirs .memoirs-name span:after{content:'◆';color:var(--m-red);font-size:calc(7 * var(--mu));vertical-align:middle;margin:0 calc(18 * var(--mu))}
+.p7-memoirs #mem-stats{height:calc(61 * var(--mu));gap:0;margin:0 calc(-8 * var(--mu))}
+.p7-memoirs #mem-stats .ms-cell{position:relative;padding:0;background:none!important;border:0;box-shadow:none}
+.p7-memoirs #mem-stats .ms-cell+.ms-cell:before{content:'';position:absolute;left:0;top:calc(12 * var(--mu));height:calc(32 * var(--mu));width:1px;background:var(--m-hair)}
+.p7-memoirs #mem-stats .ms-cell+.ms-cell:after{content:'';position:absolute;left:calc(-2 * var(--mu));top:calc(26 * var(--mu));width:calc(5 * var(--mu));height:calc(5 * var(--mu));transform:rotate(45deg);background:var(--m-red)}
+.p7-memoirs #mem-stats .ms-num{font:600 calc(33 * var(--mu))/calc(34 * var(--mu)) var(--m-en);color:var(--m-red)}
+.p7-memoirs #mem-stats .ms-lab{font:500 calc(12.6 * var(--mu))/calc(18 * var(--mu)) var(--m-cn);letter-spacing:calc(2 * var(--mu));color:var(--m-sub);margin:0}
+.p7-memoirs #mem-dbar{margin:0 calc(2 * var(--mu)) calc(15 * var(--mu));height:calc(2 * var(--mu));gap:calc(3 * var(--mu));border-radius:0;background:none}
+.p7-memoirs #sec-memory-lib [data-domain]{--m-tone:var(--m-pink);--m-x:0%}
+.p7-memoirs #sec-memory-lib [data-domain=日常]{--m-tone:var(--m-blue);--m-x:33.333%}
+.p7-memoirs #sec-memory-lib [data-domain=创作]{--m-tone:var(--m-gold);--m-x:66.667%}
+.p7-memoirs #sec-memory-lib [data-domain=思考]{--m-tone:var(--m-lilac);--m-x:100%}
+.p7-memoirs #mem-dbar i{background:var(--m-tone)!important}
+.p7-memoirs #sec-memory-lib .mem-actions,.p7-memoirs #sec-memory-lib>#mem-add{grid-area:4/2;flex-direction:row-reverse;gap:calc(10 * var(--mu))!important;margin:0!important}
+.p7-memoirs #sec-memory-lib :is(#mem-search,#mem-add,#mem-sum){height:calc(40 * var(--mu));margin:0;border-radius:calc(5 * var(--mu));border:1px solid var(--m-hair);font:500 max(12px,calc(14 * var(--mu)))/1.2 var(--m-cn);color:var(--m-sub);padding:0;background:var(--m-wash);box-shadow:none;letter-spacing:0}
+.p7-memoirs #sec-memory-lib #mem-search{grid-area:4/1;padding:0 calc(8 * var(--mu)) 0 calc(37 * var(--mu));color:var(--m-ink)}
+.p7-memoirs #mem-search::placeholder{color:var(--m-sub);opacity:1}
+.p7-memoirs #sec-memory-lib #memoirs-search{display:flex;grid-area:4/1;align-items:center;padding-left:calc(11 * var(--mu));color:var(--m-sub);pointer-events:none;z-index:1}
+.p7-memoirs #sec-memory-lib #mem-add{background:linear-gradient(#ac143d,#820325);color:#fff0e7;border-color:#d98b91}
+.p7-memoirs #sec-memory-lib #mem-sum{color:var(--m-red)}
+.p7-memoirs #mem-sum span[hidden]{display:flex;align-items:center;justify-content:center;gap:calc(7 * var(--mu))}
+.p7-memoirs #memoirs-search svg,.p7-memoirs #mem-sum svg{width:calc(18 * var(--mu));height:calc(18 * var(--mu))}
+.p7-memoirs #sec-memory-lib #mem-filter{grid-row:5;position:relative;flex-wrap:nowrap;justify-content:space-between;height:calc(48 * var(--mu));gap:calc(4 * var(--mu));margin:0!important;border-bottom:1px solid var(--m-hair)}
+.p7-memoirs #mem-filter .mem-cat-btn{padding:0;border:0;min-width:0;gap:calc(4 * var(--mu));background:none;font:500 max(12px,calc(13.7 * var(--mu)))/1.3 var(--m-cn);color:var(--m-sub)}
+.p7-memoirs #mem-filter span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.p7-memoirs #mem-filter svg{width:calc(14 * var(--mu));height:calc(14 * var(--mu));flex:none}
+.p7-memoirs #mem-filter:before,.p7-memoirs #mem-filter:after{content:'';position:absolute;bottom:calc(-2 * var(--mu));width:calc(4 * var(--mu));height:calc(4 * var(--mu));background:var(--m-red);transform:rotate(45deg)}
+.p7-memoirs #mem-filter:after{right:0}
+.p7-memoirs #mem-list{grid-row:6}
+.p7-memoirs #mem-list .mem-card{min-height:calc(105 * var(--mu));border:none;border-bottom:1px solid var(--m-hair);border-radius:0;margin:0;padding:calc(14 * var(--mu)) calc(20 * var(--mu)) calc(14 * var(--mu)) calc(79 * var(--mu));background:none!important;box-shadow:none!important;overflow-wrap:anywhere}
+.p7-memoirs #mem-list .mem-card:before{content:'';position:absolute;left:calc(1 * var(--mu));top:50%;transform:translateY(-50%);width:calc(64 * var(--mu));height:calc(64 * var(--mu));background:var(--m-slide) var(--m-x) center/400% 100% no-repeat}
+.p7-memoirs #mem-list .mem-card:after{content:'';position:absolute;right:calc(6 * var(--mu));top:calc(64 * var(--mu));width:calc(6 * var(--mu));height:calc(6 * var(--mu));border:solid var(--m-edge);border-width:1px 1px 0 0;transform:rotate(45deg)}
+.p7-memoirs #mem-list time{position:absolute;right:calc(4 * var(--mu));top:calc(19 * var(--mu));font:600 calc(15 * var(--mu))/1 var(--m-en);letter-spacing:calc(.7 * var(--mu));color:var(--m-edge)}
+.p7-memoirs #mem-list .mem-title{font:500 max(15px,calc(17.4 * var(--mu)))/calc(26 * var(--mu)) var(--m-cn);padding-right:calc(40 * var(--mu));letter-spacing:calc(.25 * var(--mu));color:var(--m-ink)}
+.p7-memoirs #mem-list .mem-line{font:500 max(12px,calc(13.6 * var(--mu)))/1.55 var(--m-cn);margin-top:calc(3 * var(--mu));padding:0;color:var(--m-sub)}
+.p7-memoirs #mem-list .mem-meta{font:500 max(11px,calc(12 * var(--mu)))/1.5 var(--m-cn);color:var(--m-sub);margin-top:calc(5 * var(--mu));gap:calc(3 * var(--mu)) calc(9 * var(--mu));letter-spacing:.04em}
+.p7-memoirs #mem-list .m-domain{color:var(--m-tone)}
+.p7-memoirs #mem-list .m-domain:before{content:'◆';font-size:.6em;margin-right:calc(8 * var(--mu));vertical-align:middle}
+.p7-memoirs #mem-list .m-writer{font:italic 600 calc(16 * var(--mu))/1 var(--m-en),var(--m-cn);border-left:1px solid var(--m-hair);padding-left:calc(11 * var(--mu))}
+.p7-memoirs #mem-list .mem-meta svg{width:calc(15 * var(--mu));height:calc(15 * var(--mu))}
+.p7-memoirs #mem-list .mem-meta span svg{color:var(--m-red);width:calc(13 * var(--mu))}
+.p7-memoirs #mem-list .mem-bar{max-width:calc(28 * var(--mu));min-width:calc(16 * var(--mu));background:var(--m-hair)}
+.p7-memoirs #mem-list .mem-bar i{background:var(--m-tone)}
+.p7-memoirs #mem-list .mem-pic{left:calc(46 * var(--mu));top:50%;margin-top:calc(9 * var(--mu));width:calc(26 * var(--mu));height:calc(26 * var(--mu));border-radius:50%;border:1px solid var(--m-edge)}
+/* Keep the complete native budget readout below the results. */
+.p7-memoirs #mem-tok,.p7-memoirs #sec-memory-lib>.card,.p7-memoirs #am-all .am-card{margin-top:calc(18 * var(--mu));border:1px solid var(--m-hair);background:var(--m-wash);border-radius:calc(5 * var(--mu));box-shadow:none}
+.p7-memoirs #page-memory :is(#mem-import,#mem-export,#am-search,#am-arch-toggle-m){background:var(--m-wash);border:1px solid var(--m-hair);color:var(--m-sub);border-radius:calc(5 * var(--mu));font-family:var(--m-cn)}
+.p7-memoirs #page-memory #am-arch-toggle-m.on{color:var(--m-red);border-color:currentColor}
+.p7-memoirs #page-memory .pk-card{border-radius:calc(5 * var(--mu));border-color:var(--m-hair)}
+.p7-memoirs :is(#sheet-mem,#sheet-mem-detail,#sheet-mem-src,#sh-amsum,#sheet-act){--tx:var(--m-ink);--tx2:var(--m-sub);--tx3:var(--m-edge);--acc:var(--m-red);--line:var(--m-hair);background:var(--m-bg);color:var(--tx);font-family:var(--m-cn);outline:1px solid var(--line);outline-offset:-6px}
+.p7-memoirs #memd-title:before{content:'Specimen';display:block;font:italic 550 36px/1.1 var(--m-en);color:var(--m-red);letter-spacing:0}
+.p7-memoirs :is(#meme-save,#memd-edit){color:#fff0e7;background:linear-gradient(#b2153c,#780526);border:3px double #eaa0a2}
+body.p7-memoirs:not(.ca-dock) #dock{left:var(--sal);right:var(--sar);bottom:0;margin:auto;width:calc(420 * var(--mu));height:calc(calc(76 * var(--mu)) + var(--sab));padding:0 calc(12 * var(--mu)) var(--sab);border:none;border-radius:0;box-shadow:none;background:var(--m-bg)}
+body.p7-memoirs:not(.ca-dock) #dock:before{content:'';position:absolute;inset:0 calc(18 * var(--mu)) auto;height:1px;background:var(--m-hair)}
+body.p7-memoirs:not(.ca-dock) #dock .dock-i{padding:0;gap:calc(4 * var(--mu));color:var(--m-sub)}
+body.p7-memoirs:not(.ca-dock) #dock .dock-i.on{background:radial-gradient(ellipse at 50% 20%,#f3365a28,transparent 65%);color:var(--m-red)}
+body.p7-memoirs:not(.ca-dock) #dock .on:before{content:'';width:calc(60 * var(--mu));position:absolute;top:0;height:1px;background:currentColor}
+body.p7-memoirs:not(.ca-dock) #dock .on:after{content:'';position:absolute;top:calc(-4 * var(--mu));width:calc(8 * var(--mu));height:calc(8 * var(--mu));border-radius:50%;background:radial-gradient(circle at 30% 30%,#fffaf2,#ad0b35 36%,#640321 65%,#f0b6aa);box-shadow:0 0 0 1px var(--m-bg)}
+body.p7-memoirs:not(.ca-dock) #dock svg{width:calc(26 * var(--mu));height:calc(26 * var(--mu));filter:none;stroke-width:1.65}
+body.p7-memoirs:not(.ca-dock) #dock span{font:500 max(12px,calc(14 * var(--mu)))/1.5 var(--m-cn);letter-spacing:calc(1.8 * var(--mu))}

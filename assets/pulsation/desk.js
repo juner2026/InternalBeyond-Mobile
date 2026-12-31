@@ -28,6 +28,16 @@
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
   const pageArt = {
+    "memory": [
+      [
+        "memoirs/glass0.webp?v=4c8cbf565208",
+        "memoirs/slices0.webp?v=dcf2afa86710"
+      ],
+      [
+        "memoirs/glass1.webp?v=ef8c5378d1f4",
+        "memoirs/slices1.webp?v=0a353f936455"
+      ]
+    ],
     "calendar": [
       [
         "planner/glass0.webp?v=a0c06e494bb9",
@@ -136,7 +146,7 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿'};
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -212,7 +222,16 @@
     calendar?.view?.destroy();
     calendar = null;
   }
+  // Each section owns its native render promise, including empty results.
+  // Keep that promise when switching palettes, not when navigating away.
+  let memoryRender;
+  function memoryRendered(render){
+    if(entry?.page !== 'memory') return;
+    memoryRender = Promise.resolve(render);
+    queue();
+  }
   function contentReady(load){
+    if(load.page === 'memory') return !!memoryRender;
     if(load.page === 'calendar') return calendar?.view?.portraits;
     if(load.page === 'letters') return mailbox?.ready;
     if(load.page === 'beyond') return byId('ibf-list').firstElementChild && !d.querySelector('#page-beyond .vv-loading');
@@ -227,6 +246,14 @@
     if(!load.decoded || load.painting || !contentReady(load)) return;
     load.painting = true;
     const media = [];
+    if(load.page === 'memory'){
+      try{await memoryRender;}catch(error){
+        console.error('[Pulsation] Memoirs', error);
+        return failEntry(load);
+      }
+      if(entry !== load) return;
+      byId('page-memory').getBoundingClientRect();
+    }
     if(load.page === 'calendar') {
       // Wait for real portraits as well as the fallback silhouettes. Inline
       // SVG is already mounted; force layout before consulting FontFaceSet.
@@ -266,7 +293,11 @@
     closeEntry();
     const show = themed && currentPage === 'letters' && _sec.letters === 'box';
     body.classList.toggle('ib-pulsation-letters', show);
-    if(show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
+    memoryRender = null;
+    const memoirs = themed && currentPage === 'memory';
+    body.classList.toggle('p7-memoirs', memoirs);
+    byId('page-memory').classList.toggle('memoirs-library', memoirs && _sec.memory === 'lib');
+    if(memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
     if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }
@@ -294,6 +325,9 @@
       calendar.night = night;
       closeEntry();
       startEntry('calendar');
+    }else if(!calendar && body.classList.contains('p7-memoirs') && night !== entry?.night){
+      closeEntry();
+      startEntry('memory');
     }else if(entry && night !== entry.night){
       const load = entry;
       closeEntry();
@@ -575,7 +609,7 @@ img:not([src]){visibility:hidden}
     host?.remove();host=shadow=shell=scene=tables=fields=tab=ports=paths=null;
     origin=panelAnchor=null;ownedOverlay='';engaged=false;
     delete body.dataset.appearance;delete root.dataset.appearance;body.classList.remove('ib-pulsation-desk');
-    if(currentPage==='letters') showSec();
+    if(currentPage==='letters' || currentPage==='memory') showSec();
     restoreStatus();
   }
   function enable(save){
@@ -594,7 +628,7 @@ img:not([src]){visibility:hidden}
       body.dataset.appearance=root.dataset.appearance='pulsation';
       body.append(host);
       loadMailbox().catch(() => {});
-      if(currentPage==='letters') showSec();
+      if(currentPage==='letters' || currentPage==='memory') showSec();
       observation=new MutationObserver(queue);
       observation.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
       if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(host);}
@@ -628,7 +662,9 @@ img:not([src]){visibility:hidden}
     if(!origin || currentPage==='profile') return false;
     _sec.profile='cal';navTo('profile');return true;
   }
-  window.IBPulsation={boot,openPlanner,closePlanner,themeChanged,pageChanged,renderLetters,backOverlay,backToDesk};
+  byId('memoirs-home').onclick = () => {_sec.profile='cal';navTo('profile');};
+  byId('memoirs-theme').onclick = () => byId('theme-drop').click();
+  window.IBPulsation={boot,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

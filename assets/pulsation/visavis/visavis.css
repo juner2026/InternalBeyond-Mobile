@@ -70,7 +70,7 @@ body[data-appearance="pulsation"] #page-beyond.vv-ready #ibfc-locp{order:1;flex-
 body[data-appearance="pulsation"] #page-beyond.vv-ready #ibfc-locp[hidden]{display:none}
 body[data-appearance="pulsation"] #page-beyond.vv-ready .ibfc-imgx{border-radius:50%;background:#160c20bb;color:white;font-size:12px}
 body[data-appearance="pulsation"] #page-beyond.vv-ready .li-ava{position:relative;overflow:visible;border:0;border-radius:50%;color:var(--vv-label);box-shadow:none;background:var(--vv-paper) center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px var(--vv-glaze))}
-body[data-appearance="pulsation"] #page-beyond.vv-ready .li-ava::after{content:'';position:absolute;inset:-10.84% -24.405% -16.71%;background:url(cameo0.webp?v=5ccde310c759) center/100% 100% no-repeat;pointer-events:none}
+body[data-appearance="pulsation"] #page-beyond.vv-ready .li-ava::after{content:'';position:absolute;inset:-10.84% -24.405% -16.71%;--vv-opening:radial-gradient(ellipse 33.6% 39.2% at 50% 47.7%,transparent 98%,#000 100%);-webkit-mask-image:var(--vv-opening);mask-image:var(--vv-opening);background:url(cameo0.webp?v=5ccde310c759) center/100% 100% no-repeat;pointer-events:none}
 body[data-appearance="pulsation"].theme-infernal #page-beyond.vv-ready .li-ava::after{background-image:url(cameo1.webp?v=c264bcdd0169)}
 
 body[data-appearance="pulsation"] #page-beyond.vv-ready .vv-loading{

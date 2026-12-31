@@ -1,0 +1,27 @@
+name: Pulsation night fix
+on:
+  push:
+    branches: [build/night-wall-0101]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 24ff6e0f840d7a9589287312c057fa058229f676
+          sed -i 's@var(--a-rain) center/auto 100% repeat-x@var(--a-rain) center/cover no-repeat@; /^body\[data-appearance=pulsation\]\.on-gal #tb-title{/i body[data-appearance=pulsation].on-gal.theme-infernal #topbar{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+          /^body\[data-appearance=pulsation\]\.on-api::before{inset:0;height:auto}/a body[data-appearance=pulsation].on-api.theme-infernal{isolation:isolate}\nbody[data-appearance=pulsation].on-api.theme-infernal::before{filter:none!important;transform:none!important}' assets/pulsation/host.css
+          sed -i 's/host.css?v=5e230a5b88ac/host.css?v=45eb6b2d80a8/' index.html
+          echo '45eb6b2d80a84db435239abffbb673fcf0e079a12afe35f7d9cb05343b09adb7  assets/pulsation/host.css' | sha256sum -c
+          echo '737263c618c682ec98e4d2919ec8b254b5aecdb9c2d3dc402fa8e54614351c4e  index.html' | sha256sum -c
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/pulsation/host.css index.html
+          git commit -m 'Keep Pulsation night model wallpaper and Album header clear'
+          git push origin HEAD:refs/heads/fix/night-wall-0101

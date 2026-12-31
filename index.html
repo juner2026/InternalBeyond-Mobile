@@ -42,8 +42,8 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=e14186c547e3">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=771a28b9b430">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=669948160b29">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f24ef65f04c0">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -6603,7 +6603,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   <i class="ma-wall" aria-hidden="true"></i><i class="ma-cvbg" id="ma-bg" aria-hidden="true"></i><i class="ma-scrim" aria-hidden="true"></i>
   <div class="ma-head">
     <button class="icon-btn" id="ma-back" title="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="ma-title">Music</div>
+    <div class="ma-title"><span hidden>CHAMBRE VII</span>Music<span hidden>心音听诊室</span></div>
     <button class="icon-btn" id="ma-addtop" title="添加音乐 / 歌词"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
   </div>
   <div class="ma-duo" id="ma-duo"></div>
@@ -6613,7 +6613,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <i class="ma-vinyl" aria-hidden="true"><i class="ma-vlabel"><svg viewBox="0 0 24 24"><circle cx="8" cy="17" r="2.4"/><circle cx="17.5" cy="15" r="2.4"/><path d="M10.4 17V7l9-2.1V15"/></svg></i></i>
     </div>
     <div class="ma-inforow"><div class="ma-info"><div class="ma-t" id="ma-t">Music</div><div class="ma-s" id="ma-s">—</div></div><button class="ma-btn ma-mini" id="ma-mate" title="一起听"><svg viewBox="0 0 24 24"><defs><mask id="mu-mate-m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" fill-opacity="1" stroke="none"/><path transform="translate(6.7 2.6) scale(.76)" d="M12 20.2C10.6 19 3.4 13.9 3.4 9.1c0-2.5 1.9-4.4 4.3-4.4 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.4 0 4.3 1.9 4.3 4.4 0 4.8-7.2 9.9-8.6 11.1z" fill="#000" fill-opacity="1" stroke="#000" stroke-width="4.6"/></mask></defs><g mask="url(#mu-mate-m)"><path transform="translate(-1.4 2.6) scale(.76)" stroke-width="1.8" d="M12 20.2C10.6 19 3.4 13.9 3.4 9.1c0-2.5 1.9-4.4 4.3-4.4 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.4 0 4.3 1.9 4.3 4.4 0 4.8-7.2 9.9-8.6 11.1z"/></g><path transform="translate(6.7 2.6) scale(.76)" stroke-width="1.8" d="M12 20.2C10.6 19 3.4 13.9 3.4 9.1c0-2.5 1.9-4.4 4.3-4.4 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.4 0 4.3 1.9 4.3 4.4 0 4.8-7.2 9.9-8.6 11.1z"/></svg></button><button class="ma-btn ma-mini" id="ma-minipw" title="迷你播放器"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3.2"/><circle cx="9" cy="12" r="2.9"/><circle cx="9" cy="12" r="0.7" fill="currentColor"/><path d="M14.2 10.4h3.3M14.2 13.6h2.2"/></svg></button></div><!-- v204-p：爱心换圆润款；右侧新增迷你播放器开关 -->
-    <div class="ma-acts" id="ma-acts" style="display:none"><button class="ma-btn ma-mini" id="ma-like" title="红心"><svg viewBox="0 0 24 24"><path d="M12 20.2C10.6 19 3.4 13.9 3.4 9.1c0-2.5 1.9-4.4 4.3-4.4 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.4 0 4.3 1.9 4.3 4.4 0 4.8-7.2 9.9-8.6 11.1z"/></svg></button><button class="ma-btn ma-mini" id="ma-addpl" title="加进歌单"><svg viewBox="0 0 24 24"><path d="M4 6.5h12M4 11.5h12M4 16.5h6.5M17.5 13.5v7M14 17h7"/></svg></button><button class="ma-btn ma-mini" id="ma-cmt" title="评论" style="visibility:hidden"><svg viewBox="0 0 24 24"><path d="M5.2 5.5h13.6a1.7 1.7 0 0 1 1.7 1.7v8.1a1.7 1.7 0 0 1-1.7 1.7h-6.6l-4.4 3.2V17H5.2a1.7 1.7 0 0 1-1.7-1.7V7.2a1.7 1.7 0 0 1 1.7-1.7z"/></svg><span class="ma-cnt"></span></button><button class="ma-btn ma-mini" id="ma-more" title="更多" style="visibility:hidden"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r=".55"/><circle cx="12" cy="12" r=".55"/><circle cx="18.5" cy="12" r=".55"/></svg></button></div>
+    <div class="ma-acts" id="ma-acts" style="display:none"><button class="ma-btn ma-mini" id="ma-like" title="红心"><svg viewBox="0 0 24 24"><path d="M12 20.2C10.6 19 3.4 13.9 3.4 9.1c0-2.5 1.9-4.4 4.3-4.4 1.8 0 3.3 1 4.3 2.6 1-1.6 2.5-2.6 4.3-2.6 2.4 0 4.3 1.9 4.3 4.4 0 4.8-7.2 9.9-8.6 11.1z"/></svg></button><button class="ma-btn ma-mini" id="ma-addpl" title="加进歌单"><svg viewBox="0 0 24 24"><path d="M4 6.5h12M4 11.5h12M4 16.5h6.5M17.5 13.5v7M14 17h7"/></svg></button><button class="ma-btn ma-mini" id="ma-cmt" title="评论" style="visibility:hidden"><svg viewBox="0 0 24 24"><path d="M5.2 5.5h13.6a1.7 1.7 0 0 1 1.7 1.7v8.1a1.7 1.7 0 0 1-1.7 1.7h-6.6l-4.4 3.2V17H5.2a1.7 1.7 0 0 1-1.7-1.7V7.2a1.7 1.7 0 0 1 1.7-1.7z"/></svg><span class="ma-cnt"></span></button><button class="ma-btn ma-mini" id="ma-more" title="更多" style="visibility:hidden"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r=".55"/><circle cx="12" cy="12" r=".55"/><circle cx="18.5" cy="12" r=".55"/></svg></button><span hidden aria-hidden="true" class="ma-crest"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 1L31 16 16 31 1 16Z M6 11V6H11M21 6H26V11M26 21V26H21M11 26H6V21"/><path fill="currentColor" stroke="none" d="M13.6 7.5H18.4V13.6H24.5V18.4H18.4V24.5H13.6V18.4H7.5V13.6H13.6Z"/></svg></span></div>
     <div class="ma-lyr" id="ma-lyr"></div>
   </div>
   <div class="ma-foot">
@@ -33947,9 +33947,13 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
   function _maCur(){return (typeof _pw!=='undefined'&&_pw.idx>=0&&_pw.list)?_pw.list[_pw.idx]:null}
   window._maTimeM=function(){_maTime()};/* 手机端 v647：弹层关了补一次进度与歌词 */
   window.openMusicApp=async function(){
+    const render=window.IBPulsation?.openingMusic();
     try{await _pwLoad()}catch(e){}
     var el=$i('music-app');if(!el)return;
-    el.classList.add('open');_maBindOnce();_maPaint(true);_maDuoDraw();
+    if(render&&!el.classList.contains('open'))return;
+    el.classList.add('open');_maBindOnce();_maPaint(true);
+    const duo=_maDuoDraw();
+    if(render)render.duo=duo;
   };
   function closeMusicApp(){var el=$i('music-app');if(el)el.classList.remove('open')}
   function _maBindOnce(){

@@ -28,6 +28,18 @@
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
   const pageArt = {
+    music: [
+      [
+        "music/paper0.webp?v=538e94cfe320",
+        "music/disc0.webp?v=7bed3c7b85a6",
+        "music/arm0.webp?v=7dc98c7e74d1"
+      ],
+      [
+        "music/paper1.webp?v=deb6b2fd11c0",
+        "music/disc1.webp?v=df63beff2fd6",
+        "music/arm1.webp?v=e9021f6995a7"
+      ]
+    ],
     "memory": [
       [
         "memoirs/glass0.webp?v=4c8cbf565208",
@@ -146,7 +158,7 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录'};
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -157,7 +169,8 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    if(load.page === 'calendar') byId('ca-back').click();
+    if(load.page === 'music') byId('music-app').classList.remove('open');
+    else if(load.page === 'calendar') byId('ca-back').click();
     else {
       _sec.profile = 'cal';
       navTo('profile');
@@ -230,7 +243,19 @@
     memoryRender = Promise.resolve(render);
     queue();
   }
+  // The player opens from the desk, chat or library. Start the veil before
+  // reading the queue, and let native back cancel an unfinished opening.
+  const player = byId('music-app');
+  let musicRender;
+  function openingMusic(){
+    if(body.dataset.appearance !== 'pulsation') return;
+    closeEntry();
+    player.classList.add('open');
+    startEntry('music');
+    return musicRender = {};
+  }
   function contentReady(load){
+    if(load.page === 'music') return musicRender?.duo;
     if(load.page === 'memory') return !!memoryRender;
     if(load.page === 'calendar') return calendar?.view?.portraits;
     if(load.page === 'letters') return mailbox?.ready;
@@ -246,6 +271,18 @@
     if(!load.decoded || load.painting || !contentReady(load)) return;
     load.painting = true;
     const media = [];
+    if(load.page === 'music'){
+      try{await musicRender.duo;}catch(error){console.warn('[Pulsation] Together', error);}
+      if(entry !== load) return;
+      player.getBoundingClientRect();
+      media.push(...player.querySelectorAll('#ma-duo img'));
+      const cover = player.querySelector('.ma-vlabel').style.backgroundImage;
+      if(cover){
+        const img = new Image();
+        img.src = cover.slice(5,-2);
+        media.push(img);
+      }
+    }
     if(load.page === 'memory'){
       try{await memoryRender;}catch(error){
         console.error('[Pulsation] Memoirs', error);
@@ -321,7 +358,10 @@
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     mailbox?.themeChanged();
-    if(calendar && night !== calendar.night){
+    if(player.classList.contains('open') && musicRender && night !== entry?.night){
+      closeEntry();
+      startEntry('music');
+    }else if(calendar && night !== calendar.night){
       calendar.night = night;
       closeEntry();
       startEntry('calendar');
@@ -418,6 +458,10 @@
     const desk = onDesk();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
     host.hidden = !desk;
+    if(musicRender && !player.classList.contains('open')){
+      musicRender = null;
+      if(entry?.page === 'music') closeEntry();
+    }
     if(entry) revealEntry(entry);
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
@@ -664,7 +708,7 @@ img:not([src]){visibility:hidden}
   }
   byId('memoirs-home').onclick = () => {_sec.profile='cal';navTo('profile');};
   byId('memoirs-theme').onclick = () => byId('theme-drop').click();
-  window.IBPulsation={boot,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
+  window.IBPulsation={boot,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

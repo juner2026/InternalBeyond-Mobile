@@ -90,7 +90,7 @@ export function mount() {
   const stage = el('stage'), reader = el('reader'), garden = el('garden');
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('mailbox.css?v=de8a0321fb04', import.meta.url);
+  css.href = new URL('mailbox.css?v=50ba933dfddb', import.meta.url);
   stage.hidden = true;
   css.onload = () => { stage.hidden = false; };
   css.onerror = () => {

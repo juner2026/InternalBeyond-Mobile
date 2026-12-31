@@ -27,8 +27,99 @@
     for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
+  // The CSS fallback is part of the page. Upgrade each layer only after decode,
+  // keyed by filename so a late response cannot overwrite the other theme.
+  const pageArt = {
+    "blog": [
+      [
+        "journal/base0.webp?v=241151c3a9f1",
+        "journal/ground0.webp?v=5242099abacc",
+        "journal/focus0.webp?v=f2e3d6726a3c",
+        "journal/index0.webp?v=8f6b7601b502",
+        "journal/file0.webp?v=ead92c0c7644"
+      ],
+      [
+        "journal/base1.webp?v=6c83e6879385",
+        "journal/ground1.webp?v=0ef40a0cd22e",
+        "journal/focus1.webp?v=8f35ca32f7a1",
+        "journal/index1.webp?v=50d8e4b3a95c",
+        "journal/file1.webp?v=bb7cc39050f5"
+      ]
+    ],
+    "letters": [
+      [
+        "lettres/haze0.webp?v=b6b27970ed49",
+        "lettres/gauche0.webp?v=2310dfe5d761",
+        "lettres/droite0.webp?v=39c23c31aa5e",
+        "lettres/fil0.webp?v=e8133331059c",
+        "lettres/poche0.webp?v=69347797ed2d",
+        "lettres/pli0.webp?v=f0a7926699d9",
+        "lettres/arteres0.webp?v=788592aca427",
+        "lettres/sceau.webp?v=1c6e7f8feb98"
+      ],
+      [
+        "lettres/haze1.webp?v=7e1555ed54ce",
+        "lettres/gauche1.webp?v=edad49dc51d2",
+        "lettres/droite1.webp?v=133d021335fa",
+        "lettres/fil1.webp?v=ceecea905f2b",
+        "lettres/poche1.webp?v=c8cbc7249a84",
+        "lettres/pli1.webp?v=6a7ff41d8978",
+        "lettres/arteres1.webp?v=34338ae1a321",
+        "lettres/sceau.webp?v=1c6e7f8feb98",
+        "lettres/veins.webp?v=5b3056fd190f"
+      ]
+    ],
+    "beyond": [
+      [
+        "visavis/porch0.webp?v=47485c8e469c",
+        "visavis/key0.webp?v=0063d767aea8",
+        "visavis/cameo0.webp?v=5ccde310c759",
+        "visavis/ground0.webp?v=d057992b517e",
+        "visavis/storey00.webp?v=66030939ea45",
+        "visavis/storey10.webp?v=b3408c088e30",
+        "visavis/storey20.webp?v=2fa859516bab",
+        "visavis/ava0.webp?v=c37b6a42d83c",
+        "visavis/ava1.webp?v=feff48dcc83f",
+        "visavis/ava2.webp?v=69ad05eb4fb4"
+      ],
+      [
+        "visavis/porch1.webp?v=d8961e918d5c",
+        "visavis/key1.webp?v=a74eb407db73",
+        "visavis/cameo1.webp?v=c264bcdd0169",
+        "visavis/ground1.webp?v=49b90cd1ac9d",
+        "visavis/storey01.webp?v=52c9e4cc8d75",
+        "visavis/storey11.webp?v=63ea2526ff89",
+        "visavis/storey21.webp?v=3fbcaa1b2909",
+        "visavis/ava0.webp?v=c37b6a42d83c",
+        "visavis/ava1.webp?v=feff48dcc83f",
+        "visavis/ava2.webp?v=69ad05eb4fb4",
+        "visavis/vacant0.webp?v=4b4d3e88c001",
+        "visavis/vacant2.webp?v=0561881f5c67",
+        "visavis/pulse.webp?v=95705ddd2837"
+      ]
+    ]
+  };
+  const decoding = new Set();
+  function loadPageArt(){
+    if(body.dataset.appearance !== 'pulsation') return;
+    if(currentPage === 'letters' && (_sec.letters !== 'box' || !mailbox)) return;
+    const paths = pageArt[currentPage]?.[+dark()];
+    if(!paths) return;
+    const style = currentPage === 'beyond' ? byId('page-beyond').style : body.style;
+    for(const path of paths){
+      const key = '--p7-' + path.split('.')[0].replace('/', '-');
+      if(style.getPropertyValue(key) || decoding.has(key)) continue;
+      decoding.add(key);
+      const image = new Image();
+      image.src = base + path;
+      image.decode().then(() => {
+        style.setProperty(key, `url("${image.src}")`);
+      }).catch(() => {}).finally(() => decoding.delete(key));
+    }
+  }
   let mailbox;
   function pageChanged(){
+    loadPageArt();
     const show = body.dataset.appearance === 'pulsation' && currentPage === 'letters' && _sec.letters === 'box';
     body.classList.toggle('ib-pulsation-letters', show);
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
@@ -36,9 +127,10 @@
   async function renderLetters(real, sample, originals){
     try{
       if(!mailbox){
-        const {mount} = await import('./lettres/mailbox.js?v=f0d5c71e87da');
+        const {mount} = await import('./lettres/mailbox.js?v=3680f7a283b8');
         if(!body.classList.contains('ib-pulsation-letters')) return;
         mailbox ||= mount();
+        loadPageArt();
       }
       mailbox.render(real, sample, originals);
     }catch(error){
@@ -53,6 +145,7 @@
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     mailbox?.themeChanged();
+    loadPageArt();
     root.classList.toggle('sp-dark',night);
     byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
     palette();

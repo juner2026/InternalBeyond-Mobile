@@ -523,3 +523,63 @@ body[data-appearance=pulsation].p7-whispers #arch-list .diy-name{color:var(--w-h
 body[data-appearance=pulsation].p7-whispers #arch-list .diy-sub{color:var(--w-sub);font:500 calc(14 * var(--wu))/1.55 'IB P7 Latin',var(--w-cn)}
 body[data-appearance=pulsation].p7-whispers #arch-list .btn{flex:none;padding:calc(9 * var(--wu)) calc(17 * var(--wu));font-size:calc(14 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers #sec-chat-arch .hint{border-top:1px solid var(--w-fine);padding:calc(17 * var(--wu)) calc(5 * var(--wu)) 0;margin:0 calc(7 * var(--wu)) calc(14 * var(--wu));color:var(--w-sub);font:500 calc(14 * var(--wu))/1.9 var(--w-cn);text-shadow:none}
+
+/* Whispers · chat drawer and message slip. Keep the native scroll containers and actions. */
+body[data-appearance=pulsation] :is(#chat-side,#sheet-msginfo){
+  --tx:var(--w-ink);--tx2:var(--w-head);--tx3:var(--w-sub);--acc:var(--w-wine);--line:var(--w-fine);--glass-line:var(--w-rail);
+  --slip-type:'IB P7 Latin',var(--w-cn);--slip-ground:linear-gradient(var(--w-paper),var(--w-paper)),var(--w-wall) center/cover no-repeat var(--w-deck);
+  --slip-enamel:linear-gradient(155deg,var(--w-hi),var(--w-paper) 48%,var(--w-deck) 80%,var(--w-hi));
+  --slip-ruby:radial-gradient(ellipse at 36% 24%,#ffe8dd 4%,#ef2548 22%,#7c0025 58%,#be1035 80%);
+  font-family:var(--w-cn);color:var(--tx)
+}
+body[data-appearance=pulsation] #chat-side .bsd-mask{background:#160b2380;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+html body[data-appearance=pulsation] #chat-side .bsd-panel{
+  width:min(82vw,340px);padding:calc(10px + var(--satR)) calc(16px + var(--sar)) calc(22px + var(--sab)) 23px;
+  background:linear-gradient(90deg,transparent 2px,var(--w-rail) 2px 3px,transparent 3px 9px,var(--w-rail) 9px 10px,transparent 10px),
+    repeating-linear-gradient(45deg,transparent 0 3px,var(--w-fine) 3px 4px) 3px 0/6px 100% no-repeat,var(--slip-ground)!important;
+  border:0;border-left:1px solid var(--w-rail);border-radius:0;box-shadow:inset 6px 0 16px var(--w-shade),-8px 0 26px #16091e4d
+}
+body[data-appearance=pulsation] #chat-side .bsd-head{
+  background:var(--w-key) right center/min(52%,136px) auto no-repeat;padding:10px 0 10px 3%;color:var(--tx2);font:italic 500 44px/1.07 'IB P7 Latin',serif
+}
+body[data-appearance=pulsation] :is(#chat-side .bsd-head,#sheet-msginfo .mi-who):before{
+  content:'CHAMBRE VII';display:block;color:var(--acc);font:600 11px/1.4 'IB P7 Latin',serif;letter-spacing:.17em
+}
+body[data-appearance=pulsation] #chat-side .bsd-head:after{content:'私语接线室';display:block;color:var(--tx3);font:500 13px/1.6 var(--w-cn);letter-spacing:.34em}
+body[data-appearance=pulsation] #chat-side .bsd-lab{display:flex;align-items:center;gap:12px;margin:12px 0 6px;color:var(--acc);font:500 14px/1.5 var(--w-cn);letter-spacing:.32em}
+body[data-appearance=pulsation] #chat-side .bsd-lab:before,body[data-appearance=pulsation] #chat-side .bsd-lab:after{
+  content:'';flex:1;height:7px;background:var(--slip-ruby) right center/6px 7px no-repeat,linear-gradient(90deg,transparent,var(--w-rail)) center/100% 1px no-repeat;border-radius:0 4px 4px 0
+}
+body[data-appearance=pulsation] #chat-side .bsd-lab:after{transform:scaleX(-1);margin-left:-.32em}
+body[data-appearance=pulsation] #chat-side .cs-item{
+  position:relative;min-height:clamp(44px,5.65vh,54px);padding:6px 3%;gap:12px;white-space:normal;overflow-wrap:anywhere;font:600 1rem/1.4 var(--slip-type);color:var(--tx2)
+}
+body[data-appearance=pulsation] #chat-side .cs-item+.cs-item:before{content:'';position:absolute;inset:0 0 auto 44px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+body[data-appearance=pulsation] #chat-side .cs-cn{color:var(--tx);font:500 .92rem/1.5 var(--w-cn)}
+body[data-appearance=pulsation] #chat-side .cs-i{width:30px;height:30px;padding:5px;background:var(--slip-enamel);border:1px solid var(--w-rail);border-radius:50%;box-shadow:inset 0 0 0 2px var(--w-paper),0 2px 4px var(--w-shade)}
+body[data-appearance=pulsation] #chat-side .cs-item:active{background:var(--w-nav)}
+
+html body[data-appearance=pulsation] #sheet-msginfo.sheet{
+  background:var(--slip-ground)!important;border-top:1px solid var(--w-rail);box-shadow:inset 0 3px var(--w-hi),inset 0 4px var(--line),0 -8px 32px #14091b55;
+  padding:14px calc(16px + var(--sar)) calc(18px + var(--sab)) calc(16px + var(--sal))
+}
+body[data-appearance=pulsation] #sheet-msginfo :is(#mi-body,.sheet-btns){max-width:520px;margin-inline:auto}
+body[data-appearance=pulsation] #sheet-msginfo .mi-head{gap:18px;min-height:80px;padding:6px 0 6px 11px;margin-bottom:9px}
+body[data-appearance=pulsation] #sheet-msginfo .mi-head:after{content:'';flex:0 0 24%;height:72px;background:var(--w-letters) center/contain no-repeat;filter:drop-shadow(0 3px 3px var(--w-shade))}
+body[data-appearance=pulsation] #sheet-msginfo .mi-ava{position:relative;width:50px;height:50px;overflow:visible;border:none;background-color:var(--w-hi);font:600 26px var(--slip-type);color:var(--acc);filter:drop-shadow(0 3px 3px var(--w-shade))}
+body[data-appearance=pulsation] #sheet-msginfo .mi-ava:after{content:'';position:absolute;inset:-22.32% -17.5%;background:var(--w-rim) center/contain no-repeat;pointer-events:none}
+body[data-appearance=pulsation] #sheet-msginfo .mi-who{flex:1;min-width:0;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #sheet-msginfo .mi-nm{color:var(--tx2);font:600 1.45rem/1.25 var(--slip-type)}
+body[data-appearance=pulsation] #sheet-msginfo .mi-rl{margin-top:2px;font:500 .78rem/1.4 var(--slip-type)}
+body[data-appearance=pulsation] #sheet-msginfo .mi-grid{padding:2px 12px;background:var(--w-paper);border:1px solid var(--line);border-radius:14px 4px;box-shadow:inset 0 0 0 3px var(--w-nav),inset 0 0 0 4px var(--line)}
+body[data-appearance=pulsation] #sheet-msginfo :is(.mi-row,.ctx-row){gap:12px;font-size:.84rem;line-height:1.6;padding:8px 2px}
+body[data-appearance=pulsation] #sheet-msginfo .mi-grid>:last-child{border-bottom:none}
+body[data-appearance=pulsation] #sheet-msginfo .mi-row b{text-align:start;word-break:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body[data-appearance=pulsation] #sheet-msginfo .mi-cw-bar i{background:var(--w-wine)}
+body[data-appearance=pulsation] #sheet-msginfo :is(.mi-btn,.sheet-btns .btn){
+  min-height:44px;padding:9px 12px;font:500 .9rem/1.4 var(--w-cn);letter-spacing:.1em;color:var(--tx2);border:1px solid var(--w-rail);border-radius:16px 5px;
+  background:var(--slip-enamel);box-shadow:inset 0 0 0 2px var(--w-nav),inset 0 0 0 3px var(--line),0 2px 4px var(--w-shade)
+}
+body[data-appearance=pulsation] #sheet-msginfo .mi-btn.danger{background:transparent;color:var(--w-gem);border-color:var(--line);box-shadow:none}
+body[data-appearance=pulsation] #sheet-msginfo .sheet-btns .btn{border-radius:24px;background:linear-gradient(#a72243,#660a2a 58%,#831131);color:#fff3e7;box-shadow:inset 0 0 0 2px #710e2b,inset 0 0 0 3px #e1adb4,0 2px 5px var(--w-shade);letter-spacing:.35em}
+body[data-appearance=pulsation] #sheet-msginfo :is(.mi-btn,.sheet-btns .btn):active{background:var(--w-wine);color:var(--p7-paper);box-shadow:none}

@@ -42,7 +42,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f7c37e312d53">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=e2cadd279e16">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -7069,7 +7069,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   <div class="f-group" style="margin-top:14px"><label>提前提醒天数</label>
     <div class="sel"><select id="cale-lead"><option value="0">当天</option><option value="1">1 天</option><option value="3">3 天</option><option value="7">7 天（默认）</option><option value="14">14 天</option></select></div>
   </div>
-  <div class="sheet-btns"><button class="btn" data-close="1">取消</button><button class="btn primary" id="cale-save">保存</button></div>
+  <div class="sheet-btns"><button class="btn" data-close="1">取消</button><button class="btn" id="cale-delete" hidden>删除</button><button class="btn primary" id="cale-save">保存</button></div>
 </div>
 
 <div class="sheet" id="sheet-mcp">
@@ -33777,17 +33777,44 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
     _caHeros.sort(function(a,b){return (a.ts||9e15)-(b.ts||9e15)});
     _caHeros.unshift({name:'InternalBeyond',ts:(siteManual||site),site:true});/* v142-p：#1 手动值优先，无手动值沿用推算 */
   }
-  window.openCalApp=async function(){
+  var _caPlanner=null;
+  async function _caLoad(){
     try{await loadCal()}catch(e){}
     try{if(typeof loadAbout==='function')await loadAbout()}catch(e){}/* v140-p：#1 名片要用户昵称与头像 */
+  }
+  window.openCalApp=async function(){
     var el=$i('cal-app');if(!el)return;
+    if(document.body.dataset.appearance==='pulsation'){
+      if(el.classList.contains('open'))return;
+      _caBindOnce();
+      el.classList.add('p7-calendar','open');
+      return window.IBPulsation.openPlanner(el,{
+        edit:_caOpenSheet,tab:_caGo,refresh:caRender,
+        partner:function(dir){_caHeroIdx+=dir;caRender()},
+        data:_caLoad().then(_caBuildHeros).catch(function(){_caHeros=[{name:'InternalBeyond',ts:0,site:true}]}),
+        init:function(view){
+          _caPlanner=view;_caHeroIdx=0;_caNDirty=true;
+          $i('ca-nscroll').scrollTop=0;
+          _caGo(_caTab);caRender();
+        }
+      });
+    }
+    await _caLoad();
     _caNDirty=true;try{var _nsc=$i('ca-nscroll');if(_nsc)_nsc.scrollTop=0}catch(e){}_caGo(_caTab);/* v414-p：同一次运行里记住上次停在哪一页；便笺页每次打开从最新那张画起 */
     el.classList.add('open');_caBindOnce();
     _caHeroIdx=0;
     try{await _caBuildHeros()}catch(e){_caHeros=[{name:'InternalBeyond',ts:0,site:true}]}
     caRender();
   };
-  function closeCalApp(){var el=$i('cal-app');if(el)el.classList.remove('open')}
+  function closeCalApp(){
+    var el=$i('cal-app');if(!el)return;
+    el.classList.remove('open');
+    if(el.classList.contains('p7-calendar')){
+      window.IBPulsation.closePlanner();_caPlanner=null;
+      el.getBoundingClientRect(); // Finish the instant close before restoring the native transition.
+      el.classList.remove('p7-calendar');
+    }
+  }
   function _caBindOnce(){
     if(_caBound)return;_caBound=true;
     $i('ca-back').addEventListener('click',closeCalApp);
@@ -33795,7 +33822,16 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
     var _caRs=null;window.addEventListener('resize',function(){clearTimeout(_caRs);_caRs=setTimeout(function(){var el=$i('cal-app');if(el&&el.classList.contains('open'))_caFitNames($i('ca-hero'))},120)});/* v141-p：#2 旋转 / 改宽时重算字号 */
   }
   function _caKindCls(k){return k==='anni'||k==='anniv'||k==='birthday'?'k-anni':(k==='memo'?'k-memo':(k==='meet'?'k-meet':(k==='period'?'k-period':'')))}/* v156-p：#5 */
+  async function _caDelete(ev,fromSheet){
+    if(!await confirmDlg('删除「'+(ev.title||'')+'」？','删除'))return;
+    try{await dbDelete('calEvents',ev.id)}catch(err){toast('删除失败');return}
+    if(fromSheet)closeSheets();
+    await loadCal();caRender();try{drawCal()}catch(e2){}toast('已删除');
+  }
   function _caOpenSheet(editId,dateStr,ev){
+    var del=$i('cale-delete');
+    del.hidden=!(_caPlanner&&editId&&!ev.virtual);
+    del.onclick=del.hidden?null:function(){_caDelete(ev,true)};
     window._caleEditId=editId||'';
     $('cale-title').textContent=editId?'编辑事项':'新建事项';
     $('cale-t').value=ev?(ev.title||''):'';
@@ -33831,7 +33867,9 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
     return Math.round((nx-t0)/86400000);
   }
   function caRender(){
-    
+    var evs=(typeof _calEvents!=='undefined'&&_calEvents)||[];
+    var rows=evs.map(function(ev){return{ev:ev,du:_caDu(ev)}});
+    rows.sort(function(a,b){return a.du-b.du||String(a.ev.date||'').localeCompare(String(b.ev.date||''))});
     var hero=$i('ca-hero');
     if(hero){
       if(!_caHeros.length)_caHeros=[{name:'InternalBeyond',ts:0,site:true}];
@@ -33842,6 +33880,10 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
       hero.classList.toggle('no-record',!h.ts);
       var meName=String((typeof _about!=='undefined'&&_about&&_about.name)||'Sui'),meAva='';
       try{meAva=(typeof _pfAvatar==='function'?_pfAvatar(_about):(_about&&_about.avatar))||''}catch(e){}
+      if(_caPlanner){
+        _caPlanner.render(rows,{name:meName,ava:meAva},h,_caAnnivDu(h.ts),_caHeros.length);
+        return;
+      }
       var aiAva=h.site?_caSiteIcon():(h.ava||'');
       var html='<button class="ca-hb" id="ca-hprev" title="上一位"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><div class="ca-hm">'
         +'<div class="ca-duo">'+_CA_UNDER_SVG+'<div class="ca-ava me"></div><div class="ca-ava ai'+(h.site?' site':'')+'"></div>'+_CA_OVER_SVG+'</div>'
@@ -33865,9 +33907,6 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
       if(nx2)nx2.addEventListener('click',function(){_caHeroIdx++;caRender()});
     }
     
-    var evs=(typeof _calEvents!=='undefined'&&_calEvents)||[];
-    var rows=evs.map(function(ev){return{ev:ev,du:_caDu(ev)}});
-    rows.sort(function(a,b){return a.du-b.du||String(a.ev.date||'').localeCompare(String(b.ev.date||''))});
     var lab=$i('ca-lab');if(lab)lab.innerHTML='<span>ALL · 全部日程</span><b>'+evs.length+' 项</b>';
     var box=$i('ca-list');if(!box)return;box.innerHTML='';
     if(!rows.length){box.innerHTML='<div class="ca-grp"><div class="ca-empty"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8.5 14h3M8.5 17h7"/></svg><span>还没有任何日程<br>点右上「＋」记下第一条</span></div></div>';return}
@@ -33904,19 +33943,18 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
         row.addEventListener('click',function(){_caOpenSheet(ev.id,ev.date,ev)});
         row.querySelector('.cx').addEventListener('click',async function(e){
           e.stopPropagation();
-          if(!await confirmDlg('删除「'+(ev.title||'')+'」？','删除'))return;
-          try{await dbDelete('calEvents',ev.id)}catch(err){toast('删除失败');return}
-          await loadCal();caRender();try{drawCal()}catch(e2){}toast('已删除');
+          await _caDelete(ev);
         });
         grp.appendChild(row);
       });
       box.appendChild(grp);
     });
   }
-  window._caAppRefresh=async function(){/* 保存/AI 写日历后热刷新（参数兼容旧调用，忽略） */
+  window._caAppRefresh=async function(date){/* 保存/AI 写日历后热刷新 */
     var el=$i('cal-app');if(!el||!el.classList.contains('open'))return;
     try{await loadCal()}catch(e){}
     caRender();
+    if(_caPlanner&&date)_caPlanner.saved(date);
     try{if(_caTab==='nt')_caNotesPaint(_caNsN);else _caNDirty=true}catch(e){}/* v414-p：便笺页开着时一起刷新（数据没变不重画） */
   };
   try{var _oldAdvCal=_advCalRefreshM;_advCalRefreshM=function(){try{_oldAdvCal()}catch(e){}try{window._caAppRefresh&&window._caAppRefresh()}catch(e){}}}catch(e){}
@@ -34033,6 +34071,7 @@ var _oldProcIbOpsM=procIbOps;procIbOps=async function(cfg,m){var raw=String(m&&m
   }
   function _caGo(k){
     k=(k==='nt')?'nt':'ev';_caTab=k;
+    if(_caPlanner)_caPlanner.page(k==='nt');
     var el=$i('cal-app');if(el)el.classList.toggle('ca-nt',k==='nt');
     var t=$i('ca-ttl');if(t)t.textContent=(k==='nt')?'NOTES · 便笺':'CALENDAR · 日程';
     if(k==='nt'){_caNotesPaint(0);_caNRailFit();_caNRailCur='';setTimeout(_caNSheen,0)}
@@ -52884,6 +52923,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </div>
 </template>
 <script src="./assets/pulsation/visavis/visavis.js?v=7e0b4f6ff3bb"></script>
-<script src="./assets/pulsation/desk.js?v=3ffeb4271be8"></script>
+<script src="./assets/pulsation/desk.js?v=3d106a61d7bc"></script>
 </body>
 </html>

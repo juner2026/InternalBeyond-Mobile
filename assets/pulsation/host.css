@@ -55,3 +55,31 @@ html body[data-appearance=pulsation].on-blog.j7 #page-blog .spill,
 html body[data-appearance=pulsation].on-blog.j7 #m-blog-read .brv-top-m{
   border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;
 }
+
+/* Planner shares the native calendar's note rail and its full event editor. */
+@font-face{font-family:'IB P7 Planner';font-weight:500;src:url(planner/zh.ttf?v=db93dbd6ea2f)}
+body[data-appearance=pulsation].ca-dock #dock,
+#cal-app.p7-calendar>:is(.ca-head,.ca-wall,.ca-scrim,#ca-escroll){display:none!important}
+body #cal-app.p7-calendar{transition:none;background:var(--p7-bg)!important;--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent)}
+#ib-p7-planner{display:block;height:100%;padding:var(--satR) var(--sar) 0 var(--sal);box-sizing:border-box}
+#ib-p7-planner #ca-nscroll{padding:0 35px 20px 20px;overscroll-behavior:contain;font-family:'IB P7 Planner','Songti SC',serif}
+#cal-app.p7-calendar #ca-nrail{top:calc(130px + var(--satR))!important;right:max(5px,50% - 235px);bottom:calc(90px + var(--sab))}
+#cal-app.p7-calendar #ca-nrail button{background:var(--p7-control);color:var(--p7-ink)}
+#cal-app.p7-calendar #ca-nrail button.on{background:var(--p7-accent);color:var(--p7-paper)}
+#ib-p7-planner .ca-slv{margin:0;padding:0;box-shadow:none;background:none!important}
+#ib-p7-planner :is(.ca-slv-lip,.ca-slv-seam,.ca-slv-film,.ca-sfl){display:none}
+#ib-p7-planner .ca-slv:before{display:none}
+#ib-p7-planner .ca-slv-h .en,#ib-p7-planner .ca-sf em{font:italic 600 23px 'IB P7 Latin',serif}
+#ib-p7-planner #ca-nlist :is(.ca-slip,.ca-nempty){margin:12px 0 28px;padding:24px 20px;border:1px solid var(--p7-line);outline:1px solid var(--p7-line);outline-offset:-6px;border-radius:0;background:linear-gradient(125deg,var(--p7-control) -30%,transparent 48%),var(--p7-paper);box-shadow:0 5px 14px #31071826}
+#ib-p7-planner .ca-slip:before{content:'';position:absolute;top:-6px;left:auto;right:35px;width:14px;height:14px;border:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fffbf5,#ac0c38 36%,#680121 66%,#efbeac);box-shadow:0 4px 5px #31071833}
+#ib-p7-planner .ca-slip:nth-of-type(odd):not(.gone){transform:rotate(-1deg)}
+#ib-p7-planner .ca-slip .ca-sb{color:var(--p7-ink);font-size:15px;line-height:1.9;background:repeating-linear-gradient(transparent 0 calc(1.9em - 1px),color-mix(in srgb,var(--p7-line) 32%,transparent) calc(1.9em - 1px) 1.9em)}
+#ib-p7-planner .ca-sh{padding-right:22px}
+#ib-p7-planner .ca-st{padding-right:0}
+#ib-p7-planner .ca-sh b{font-family:'IB P7 Latin',serif}
+#ib-p7-planner .ca-slip .cal-note-x{background:var(--p7-control);color:var(--p7-accent);top:12px;right:12px}
+body[data-appearance=pulsation].ca-dock #sheet-cal{--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent);color:var(--tx);background:var(--p7-paper);font-family:'IB P7 Planner','Songti SC',serif;outline:1px solid var(--p7-line);outline-offset:-6px}
+body[data-appearance=pulsation].ca-dock #sheet-cal h3{text-align:center;color:var(--p7-accent);letter-spacing:.25em}
+body[data-appearance=pulsation].ca-dock #sheet-cal h3:before{content:'Appointment';display:block;font:italic 500 38px/1 'IB P7 Latin',serif;color:var(--p7-ink);letter-spacing:0;margin-bottom:8px}
+body[data-appearance=pulsation].ca-dock #cale-save{background:linear-gradient(#ba173e,#740323);color:#fff0e6;border:3px double #f2baab}
+#cale-delete[hidden],body:not(.ca-dock) #cale-delete{display:none!important}

@@ -42,8 +42,8 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=669948160b29">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=b30eaf176439">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=8fc8c3e4d705">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=66a16472b35e">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -12500,6 +12500,7 @@ async function _favOpen(startCid){var old=document.getElementById('fav-ov');if(o
   var ov=document.createElement('div');ov.id='fav-ov';
   ov.innerHTML='<div class="cv-head glass fav-head"><button class="icon-btn" id="fav-back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cv-title"><div class="fav-tt" id="fav-tt"></div></div><div class="fav-sq" id="fav-sq"><button class="fav-sq-b" id="fav-sq-b" type="button" aria-label="搜索收藏"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><input id="fav-sq-in" autocomplete="off"></div><button class="icon-btn" id="fav-theme" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M12 3.5c-3 3.2-5 5.8-5 8.7a5 5 0 0 0 10 0c0-2.9-2-5.5-5-8.7z"/></svg></button></div><div class="fav-body"><div class="fav-card" id="fav-card"></div><div class="fav-wall"></div></div>';
   document.body.appendChild(ov);
+  var reliquary=window.IBPulsation?.openingTreasures(ov,step);
   ov.querySelector('#fav-back').addEventListener('click',function(){try{if(_favAu)_favAu.pause()}catch(e){}ov.remove()});
   ov.querySelector('#fav-theme').addEventListener('click',function(){try{applyTheme(!document.body.classList.contains('theme-infernal'))}catch(e){}});
   var favY=0,favM='all',_MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];function cOf(f){return f.ts||f.created||0}function yOf(f){return new Date(cOf(f)).getFullYear()}function mOf(f){return new Date(cOf(f)).getMonth()}/* v281-p：年 / 月筛选状态 */
@@ -12518,7 +12519,8 @@ async function _favOpen(startCid){var old=document.getElementById('fav-ov');if(o
     var sig='';try{sig=String((_mp&&_mp.perAi&&_mp.perAi[cur]&&_mp.perAi[cur].sig)||'').trim()}catch(e){}/* v196-p：签名＝社交圈资料卡的个性签名（perAi.sig） */
     var card=ov.querySelector('#fav-card');card.innerHTML='<div class="fav-ch fav-ch2"><button class="fav-nav" id="fav-prev" aria-label="上一位"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><div class="fav-ava"></div><div class="fav-ct"><div class="fav-cn">'+esc(nm)+'</div></div><div class="fav-yr" id="fav-yr">'+yrH+'</div></div>'+'<div class="fav-mo" id="fav-mo">'+moH+'</div>';/* v281-p：头像 + 昵称 + 换好友 在左、年份带在右；月份带一行；说明句独占底行；「· N 瞬」与 September 行撤掉 *//* v197-p：名片只留「昵称's」、头像放大；条数与序号撤掉，说明句居中放在 ‹ › 之间 *//* v195-p：名片＝下面纸条同款的一张纸 */
     try{setAvaEl(card.querySelector('.fav-ava'),avaOf(cur),nm)}catch(e){}
-    card.querySelector('#fav-prev').addEventListener('click',function(){step(-1)});/* v282-p：只留一枚换好友键（循环），左右滑名片照旧两个方向都能换 */
+    if(reliquary)reliquary.portrait();
+    else card.querySelector('#fav-prev').addEventListener('click',function(){step(-1)});/* v282-p：只留一枚换好友键（循环），左右滑名片照旧两个方向都能换 */
     (function(){var yr=card.querySelector('#fav-yr'),mo=card.querySelector('#fav-mo');if(!yr||!mo)return;
       yr.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.classList.contains('dim'))return;favY=parseInt(b.dataset.y,10);favM='all';paint()});
       mo.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;favM=b.dataset.m==='all'?'all':parseInt(b.dataset.m,10);paint()});
@@ -12536,6 +12538,7 @@ async function _favOpen(startCid){var old=document.getElementById('fav-ov');if(o
       c.innerHTML='<span class="fav-clip"><svg viewBox="0 0 24 40"><path d="M8 10v17a4 4 0 0 0 8 0V7a2.5 2.5 0 0 0-5 0v18a1 1 0 0 0 2 0V10"/></svg></span><button class="fav-x" type="button" aria-label="移除">×</button>'
         +'<div class="fav-media"></div>'+(f.uq?'<div class="fav-uq">'+esc(_favUq1(f.uq))+'</div>':'')+(body?'<div class="fav-tx mdr">'+body+'</div>':'')+thH+'<div class="fav-ft"><span'+(f.role==='user'?' class="fav-me"':'')+'>'+esc(f.role==='user'?'Me':_nmByIdM(f.sid||((f.cfgId&&String(f.cfgId).indexOf('group_')!==0)?f.cfgId:''),f.who||''))+(f.kind==='letter'?'<i class="fav-ft-th fav-ft-lt"> · '+(f.diablo?'Lettre du diable':'Letters')+'</i>':'')+'</span><time>'+ds+'</time></div><span class="fav-fold" title="展开"></span><button class="fav-up" type="button" aria-label="收起"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>';/* v195-p：展开后右下角出现收起小箭头 */
 
+      if(reliquary)reliquary.paper(c);
       c.querySelector('.fav-fold').addEventListener('click',function(ev){ev.stopPropagation();if(c.classList.contains('short'))return;c.classList.add('open')});c.querySelector('.fav-up').addEventListener('click',function(ev){ev.stopPropagation();c.classList.remove('open')});_favThBind(c);
       if(f.think===undefined&&f.role!=='user'&&f.msgId&&_favThC[f.msgId]===undefined){dbGet('chatMessages',f.msgId).then(function(m9){var th=_favThOf(m9);_favThC[f.msgId]=th||'';if(!th||c.querySelector('.fav-th'))return;var ft=c.querySelector('.fav-ft');if(!ft)return;ft.insertAdjacentHTML('beforebegin',_favThHtml(th));_favThBind(c)}).catch(function(){})}
       c.querySelector('.fav-x').addEventListener('click',async function(ev){ev.stopPropagation();if(!await confirmDlg('从收藏夹移除这条？','移除'))return;await _favDel(f.id);paint()});

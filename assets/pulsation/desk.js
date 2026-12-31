@@ -28,6 +28,18 @@
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
   const pageArt = {
+    treasures: [
+      [
+        "treasures/paper0.webp?v=9bee7f788ba9",
+        "treasures/plume0.webp?v=6b04716627c9",
+        "treasures/brooch0.webp?v=5a3937bcd6de"
+      ],
+      [
+        "treasures/paper1.webp?v=98cbed7c11e2",
+        "treasures/plume1.webp?v=c61b701c1c17",
+        "treasures/brooch1.webp?v=6fba375a8d0b"
+      ]
+    ],
     music: [
       [
         "music/paper0.webp?v=538e94cfe320",
@@ -158,7 +170,7 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室'};
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', treasures:'缀珠圣物匣'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -169,7 +181,8 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    if(load.page === 'music') byId('music-app').classList.remove('open');
+    if(load.page === 'treasures') byId('fav-back')?.click();
+    else if(load.page === 'music') byId('music-app').classList.remove('open');
     else if(load.page === 'calendar') byId('ca-back').click();
     else {
       _sec.profile = 'cal';
@@ -254,7 +267,64 @@
     startEntry('music');
     return musicRender = {};
   }
+  // Treasures · Keep IB's scroll root, filters and native media cards intact.
+  function openingTreasures(overlay, changePerson){
+    if(body.dataset.appearance !== 'pulsation') return;
+    const view = overlay.querySelector('.fav-body');
+    const head = overlay.querySelector('.fav-head');
+    const card = byId('fav-card');
+    head.className = 'fav-head';
+    head.insertAdjacentHTML('afterbegin', `<div class="p7-lid">
+      <div class="p7-edition">CHAMBRE VII</div><div class="p7-title">Treasures</div>
+      <div class="p7-cn">缀珠圣物匣</div>
+      <button class="p7-jewel" type="button" aria-label="切换人物或回到顶部"><i></i><b></b></button>
+      <svg width="0" height="0" style="position:absolute"><defs><symbol id="p7-floret" viewBox="0 0 42 42"><path d="M1 40V18Q18 18 18 1H40M5 28Q6 23 14 21Q23 19 21 11Q20 7 25 6M5 6Q15 4 11 11Q4 15 5 6M11 11L16 16M28 6Q37 10 38 1M6 27Q10 37 1 38"/><path d="M4 2Q7 5 7 8Q3 6 4 2M10 3Q14 7 14 4Z" fill="currentColor"/></symbol></defs></svg>
+    </div>`);
+    const lid = head.firstElementChild;
+    const jewel = lid.querySelector('.p7-jewel');
+    lid.append(card, byId('fav-back'), byId('fav-theme'), byId('fav-sq'));
+    view.prepend(head);
+    byId('fav-theme').innerHTML = '<svg viewBox="0 0 32 32"><path class="moon" d="M27 20A12 12 0 0 1 12 5A12 12 0 1 0 27 20ZM22 4V14M17 9H27"/><g class="sun"><circle cx="16" cy="16" r="7"/><path d="M16 1V6M16 26V31M1 16H6M26 16H31M5 5L9 9M23 23L27 27M5 27L9 23M23 9L27 5"/></g></svg>';
+    byId('fav-sq-b').innerHTML = '<svg viewBox="0 0 32 32"><circle cx="13.5" cy="13.5" r="9.5"/><path d="M20.5 20.5L29 29M23 22L30 29M8 14Q8 9 13 8"/></svg>';
+    const input = byId('fav-sq-in');
+    input.type = 'search';
+    input.placeholder = '搜索珍藏';
+    input.setAttribute('aria-label',input.placeholder);
+    jewel.onclick = () => {
+      if(view.scrollTop > 10) view.scrollTo({top:0,behavior:reduced()?'instant':'smooth'});
+      else changePerson(1);
+    };
+    // The sticky wrapper reserves the expanded height even as the lid shrinks.
+    function fold(){
+      const range = head.clientWidth * 304 / 420;
+      const p = range ? Math.max(0,Math.min(1,view.scrollTop / range)) : 0;
+      head.style.setProperty('--fold',p);
+      head.style.setProperty('--slide',1 - (1 - p) ** 2);
+    }
+    view.addEventListener('scroll',fold,{passive:true});
+    if(window.ResizeObserver) new ResizeObserver(fold).observe(head);
+    closeEntry();
+    startEntry('treasures');
+    return {
+      portrait(){
+        jewel.replaceChildren(jewel.firstElementChild,card.querySelector('.fav-ava'),jewel.lastElementChild);
+        const prev = byId('fav-prev');
+        const next = prev.cloneNode(true);
+        next.id = 'fav-next';
+        next.setAttribute('aria-label','下一位');
+        card.append(byId('fav-yr'));
+        prev.parentNode.append(next);
+        prev.onclick = () => changePerson(-1);
+        next.onclick = () => changePerson(1);
+      },
+      paper(el){
+        el.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" class="redline" viewBox="0 0 63 200" preserveAspectRatio="none"><path d="M26 0C28 20 12 47 25 53C39 62 42 20 25 32S9 72 24 105S32 175 26 200"/></svg><svg aria-hidden="true" class="orn"><use href="#p7-floret"/></svg>`);
+        el.querySelector('.fav-ft time').before(d.createElement('b'));
+      }
+    };
+  }
   function contentReady(load){
+    if(load.page === 'treasures') return byId('fav-card')?.firstElementChild;
     if(load.page === 'music') return musicRender?.duo;
     if(load.page === 'memory') return !!memoryRender;
     if(load.page === 'calendar') return calendar?.view?.portraits;
@@ -296,6 +366,14 @@
       // SVG is already mounted; force layout before consulting FontFaceSet.
       byId('ib-p7-planner').getBoundingClientRect();
       await calendar.view.portraits;
+    }
+    if(load.page === 'treasures'){
+      const url = d.querySelector('#fav-ov .fav-ava')?.style.backgroundImage;
+      if(url){
+        const img = new Image();
+        img.src = url.slice(5,-2);
+        media.push(img);
+      }
     }
     if(load.page === 'beyond'){
       for(const img of d.querySelectorAll('#page-beyond img[src]')){
@@ -358,7 +436,10 @@
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     mailbox?.themeChanged();
-    if(player.classList.contains('open') && musicRender && night !== entry?.night){
+    if(byId('fav-ov') && night !== entry?.night){
+      closeEntry();
+      startEntry('treasures');
+    }else if(player.classList.contains('open') && musicRender && night !== entry?.night){
       closeEntry();
       startEntry('music');
     }else if(calendar && night !== calendar.night){
@@ -462,6 +543,7 @@
       musicRender = null;
       if(entry?.page === 'music') closeEntry();
     }
+    if(entry?.page === 'treasures' && !byId('fav-ov')) closeEntry();
     if(entry) revealEntry(entry);
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
@@ -708,7 +790,7 @@ img:not([src]){visibility:hidden}
   }
   byId('memoirs-home').onclick = () => {_sec.profile='cal';navTo('profile');};
   byId('memoirs-theme').onclick = () => byId('theme-drop').click();
-  window.IBPulsation={boot,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
+  window.IBPulsation={boot,openingTreasures,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

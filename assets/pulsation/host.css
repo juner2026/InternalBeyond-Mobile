@@ -100,10 +100,17 @@ body.p7-memoirs.theme-infernal{
 }
 body.p7-memoirs :is(#topbar,#theme-drop,#top-veil),body.p7-memoirs:not(.theme-infernal) #memoirs-theme svg+svg,
 body.p7-memoirs.theme-infernal #memoirs-theme svg:first-child,body.p7-memoirs #sec-memory-lib .mh-en,body.p7-memoirs #mem-sum span:first-child{display:none!important}
-html body.p7-memoirs>main{padding:var(--satR) var(--sar) 0 var(--sal);background:var(--m-bg);min-height:100dvh}
+html body.p7-memoirs>main{position:relative;isolation:isolate;padding:var(--satR) var(--sar) 0 var(--sal);background:var(--m-bg);min-height:100dvh}
 body.p7-memoirs #page-memory{width:calc(420 * var(--mu));max-width:100%;margin:auto;min-height:100dvh;padding:0 calc(20 * var(--mu)) calc(calc(104 * var(--mu)) + var(--sab));
   --tx:var(--m-ink);--tx2:var(--m-sub);--tx3:var(--m-edge);--acc:var(--m-red);--line:var(--m-hair);color:var(--tx);font:500 calc(15 * var(--mu))/1.5 var(--m-cn)}
-body.p7-memoirs #page-memory.memoirs-library{background:linear-gradient(transparent calc(700 * var(--mu)),var(--m-bg) calc(880 * var(--mu))),var(--m-paper) top center/100% auto no-repeat}
+/* Extend only the outer 50px on each side of the 1050px plate. Keep the slide at content scale. */
+body.p7-memoirs #page-memory.memoirs-library::before{
+  content:'';position:absolute;inset:var(--satR) 0 auto;height:calc(880 * var(--mu));z-index:-1;pointer-events:none;
+  --edge:calc((100% - var(--sal) - var(--sar)) / 2 - 190 * var(--mu));
+  border-image:var(--m-paper) 0 50 fill / 0 calc(var(--edge) + var(--sar)) 0 calc(var(--edge) + var(--sal)) stretch;
+  -webkit-mask-image:linear-gradient(black calc(700 * var(--mu)),transparent);
+  mask-image:linear-gradient(black calc(700 * var(--mu)),transparent);
+}
 .p7-memoirs #memoirs-head{height:calc(46 * var(--mu));display:flex;align-items:center;justify-content:space-between;margin:0 calc(-16 * var(--mu))}
 .p7-memoirs #memoirs-head button{width:calc(46 * var(--mu));height:100%;background:none;display:grid;place-items:center;color:var(--m-red);border:none;padding:0}
 .p7-memoirs :is(#memoirs-head,#sec-memory-lib) svg{display:block;width:calc(26 * var(--mu));height:calc(26 * var(--mu));fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}

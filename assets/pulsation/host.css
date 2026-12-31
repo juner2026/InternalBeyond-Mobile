@@ -188,15 +188,18 @@ body.p7-memoirs:not(.ca-dock) #dock span{font:500 max(12px,calc(14 * var(--mu)))
 
 /* Music · 心音听诊室 — the native player owns playback, cover art and lyrics. */
 @font-face{font-family:'IB P7 Music';font-weight:500;src:url(music/title.ttf?v=acfc6ee11d8e)}
-body[data-appearance=pulsation] #music-app{
+body[data-appearance=pulsation] :is(#music-app,#sheet-masrc,#mini-pw){
   --au:min((100vw - var(--sal) - var(--sar)) / 420,(100vh - var(--satR) - var(--sab)) / 810,1.142857px);
   --en:'IB P7 Latin',serif;--cn:'IB P7 Music','Noto Serif SC','Songti SC',serif;
   --tx:#391424;--tx2:#6f3a4a;--tx3:#91636b;--acc:#940b30;--hair:#c69596;
   --paper:url(music/paper0.webp?v=538e94cfe320);--record:url(music/disc0.webp?v=7bed3c7b85a6);--arm:url(music/arm0.webp?v=7dc98c7e74d1);
-  background:#fff0e5;color:var(--tx);align-items:center;transition:none;padding:var(--satR) var(--sar) var(--sab) var(--sal)}
-body[data-appearance=pulsation].theme-infernal #music-app{
+  --ruby:radial-gradient(circle at 30% 23%,#fff1e1,#ff8797 6%,#de043a 25%,#8d002b 48%,#34021d 72%,#ad133e);
+  color:var(--tx)}
+body[data-appearance=pulsation] #music-app{background:#fff0e5;align-items:center;transition:none;padding:var(--satR) var(--sar) var(--sab) var(--sal)}
+body[data-appearance=pulsation].theme-infernal :is(#music-app,#sheet-masrc,#mini-pw){
   --tx:#fff3e8;--tx2:#d3cde4;--tx3:#a19fbd;--acc:#ff97ad;--hair:#61688a;
-  --paper:url(music/paper1.webp?v=deb6b2fd11c0);--record:url(music/disc1.webp?v=df63beff2fd6);--arm:url(music/arm1.webp?v=e9021f6995a7);background:#090f27}
+  --paper:url(music/paper1.webp?v=deb6b2fd11c0);--record:url(music/disc1.webp?v=df63beff2fd6);--arm:url(music/arm1.webp?v=e9021f6995a7)}
+body[data-appearance=pulsation].theme-infernal #music-app{background:#090f27}
 /* Stretch only the margins, not the turntable. */
 body[data-appearance=pulsation] #music-app.open::before{content:'';position:absolute;inset:var(--satR) 0 auto;height:calc(880 * var(--au));pointer-events:none;
   --edge:calc((100% - var(--sal) - var(--sar)) / 2 - calc(190 * var(--au)));
@@ -260,7 +263,47 @@ body[data-appearance=pulsation] #music-app.open .ma-ctl{height:calc(78 * var(--a
 body[data-appearance=pulsation] #music-app.open .ma-ctl button{width:calc(50 * var(--au));height:calc(50 * var(--au))}
 body[data-appearance=pulsation] #music-app.open .ma-ctl :is(#ma-prev,#ma-next){color:var(--tx)}
 body[data-appearance=pulsation] #music-app.open .ma-ctl :is(#ma-prev,#ma-next) svg{width:calc(40 * var(--au));height:calc(40 * var(--au))}
-body[data-appearance=pulsation] #music-app.open #ma-play{width:calc(68 * var(--au));height:calc(68 * var(--au));border-radius:50%;color:#fff5ed;position:relative;
-  background:radial-gradient(circle at 35% 20%,#ff8f9c,#cf002e 20%,#330018 48%,#100820 65%,transparent 66%) center/88% 88% no-repeat,radial-gradient(circle,#38041a 53%,#ffdcc2 54%,#35071e 56%,#250418 60%,transparent 61%),conic-gradient(#342035,#fff,#72435c,#ffefdf,#3f243b,#fff,#342035);box-shadow:0 calc(3 * var(--au)) calc(9 * var(--au)) #65032377}
-body[data-appearance=pulsation] #music-app.open #ma-play:before{content:'✦';position:absolute;left:calc(8 * var(--au));top:calc(3 * var(--au));font:calc(14 * var(--au))/1 serif}
-body[data-appearance=pulsation] #music-app.open #ma-play svg{width:calc(36 * var(--au));height:calc(36 * var(--au))}
+/* Clip the off-centre highlight to a round inset, independent of the bezel. */
+body[data-appearance=pulsation] #music-app.open #ma-play{
+  width:calc(68 * var(--au));height:calc(68 * var(--au));flex:none;position:relative;border-radius:50%;color:#fff5ed;
+  background:conic-gradient(#50304a,#fff4ef,#7a4d64,#ffefdf,#573045,#fff,#50304a);
+  box-shadow:0 3px 9px #500a2c66,inset 0 0 0 1px #fff7}
+body[data-appearance=pulsation] #music-app.open #ma-play::before{
+  content:'';position:absolute;inset:9%;border-radius:50%;background:var(--ruby);pointer-events:none;
+  box-shadow:0 0 0 1px #ffe0ce,0 0 0 2px #4d2039,inset 0 1px 3px #fff9,inset 0 -3px 5px #28001799}
+body[data-appearance=pulsation] #music-app.open #ma-play svg{position:relative;width:calc(36 * var(--au));height:calc(36 * var(--au));filter:drop-shadow(0 1px 1px #45001f)}
+
+/* Music source */
+body[data-appearance=pulsation] #sheet-masrc{
+  --sheetSolid:linear-gradient(var(--p7-bg),var(--p7-paper) 42%);border-color:var(--hair);
+  font-family:var(--cn);box-shadow:inset 0 3px var(--p7-paper),inset 0 4px var(--hair)}
+body[data-appearance=pulsation] #sheet-masrc::before{
+  content:'';display:block;width:52px;height:52px;margin:0 auto 8px;border-radius:50%}
+body[data-appearance=pulsation] #sheet-masrc.open::before{
+  background:var(--record) center/cover;box-shadow:0 2px 7px #45001f55,0 0 0 1px var(--hair)}
+body[data-appearance=pulsation] #sheet-masrc h3{
+  display:flex;align-items:center;justify-content:center;gap:14px;color:var(--tx);font:600 18px/1.3 var(--en);letter-spacing:.18em}
+body[data-appearance=pulsation] #sheet-masrc h3::before,body[data-appearance=pulsation] #sheet-masrc h3::after{
+  content:'◆';font:8px/1 serif;text-align:right;color:var(--acc);width:44px;background:linear-gradient(var(--hair),var(--hair)) left center/90% 1px no-repeat}
+body[data-appearance=pulsation] #sheet-masrc h3::after{transform:scaleX(-1)}
+body[data-appearance=pulsation] #sheet-masrc .mate-row{margin:7px 0;padding:10px 16px 10px 10px;border:1px solid transparent;border-radius:30px 12px 12px 30px}
+body[data-appearance=pulsation] #sheet-masrc .mate-row:is(.on,:active){background:var(--p7-control);border-color:var(--hair)}
+body[data-appearance=pulsation] #sheet-masrc .ncm-ico{border-color:var(--hair);color:var(--acc);background:var(--p7-paper);box-shadow:0 2px 5px #48011c26}
+body[data-appearance=pulsation] #sheet-masrc .on .ncm-ico,body[data-appearance=pulsation] #sheet-masrc .on .ncm-chk{
+  background:var(--ruby);color:#fff5ed;box-shadow:0 0 0 1px #ffe6da,0 0 0 2px var(--hair),0 2px 6px #75052b55}
+body[data-appearance=pulsation] #sheet-masrc .ncm-rm b{font-size:1rem;letter-spacing:.08em}
+body[data-appearance=pulsation] #sheet-masrc :is(small,.hint){color:var(--tx2);font-size:.75rem}
+body[data-appearance=pulsation] #sheet-masrc .hint{padding:0 10px}
+body[data-appearance=pulsation] #sheet-masrc .btn{color:var(--acc);background:var(--p7-control);border-color:var(--hair);box-shadow:none;letter-spacing:.25em}
+
+/* Floating turntable: keep the native drag surface, marquee and playback states. */
+body[data-appearance=pulsation] #mini-pw.glass{
+  border-radius:36px 16px 16px 36px;border-color:var(--hair);background:linear-gradient(125deg,var(--p7-bg),var(--p7-paper) 65%);
+  box-shadow:0 4px 16px #33052047,inset 0 0 0 2px var(--p7-paper),inset 0 0 0 3px var(--hair);font-family:var(--cn)}
+body[data-appearance=pulsation] #mini-pw .mpw-disc{inset:0;background:var(--record) center/cover;box-shadow:0 2px 5px #31001866}
+body[data-appearance=pulsation] #mini-pw .mpw-disc b{inset:8px;box-shadow:0 0 0 1px #ffecdcaa}
+body[data-appearance=pulsation] #mini-pw .mpw-disc i,body[data-appearance=pulsation] #mini-pw .mpw-arm span,body[data-appearance=pulsation] #mini-pw .mpw-arm::before{display:none}
+body[data-appearance=pulsation] #mini-pw .mpw-arm{top:-5px;right:-6px;width:27px;height:42px;transform-origin:19px 8px;background:var(--arm) center/contain no-repeat}
+body[data-appearance=pulsation] #mini-pw .mpw-t{font-family:var(--cn);letter-spacing:.04em}
+body[data-appearance=pulsation] #mini-pw .mpw-s{color:var(--tx2)}
+body[data-appearance=pulsation] #mini-pw .mpw-l{color:var(--acc)}

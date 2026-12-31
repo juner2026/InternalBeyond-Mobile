@@ -1,0 +1,27 @@
+name: Bubble Lab edge fix
+on:
+  push:
+    branches: [build/bubble-wall-0101]
+    paths: [.github/workflows/bubble-wall.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c97188433c8ee86a4b768c6cfecadcbfcbe75f00
+      - run: |
+          set -eu
+          git switch -c fix/bubble-wall-0101
+          sed -i 's|var(--lab-wall) center/auto 100% repeat-x|var(--lab-wall) center/cover no-repeat|' assets/pulsation/host.css
+          sed -i 's/host.css?v=27c9ef7d07a8/host.css?v=b81a3c654911/' index.html
+          echo '18c8262cc4df714fccd8c25e24e2a0da79201f2706474363589befcbef9f9712  index.html' | sha256sum -c -
+          echo 'b81a3c6549119a4874c2acec5705cf84dda551ce38b007e0de047e2ccf76ea99  assets/pulsation/host.css' | sha256sum -c -
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git add index.html assets/pulsation/host.css
+          git commit -m '气泡实验室：昼夜背景等比铺满，移除两侧重复接缝'
+          git push origin HEAD:fix/bubble-wall-0101

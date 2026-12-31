@@ -28,6 +28,20 @@
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
   const pageArt = {
+    "calendar": [
+      [
+        "planner/glass0.webp?v=a0c06e494bb9",
+        "planner/bell0.webp?v=4ddae57187ad",
+        "planner/face0.png?v=50c99654cb70",
+        "planner/face1.png?v=562e6e1d6b59"
+      ],
+      [
+        "planner/glass1.webp?v=8876954f0f60",
+        "planner/bell1.webp?v=f5820d4b45a7",
+        "planner/face0.png?v=50c99654cb70",
+        "planner/face1.png?v=562e6e1d6b59"
+      ]
+    ],
     "blog": [
       {
         "base": "journal/base0.webp?v=241151c3a9f1",
@@ -122,7 +136,7 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况'};
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -133,8 +147,11 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    _sec.profile = 'cal';
-    navTo('profile');
+    if(load.page === 'calendar') byId('ca-back').click();
+    else {
+      _sec.profile = 'cal';
+      navTo('profile');
+    }
     toast(`${pageNames[load.page]}加载失败，请稍后重试`);
   }
   // Journal variables are used by both inline and external stylesheets.
@@ -158,6 +175,7 @@
       posts:byId('m-posts').firstElementChild};
     load.timer = setTimeout(() => failEntry(load), 30000);
     if(page === 'blog') journalArt();
+    if(page === 'calendar') calendar?.view?.theme(load.night);
     load.images = Object.values(pageArt[page][+load.night]).map(path => {
       const image = new Image();
       image.src = base + path;
@@ -168,7 +186,34 @@
       if(entry === load) queue();
     }, () => failEntry(load));
   }
+  // Calendar is a native overlay, not a navTo page. Tie late imports and
+  // style loads to the specific opening, including back during loading.
+  let calendar;
+  async function openPlanner(app, actions){
+    const session = calendar = {night:dark()};
+    closeEntry();
+    startEntry('calendar');
+    try{
+      const {mount} = await import('./planner/planner.js?v=87cba7732cf5');
+      if(calendar !== session) return;
+      const view = session.view = mount(app, actions);
+      view.theme(dark());
+      await Promise.all([view.styled,actions.data]);
+      if(calendar !== session) return;
+      actions.init(view);
+      if(calendar === session) queue();
+    }catch(error){
+      console.error('[Pulsation] Planner',error);
+      if(calendar === session && entry?.page === 'calendar') failEntry(entry);
+    }
+  }
+  function closePlanner(){
+    if(entry?.page === 'calendar') closeEntry();
+    calendar?.view?.destroy();
+    calendar = null;
+  }
   function contentReady(load){
+    if(load.page === 'calendar') return calendar?.view?.portraits;
     if(load.page === 'letters') return mailbox?.ready;
     if(load.page === 'beyond') return byId('ibf-list').firstElementChild && !d.querySelector('#page-beyond .vv-loading');
     if(byId('sheet-diary').classList.contains('open')) return true;
@@ -182,6 +227,12 @@
     if(!load.decoded || load.painting || !contentReady(load)) return;
     load.painting = true;
     const media = [];
+    if(load.page === 'calendar') {
+      // Wait for real portraits as well as the fallback silhouettes. Inline
+      // SVG is already mounted; force layout before consulting FontFaceSet.
+      byId('ib-p7-planner').getBoundingClientRect();
+      await calendar.view.portraits;
+    }
     if(load.page === 'beyond'){
       for(const img of d.querySelectorAll('#page-beyond img[src]')){
         if(img.getBoundingClientRect().top < innerHeight) media.push(img);
@@ -239,7 +290,11 @@
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     mailbox?.themeChanged();
-    if(entry && night !== entry.night){
+    if(calendar && night !== calendar.night){
+      calendar.night = night;
+      closeEntry();
+      startEntry('calendar');
+    }else if(entry && night !== entry.night){
       const load = entry;
       closeEntry();
       startEntry(load.page);
@@ -510,6 +565,7 @@ img:not([src]){visibility:hidden}
     bindGestures();switchPage(0);
   }
   function detach(){
+    if(calendar) byId('ca-back').click();
     closeEntry();
     artwork=null;ready=false;
     if(panel.classList.contains('open')) closeSheets();
@@ -560,6 +616,7 @@ img:not([src]){visibility:hidden}
     catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
   };
   function backOverlay(){
+    if(calendar){byId('ca-back').click();return true;}
     if(mailbox) return mailbox.back();
     if(!host || !origin) return false;
     if(ownedOverlay==='apps' && d.querySelector('.ibap-ov')) return IBApps._back();
@@ -571,7 +628,7 @@ img:not([src]){visibility:hidden}
     if(!origin || currentPage==='profile') return false;
     _sec.profile='cal';navTo('profile');return true;
   }
-  window.IBPulsation={boot,themeChanged,pageChanged,renderLetters,backOverlay,backToDesk};
+  window.IBPulsation={boot,openPlanner,closePlanner,themeChanged,pageChanged,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

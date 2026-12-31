@@ -312,20 +312,22 @@ body[data-appearance=pulsation] #mini-pw .mpw-l{color:var(--acc)}
 @font-face{font-family:'IB P7 Treasures';font-weight:500;font-display:swap;src:url(treasures/title.ttf?v=9a066cae2d24)}
 body[data-appearance=pulsation] #fav-ov{
   --au:min((100vw - var(--sal) - var(--sar)) / 420,1.19px);
+  /* The sticky wrapper measures the fold. Extend the artwork, not that ruler or the portrait. */
+  --bleed:calc(50vw - 210 * var(--au));
   --en:'IB P7 Latin',serif;--cn:'Noto Serif SC','Songti SC',serif;
   --ink:#3e1426;--accent:#991036;--muted:#85505b;--edge:#b78381;--light:#fffdf3;--silk:#921434;--shade:#5c07213b;--base:#ffede1;--pane:#fff7ef;--film:#f7d9d37d;--pearl:radial-gradient(circle at 32% 25%,white 0 8%,#fffdf2 17%,#ffebe1 32%,#daa6a5 55%,#955966 73%,#ffe7e2 86%);--ruby:radial-gradient(circle at 32% 25%,#fff9ea,#fa576d 12%,#b10627 32%,#660321 61%,#310316 70%,#e3294c 85%);--rim:linear-gradient(120deg,#795455,#fff9ef 17%,#987983 33%,#fffdf6 49%,#a6787c 72%,#ffded6);
   --paper:url(treasures/paper0.webp?v=9bee7f788ba9);--plume:url(treasures/plume0.webp?v=6b04716627c9);--brooch:url(treasures/brooch0.webp?v=5a3937bcd6de);
   --tx:var(--ink);--tx2:var(--muted);--tx3:var(--muted);--acc:var(--accent);--think:var(--muted);--think-line:var(--edge);
-  padding:var(--satR) var(--sar) 0 var(--sal);align-items:center;background:var(--base);color:var(--ink);font:500 calc(16 * var(--au)) var(--en)}
+  padding:var(--satR) 0 0;align-items:center;background:var(--base);color:var(--ink);font:500 calc(16 * var(--au)) var(--en)}
 body[data-appearance=pulsation].theme-infernal #fav-ov{
   --ink:#fff1e6;--accent:#ff9ab1;--muted:#c4c5de;--edge:#8791b3;--light:#b9c9fd;--silk:#cf234b;--shade:#02020f9c;--base:#090e25;--pane:#192342;--film:#37395e75;--pearl:radial-gradient(circle at 31% 23%,white 0 8%,#dceaef 17%,#b8d4ff 32%,#7783ad 60%,#373b60 72%,#d2e1ff 86%);--rim:linear-gradient(120deg,#414968,#e5edff 20%,#536185 35%,#d6deff 52%,#58698e 72%,#a4a0bc);
   --paper:url(treasures/paper1.webp?v=98cbed7c11e2);--plume:url(treasures/plume1.webp?v=c61b701c1c17);--brooch:url(treasures/brooch1.webp?v=6fba375a8d0b)}
 body[data-appearance=pulsation] #fav-ov ~ #ib-p7-wait{z-index:4601}
 body[data-appearance=pulsation] #fav-ov:before,body[data-appearance=pulsation] #fav-ov .fav-wall.has:before,body[data-appearance=pulsation] #fav-ov .fav-head>.cv-title,body[data-appearance=pulsation] #fav-ov .fav-clip svg{display:none}
-body[data-appearance=pulsation] #fav-ov .fav-body{width:calc(420 * var(--au));padding:0;overflow-x:hidden;overscroll-behavior:none;overflow-anchor:none;scrollbar-width:none;background:var(--paper) center top/100% 100% no-repeat}
+body[data-appearance=pulsation] #fav-ov .fav-body{width:100%;padding:0;overflow-x:hidden;overscroll-behavior:none;overflow-anchor:none;scrollbar-width:none;background:var(--paper) center top/100% 100% no-repeat}
 body[data-appearance=pulsation] #fav-ov .fav-body::-webkit-scrollbar{display:none}
-body[data-appearance=pulsation] #fav-ov .fav-head{--fold:0;--slide:0;position:sticky;top:0;z-index:4;height:0;margin-bottom:calc(448 * var(--au));display:flow-root}
-body[data-appearance=pulsation] #fav-ov .p7-lid{height:calc((448 - 304 * var(--fold)) * var(--au));position:relative;text-align:center;overflow:hidden;background:var(--base) var(--paper) center top/100% calc(880 * var(--au)) no-repeat;box-shadow:0 calc(5 * var(--au)) calc(10 * var(--au)) calc(-9 * var(--au)) var(--shade)}
+body[data-appearance=pulsation] #fav-ov .fav-head{width:calc(420 * var(--au));margin-inline:auto;--fold:0;--slide:0;position:sticky;top:0;z-index:4;height:0;margin-bottom:calc(448 * var(--au));display:flow-root}
+body[data-appearance=pulsation] #fav-ov .p7-lid{margin-inline:calc(-1 * var(--bleed));height:calc((448 - 304 * var(--fold)) * var(--au));position:relative;text-align:center;overflow:hidden;background:var(--base) var(--paper) center top/100% calc(880 * var(--au)) no-repeat;box-shadow:0 calc(5 * var(--au)) calc(10 * var(--au)) calc(-9 * var(--au)) var(--shade)}
 body[data-appearance=pulsation] #fav-ov .p7-lid:after{content:'';position:absolute;inset:auto calc(11 * var(--au)) 0;height:1px;background:linear-gradient(90deg,transparent,var(--edge),transparent)}
 body[data-appearance=pulsation] #fav-ov .p7-lid:before{content:'';position:absolute;inset:0;background:var(--base);opacity:calc(var(--fold) * .69)}
 body[data-appearance=pulsation] #fav-ov :is(.p7-edition,.p7-cn,.p7-title){position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -334,9 +336,9 @@ body[data-appearance=pulsation] #fav-ov .p7-edition:before,body[data-appearance=
 body[data-appearance=pulsation] #fav-ov .p7-cn{font:500 calc(14 * var(--au)) 'IB P7 Treasures',var(--cn);gap:calc(15 * var(--au));letter-spacing:calc(4 * var(--au));top:calc(78 * var(--au));opacity:calc(1 - 4 * var(--fold))}
 body[data-appearance=pulsation] #fav-ov .p7-cn:before,body[data-appearance=pulsation] #fav-ov .p7-cn:after{content:'';width:calc(4.6 * var(--au));height:calc(4.6 * var(--au));background:var(--accent);transform:rotate(45deg)}
 body[data-appearance=pulsation] #fav-ov .p7-title{top:calc(27 * var(--au));height:calc(56 * var(--au));font:italic 550 calc(56 * var(--au))/1 var(--en);letter-spacing:calc(-1.5 * var(--au));transform:translateY(calc(calc(-31 * var(--au)) * var(--fold))) scale(calc(1 - .39 * var(--fold)))}
-body[data-appearance=pulsation] #fav-ov :is(#fav-theme,#fav-back,#fav-sq){position:absolute;top:calc(7 * var(--au));right:calc(4 * var(--au));width:calc(44 * var(--au));height:calc(44 * var(--au));display:flex;align-items:center;justify-content:center;color:var(--accent);z-index:2;margin:0;background:none;border:none;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-body[data-appearance=pulsation] #fav-ov #fav-back{left:calc(4 * var(--au))}
-body[data-appearance=pulsation] #fav-ov #fav-theme{right:calc(47 * var(--au))}
+body[data-appearance=pulsation] #fav-ov :is(#fav-theme,#fav-back,#fav-sq){position:absolute;top:calc(7 * var(--au));right:calc(var(--bleed) + 4 * var(--au));width:calc(44 * var(--au));height:calc(44 * var(--au));display:flex;align-items:center;justify-content:center;color:var(--accent);z-index:2;margin:0;background:none;border:none;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-appearance=pulsation] #fav-ov #fav-back{left:calc(var(--bleed) + 4 * var(--au))}
+body[data-appearance=pulsation] #fav-ov #fav-theme{right:calc(var(--bleed) + 47 * var(--au))}
 body[data-appearance=pulsation] #fav-ov #fav-sq-b{width:calc(44 * var(--au));height:calc(44 * var(--au));color:var(--accent)}
 body[data-appearance=pulsation] #fav-ov :is(#fav-theme,#fav-back,#fav-sq-b) svg{width:calc(25 * var(--au));height:calc(25 * var(--au));fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
 body[data-appearance=pulsation] #fav-ov #fav-theme .sun,body[data-appearance=pulsation].theme-infernal #fav-ov #fav-theme .moon{display:none}
@@ -344,11 +346,12 @@ body[data-appearance=pulsation].theme-infernal #fav-ov #fav-theme .sun{display:b
 body[data-appearance=pulsation] #fav-ov #fav-sq.open{top:auto;bottom:0;right:0;height:calc(78 * var(--au));width:100%;border-radius:0;background:var(--base);padding:0 calc(16 * var(--au));transition:none}
 body[data-appearance=pulsation] #fav-ov #fav-sq-in{display:none}
 body[data-appearance=pulsation] #fav-ov #fav-sq.open input#fav-sq-in{display:block;padding:calc(9 * var(--au)) calc(16 * var(--au));background:var(--pane);border:1px solid var(--edge);border-radius:calc(26 * var(--au));font-size:16px}
-body[data-appearance=pulsation] #fav-ov .p7-jewel{position:absolute;top:calc(94 * var(--au));left:0;width:calc(420 * var(--au));height:calc(254 * var(--au));transform-origin:50% calc(106 * var(--au));transform:translate(calc(calc(-131 * var(--au)) * var(--slide)),calc(calc(-163 * var(--au)) * var(--fold))) scale(calc(1 - .685 * var(--fold)));border:0;background:none;padding:0;cursor:pointer;touch-action:pan-y}
+body[data-appearance=pulsation] #fav-ov .p7-jewel{position:absolute;top:calc(94 * var(--au));left:var(--bleed);width:calc(420 * var(--au));height:calc(254 * var(--au));transform-origin:50% calc(106 * var(--au));transform:translate(calc(calc(-131 * var(--au)) * var(--slide)),calc(calc(-163 * var(--au)) * var(--fold))) scale(calc(1 - .685 * var(--fold)));border:0;background:none;padding:0;cursor:pointer;touch-action:pan-y}
 body[data-appearance=pulsation] #fav-ov .p7-jewel i,body[data-appearance=pulsation] #fav-ov .p7-jewel b{position:absolute;inset:0;background:var(--plume) center/100% 100% no-repeat;filter:drop-shadow(0 calc(3 * var(--au)) calc(3 * var(--au)) var(--shade));opacity:calc(1 - 1.5 * var(--fold))}
+body[data-appearance=pulsation] #fav-ov .p7-jewel i{inset-inline:calc(-1 * var(--bleed))}
 body[data-appearance=pulsation] #fav-ov .p7-jewel b{background-image:var(--brooch);filter:drop-shadow(0 calc(3 * var(--au)) calc(4 * var(--au)) var(--shade));opacity:1}
 body[data-appearance=pulsation] #fav-ov .p7-jewel .fav-ava{position:absolute;left:calc(156 * var(--au));top:calc(39 * var(--au));width:calc(108 * var(--au));height:calc(134 * var(--au));border:0;background-color:var(--pane);font:italic 600 calc(50 * var(--au)) var(--en)}
-body[data-appearance=pulsation] #fav-ov #fav-card{position:absolute;inset:0;pointer-events:none;margin:0;border:0;border-radius:0;padding:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-appearance=pulsation] #fav-ov #fav-card{position:absolute;inset:0 var(--bleed);pointer-events:none;margin:0;border:0;border-radius:0;padding:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-appearance=pulsation] #fav-ov #fav-card .fav-ch{position:absolute;bottom:calc(77 * var(--au));width:100%;height:calc(34 * var(--au));justify-content:center;gap:calc(7 * var(--au));transform:scale(calc(1 - .21 * var(--fold)))}
 body[data-appearance=pulsation] #fav-ov #fav-card .fav-nav{width:calc(42 * var(--au));height:calc(35 * var(--au));color:var(--accent);margin:0;pointer-events:auto}
 body[data-appearance=pulsation] #fav-ov .fav-nav svg{width:calc(23 * var(--au));height:calc(23 * var(--au));stroke-width:2.5}
@@ -368,7 +371,7 @@ body[data-appearance=pulsation] #fav-ov #fav-mo button:not(.has,.on,.all) i{opac
 body[data-appearance=pulsation] #fav-ov #fav-mo button.on{color:var(--accent)}
 body[data-appearance=pulsation] #fav-ov #fav-mo button.on i{background:var(--ruby);box-shadow:0 0 0 calc(1 * var(--au)) var(--light),0 0 0 calc(2 * var(--au)) var(--edge),0 calc(2 * var(--au)) calc(4 * var(--au)) var(--shade);transform:scale(1.07)}
 body[data-appearance=pulsation] #fav-ov #fav-mo button.all i{border-radius:22%;transform:rotate(45deg) scale(.95)}
-body[data-appearance=pulsation] #fav-ov .fav-wall{padding:calc(18 * var(--au)) calc(17 * var(--au)) calc(calc(40 * var(--au)) + var(--sab)) calc(49 * var(--au));background:linear-gradient(var(--base),transparent calc(280 * var(--au)))}
+body[data-appearance=pulsation] #fav-ov .fav-wall{padding:calc(18 * var(--au)) calc(var(--bleed) + 17 * var(--au)) calc(calc(40 * var(--au)) + var(--sab)) calc(var(--bleed) + 49 * var(--au));background:linear-gradient(var(--base),transparent calc(280 * var(--au)))}
 body[data-appearance=pulsation] #fav-ov .fav-wall .fav-paper{margin-bottom:calc(21 * var(--au));padding:calc(21 * var(--au)) calc(23 * var(--au)) calc(14 * var(--au)) calc(26 * var(--au));isolation:isolate;border-radius:calc(12 * var(--au)) calc(5 * var(--au)) calc(12 * var(--au)) calc(5 * var(--au));background:linear-gradient(127deg,var(--pane),var(--film) 48%,var(--pane) 88%),var(--pane);border:1px solid var(--edge);box-shadow:inset 0 0 0 calc(2 * var(--au)) var(--pane),inset 0 0 0 calc(2.6 * var(--au)) var(--edge),0 calc(5 * var(--au)) calc(11 * var(--au)) calc(-5 * var(--au)) var(--shade);clip-path:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-appearance=pulsation] #fav-ov .fav-paper:before{content:'';position:absolute;left:calc(9 * var(--au));top:calc(33 * var(--au));bottom:calc(29 * var(--au));border-left:1px dashed var(--edge);opacity:.7}
 body[data-appearance=pulsation] #fav-ov :is(.orn,.redline){position:absolute;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}

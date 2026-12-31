@@ -1,8 +1,8 @@
 name: Journal paper fit
 on:
   push:
-    branches: [fix/journal-paper-fit]
-    paths: [.github/workflows/journal-paper-fit.yml]
+    branches:
+      - 'fix/journal-paper-fit'
 permissions:
   contents: write
 jobs:

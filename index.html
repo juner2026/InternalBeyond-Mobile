@@ -42,8 +42,8 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=761e52a7deec">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=0b8fce143b93">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=b825b4662c9d">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -6005,16 +6005,14 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
 
   <!-- ══ Chat ══ -->
   <section id="page-chat" class="page">
-    <div class="psec on" id="sec-chat-list">
       <div id="p7-whispers-head" hidden>
 <button id="p7-whispers-menu" aria-label="病栋索引"><svg viewBox="0 0 36 36"><path d="M4 10h21M4 18h17M4 26h21"/><path d="M28 14l4 4-4 4-4-4z" fill="currentColor"/></svg></button>
 <div class="pw-cap">CHAMBRE VII</div><h1>Whispers</h1><div class="pw-sub">私语接线室</div>
 <button id="p7-whispers-theme" aria-label="切换昼夜"><svg viewBox="0 0 36 36"><g class="pw-sun"><circle cx="18" cy="18" r="7"/><path d="M18 2v5m0 22v5M2 18h5m22 0h5M7 7l3.2 3.2m15.6 15.6L29 29M7 29l3.2-3.2m15.6-15.6L29 7M18 13l1.3 3.7L23 18l-3.7 1.3L18 23l-1.3-3.7L13 18l3.7-1.3Z"/></g><g class="pw-moon"><path d="M17 4A14 14 0 1 0 32 21 13 13 0 0 1 17 4Z"/><path d="M26 3Q26 11 33 11Q26 11 26 18Q26 11 19 11Q26 11 26 3Z" fill="currentColor"/></g></svg></button>
 <div class="pw-phone"></div>      </div>
       <span class="pw-clip" hidden></span>
+    <div class="psec on" id="sec-chat-list">
       <div id="friend-list"></div>
-      <span class="pw-clip" hidden></span>
-      <div id="p7-whispers-end" hidden aria-hidden="true"><i></i>Allô&thinsp;?<i></i></div>
     </div>
     <div class="psec" id="sec-chat-grp"><div id="group-list"></div></div>
     <div class="psec" id="sec-chat-arch">
@@ -6023,6 +6021,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         <p class="hint">离线好友的存档空间。归档后该配置不出现在对话与选择器中，聊天记录与 Auto Memory 档案全部保留，可随时恢复。</p>
       </div>
     </div>
+      <span class="pw-clip" hidden></span>
+      <div id="p7-whispers-end" hidden aria-hidden="true"><i></i><span>Allô&thinsp;?</span><i></i></div>
   </section>
 
   <!-- ══ Memory ══ -->
@@ -10910,7 +10910,7 @@ async function renderFriends(){
   const glasts=await Promise.all(groups.map(g=>dbLastByFriend(g.id).catch(()=>null)));
   if(gen!==_friendsGen)return;
   const box=$('friend-list');box.innerHTML='';
-  if(!_cfgs.length&&!groups.length){box.innerHTML='<div class="empty">还没有可对话的 AI。<br>到 API 页新增一个配置，或在 Data 页导入电脑版备份。</div>';return}
+  if(!_cfgs.length&&!groups.length){box.innerHTML='<div class="empty">还没有可对话的 AI。<br>到 API 页新增一个配置，或在 Data 页导入电脑版备份。</div>';if(document.body.dataset.appearance!=='pulsation')return}
   _cfgs.map((c,i)=>({c:c,last:lasts[i],i:i})).sort((a,b)=>(((b.last&&b.last.timestamp)||0)-((a.last&&a.last.timestamp)||0))||(a.i-b.i)).forEach(({c,last})=>{/* v326-p：按最后一条消息的时间排 */
     const d=document.createElement('div');d.className='li';
     const av=document.createElement('div');av.className='li-ava';setAvaEl(av,c.avatar,cfgName(c));
@@ -18385,6 +18385,7 @@ Object.assign(SEC_RENDER,{
   'profile:api':renderAiWall,
   'profile:cal':renderCalSec,
   'chat:list':renderFriends,
+  'chat:grp':()=>{if(document.body.dataset.appearance==='pulsation')return renderFriends()},
   'chat:arch':renderArch,
   'memory:lib':renderMemLib,
   'memory:am':renderAmAll,

@@ -1,0 +1,104 @@
+name: Stage P7 page previews
+on:
+  push:
+    branches: [perf/p7-page-first-paint]
+    paths: [.github/workflows/stage-p7-paint.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'juner2026/InternalBeyond-Mobile' && github.actor == 'juner2026'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --only-binary=:all: Pillow==12.2.0
+      - name: Build previews and verify against the browser-tested code
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path as P
+          from PIL import Image
+          import io,base64,hashlib,json,re
+          root=P('assets/pulsation')
+          index=P('index.html')
+          desk=root/'desk.js'
+          mail=root/'lettres/mailbox.css'
+          module=mail.with_suffix('.js')
+          feed=root/'visavis/visavis.css'
+          def version(p): return hashlib.sha256(p.read_bytes()).hexdigest()[:12]
+          files=[index,desk,mail,module,feed]
+          text={p:p.read_bytes().decode() for p in files}
+          def sub(p,a,b):
+              assert text[p].count(a)==1,a
+              text[p]=text[p].replace(a,b)
+          art={}
+          for page,folder,style,names in [('blog','journal',index,'base ground focus index file'),('letters','lettres',mail,'haze gauche droite fil poche pli arteres'),('beyond','visavis',feed,'porch key cameo ground storey0 storey1 storey2')]:
+              art[page]=[]
+              for t in '01':
+                  paths=[]
+                  layers=[n+t for n in names.split()]
+                  if page=='letters': layers+=['sceau']+(['veins'] if t=='1' else [])
+                  if page=='beyond': layers+=['ava0','ava1','ava2']+(['vacant0','vacant2','pulse'] if t=='1' else [])
+                  for name in layers:
+                      p=root/folder/(name+'.webp')
+                      url=f'{p.name}?v={version(p)}'
+                      paths.append(folder+'/'+url)
+                      original=url if style==feed else './'+str(p) if style==index else p.name
+                      token=f'var(--p7-{folder}-{name},'
+                      if token in text[style]: continue
+                      im=Image.open(p)
+                      k=3 if name.startswith('storey') else 5
+                      small=im.resize((round(im.width/k),round(im.height/k)),Image.Resampling.LANCZOS)
+                      buf=io.BytesIO()
+                      small.save(buf,'WEBP',quality=38)
+                      data=base64.b64encode(buf.getvalue()).decode()
+                      assert Image.open(io.BytesIO(base64.b64decode(data))).size==small.size
+                      if k==3: assert small.size==(420,[385,272,256][int(name[-2])])
+                      sub(style,'url('+original+')',token+'url(data:image/webp;base64,'+data+'))')
+                  art[page].append(paths)
+          sub(feed,'/* 3x artwork: extend only the 1u wall strip above the 14u bottom rail. */\n  border-image-slice:calc((var(--vv-floor-h) - 15) * 3) 0 42 fill;', '''/* Keep the 1u stretch strip above the 14u rail for both 1x and 3x artwork. */
+            border-image-slice:calc(100% - 1500% / var(--vv-floor-h)) 0 calc(1400% / var(--vv-floor-h)) fill;''')
+          sub(desk,'  let mailbox;', '''  // The CSS fallback is part of the page. Upgrade each layer only after decode,
+            // keyed by filename so a late response cannot overwrite the other theme.
+            const pageArt = '''+json.dumps(art,indent=2).replace('\n','\n  ')+''';
+            const decoding = new Set();
+            function loadPageArt(){
+              if(body.dataset.appearance !== 'pulsation') return;
+              if(currentPage === 'letters' && (_sec.letters !== 'box' || !mailbox)) return;
+              const paths = pageArt[currentPage]?.[+dark()];
+              if(!paths) return;
+              const style = currentPage === 'beyond' ? byId('page-beyond').style : body.style;
+              for(const path of paths){
+                const key = '--p7-' + path.split('.')[0].replace('/', '-');
+                if(style.getPropertyValue(key) || decoding.has(key)) continue;
+                decoding.add(key);
+                const image = new Image();
+                image.src = base + path;
+                image.decode().then(() => {
+                  style.setProperty(key, `url("${image.src}")`);
+                }).catch(() => {}).finally(() => decoding.delete(key));
+              }
+            }
+            let mailbox;''')
+          sub(desk,'  function pageChanged(){','  function pageChanged(){\n    loadPageArt();')
+          sub(desk,'        mailbox ||= mount();','        mailbox ||= mount();\n        loadPageArt();')
+          sub(desk,'    mailbox?.themeChanged();','    mailbox?.themeChanged();\n    loadPageArt();')
+          for p,parent in [(mail,module),(module,desk),(desk,index),(feed,index),(index,None)]:
+              old=version(p)
+              p.write_bytes(text[p].encode())
+              if parent: sub(parent,p.name+'?v='+old,p.name+'?v='+version(p))
+              print(p,version(p))
+          for p,want in zip(files,['6dda1019e1301f2d','a6a6927edfe41011','ff6f317555780d3d','8d50798a7e5f2edc','b2e46e12a6e79c57']):
+              code=re.sub(rb'(?<=data:image/webp;base64,)[a-zA-Z0-9+/=]+|(?<=\?v=)[a-f0-9]{12}',b'',p.read_bytes())
+              assert hashlib.sha256(code).hexdigest()[:16]==want,p
+          PY
+          node --check assets/pulsation/desk.js
+          node --input-type=module --check < assets/pulsation/lettres/mailbox.js
+          git diff --check
+      - name: Commit on the task branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/{desk.js,lettres/mailbox.css,lettres/mailbox.js,visavis/visavis.css}
+          git commit -m '第七病房：随笔、来信与友人近况先显示昼夜预览，解码后替换原图'
+          git push origin HEAD:refs/heads/perf/p7-page-first-paint

@@ -1,8 +1,7 @@
-name: Stage P7 page previews
+name: P7 page previews
 on:
   push:
-    branches: [perf/p7-page-first-paint]
-    paths: [.github/workflows/stage-p7-paint.yml]
+    branches: ['perf/p7-page-first-paint']
 permissions:
   contents: write
 jobs:
@@ -14,8 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m pip install --only-binary=:all: Pillow==12.2.0
       - name: Build previews and verify against the browser-tested code
+        shell: python3 {0}
         run: |
-          python3 - <<'PY'
           from pathlib import Path as P
           from PIL import Image
           import io,base64,hashlib,json,re
@@ -91,12 +90,11 @@ jobs:
           for p,want in zip(files,['6dda1019e1301f2d','a6a6927edfe41011','ff6f317555780d3d','8d50798a7e5f2edc','b2e46e12a6e79c57']):
               code=re.sub(rb'(?<=data:image/webp;base64,)[a-zA-Z0-9+/=]+|(?<=\?v=)[a-f0-9]{12}',b'',p.read_bytes())
               assert hashlib.sha256(code).hexdigest()[:16]==want,p
-          PY
+      - name: Check syntax and commit on the task branch
+        run: |
           node --check assets/pulsation/desk.js
           node --input-type=module --check < assets/pulsation/lettres/mailbox.js
           git diff --check
-      - name: Commit on the task branch
-        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html assets/pulsation/{desk.js,lettres/mailbox.css,lettres/mailbox.js,visavis/visavis.css}

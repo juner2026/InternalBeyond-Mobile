@@ -117,22 +117,33 @@
       }).catch(() => {}).finally(() => decoding.delete(key));
     }
   }
+  const loadMailbox = () => import('./lettres/mailbox.js?v=9de3f35e68eb');
   let mailbox;
   function pageChanged(){
+    const themed = body.dataset.appearance === 'pulsation';
+    const feed = themed && currentPage === 'beyond' && !!window.IBVisavis;
+    body.classList.toggle('on-visavis',feed);
+    // IB can populate hidden pages with native cards before appearance boot.
+    if(themed && currentPage === 'blog'){
+      const shelf = byId('ib-shelf');
+      if(shelf?.querySelector('.post-card')) shelf.replaceChildren();
+    }
+    if(feed) byId('ibf-list').replaceChildren();
     loadPageArt();
-    const show = body.dataset.appearance === 'pulsation' && currentPage === 'letters' && _sec.letters === 'box';
+    const show = themed && currentPage === 'letters' && _sec.letters === 'box';
     body.classList.toggle('ib-pulsation-letters', show);
+    if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }
   async function renderLetters(real, sample, originals){
     try{
       if(!mailbox){
-        const {mount} = await import('./lettres/mailbox.js?v=3680f7a283b8');
+        const {mount} = await loadMailbox();
         if(!body.classList.contains('ib-pulsation-letters')) return;
-        mailbox ||= mount();
+        mailbox ||= mount(update);
         loadPageArt();
       }
-      mailbox.render(real, sample, originals);
+      if(real) mailbox.render(real, sample, originals);
     }catch(error){
       console.error('[Pulsation] Lettres', error);
       if(!body.classList.contains('ib-pulsation-letters')) return;
@@ -228,7 +239,9 @@
     if(!host || !ready) return;
     const desk = onDesk();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
-    host.hidden = !desk;
+    // Keep the current desk painted (but inert) until the garden has styles.
+    const waiting = body.classList.contains('ib-pulsation-letters') && !mailbox?.ready;
+    host.hidden = !desk && (host.hidden || !waiting);
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
     shell.classList.toggle('reduced',reduced());
@@ -435,6 +448,7 @@ img:not([src]){visibility:hidden}
       if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
       body.dataset.appearance=root.dataset.appearance='pulsation';
       body.append(host);
+      loadMailbox().catch(() => {});
       if(currentPage==='letters') showSec();
       observation=new MutationObserver(queue);
       observation.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});

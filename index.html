@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=a3139bf28e77">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=54c12c86f442">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -11014,6 +11014,7 @@ async function openConv(cfg,thread){
   convEl('cv-name').textContent=_activeThread?(cfgName(cfg)+' · '+_activeThread.name):cfgName(cfg);
   setConvSub(cfg);/* v63-m t7：群聊头部改用电脑端成员标签 */
   convEl('cv-msgs').innerHTML=((typeof _pinSettleMode==='function'&&_pinSettleMode())?'<div class="cv-skel"><i></i><i class="r"></i><i></i></div>':'<div class="empty">载入中…</div>');
+  convEl('conv').classList.toggle('cv-group',!!cfg._group);
   try{window._pfApply&&window._pfApply(cfg?cfg.id:null)}catch(e){}/* v127-p：#1 进会话套用每好友专属聊天背景（仅本机） */
   convEl('conv').classList.add('open');document.body.classList.add('on-conv');try{_askDockHideM()}catch(e){}
   await loadThreadsBar(cfg);
@@ -16212,7 +16213,7 @@ function openCvDrawer(){
   if(cfg._group)mki(st,_CSI.grp,'群聊管理（增删成员 / 改名）',()=>openGroupEdit(cfg._group));
   else mki(st,_CSI.api,'API 设置',()=>openAset(cfg));
   if(!cfg._group)mki(st,_CSI.callset,'通话设置',()=>{try{openCallSet(cfg.id)}catch(e){toast('通话设置暂不可用')}});
-  if(!cfg._group)mki(st,_CSI.pf,'专属装扮（仅 '+cfgName(cfg)+'）',()=>{try{window._pfSheet?window._pfSheet(cfg):toast('功能未就绪')}catch(e){}});/* v127-p：#1 入口在会话抽屉·设置区 */
+  mki(st,_CSI.pf,cfg._group?'群聊背景图':'专属装扮（仅 '+cfgName(cfg)+'）',()=>{try{window._pfSheet?window._pfSheet(cfg):toast('功能未就绪')}catch(e){}});/* v127-p：#1 入口在会话抽屉·设置区 */
   mki(st,_CSI.sum,'对话摘要',()=>openSummarySheet());
   mki(st,_CSI.chap,'前情提要',()=>openChapSheet());/* v322-p */
   mki(st,_CSI.am,'Auto Memory 档案',()=>openCvAm(cfg));
@@ -34601,26 +34602,26 @@ async function _pfSheet(c){/* ib-ov2 通用皮肤（随主题明暗）＋仿真�
   var _thName9=document.body.classList.contains('theme-infernal')?'暗色':'明亮',_mp9=(_pfMapLoad()||{})[c.id]||{};/* v282-p：气泡方案按当前主题读 */
   function pk9(sd){try{return window._ibBlPf?window._ibBlPf.pick(_mp9,sd):_mp9[sd]}catch(e){return _mp9[sd]}}
   function selHtml(id9,val9){var sl9=[],cv9='';try{if(window._ibBlPf&&window._ibBlPf.list){sl9=window._ibBlPf.list();cv9=window._ibBlPf.res(val9)}}catch(e){}var o9='<option value=""'+(!cv9?' selected':'')+'>跟随全局</option>';sl9.forEach(function(r9){o9+='<option value="'+esc(r9.sid)+'"'+(cv9===r9.sid?' selected':'')+'>'+esc(r9.n)+'</option>'});return '<div class="ov2-sel"><select id="'+id9+'">'+o9+'</select></div>'}/* 同手机端 v873：方案库里有几套列几套 */
-  ov9.innerHTML='<div class="ov2-head"><div class="ov2-hava" id="pf-hava"></div><div class="ov2-tt">'+esc(cfgName(c))+'<small>专属装扮 · 背景随备份往返</small></div><button class="ov2-x" id="pf-close">✕</button></div>'
+  ov9.innerHTML='<div class="ov2-head"><div class="ov2-hava" id="pf-hava"></div><div class="ov2-tt">'+esc(cfgName(c))+'<small>'+(c._group?'群聊背景图':'专属装扮')+' · 背景随备份往返</small></div><button class="ov2-x" id="pf-close">✕</button></div>'
     +'<div class="ov2-body">'
-    +'<div class="ov2-lab">聊天背景图<small>只在与 TA 的聊天里生效 · 铺满整个对话页</small></div>'
+    +'<div class="ov2-lab">聊天背景图<small>'+(c._group?'只在本群生效':'只在与 TA 的聊天里生效')+' · 铺满整个对话页</small></div>'
     +'<div class="ov2-card">'
-      +'<div class="pfbg-pv" id="pf-bg-pv"><div class="pfbg-dim" id="pf-dim-pv"></div><div class="pfbg-mk a"><div class="mbb a">这里是 TA 的气泡</div></div><div class="pfbg-mk u"><div class="mbb u">这是你发出的样子</div></div></div>'
+      +'<div class="pfbg-pv" id="pf-bg-pv"><div class="pfbg-dim" id="pf-dim-pv"></div><div class="pfbg-mk a"><div class="mbb a">'+(c._group?'群成员的消息':'这里是 TA 的气泡')+'</div></div><div class="pfbg-mk u"><div class="mbb u">这是你发出的样子</div></div></div>'
       +'<div style="display:flex;gap:8px;margin-top:10px"><button class="ov2-btn" id="pf-bg-pick" style="flex:1">选择图片</button><button class="ov2-btn" id="pf-bg-clear" style="flex:1"'+(bg9?'':' disabled')+'>清除背景</button></div>'
       +'<input type="file" id="pf-bg-file" accept="image/*" style="display:none">'
       +'<div class="ov2-lab" style="margin:14px 0 2px">淡化背景<small id="pf-dim-val">'+dim9+'%</small></div>'
       +'<input type="range" class="ov2-range" id="pf-dim" min="0" max="70" step="5" value="'+dim9+'"'+(bg9?'':' disabled')+'>'
       +'<div class="ov2-hint">图片压缩后存进数据库（长边 1080、约 1MB 内），随备份往返，电脑端不读也不坏；淡化是叠在背景上的一层半透明底色（随主题明暗，同样随备份），字看不清就往右拉。背景铺满整个对话页——顶栏与输入条是玻璃，会透出它；不叠全站的背景遮罩与背景图模糊，只受这里的淡化控制。</div>'
     +'</div>'
-    +'<div class="ov2-lab">气泡方案</div>'
+    +(c._group?'':'<div class="ov2-lab">气泡方案</div>'
     +'<div class="ov2-card">'
       +'<div class="f-group" style="margin-top:2px"><label style="color:var(--o2tx2)">我的气泡</label>'+selHtml('pf-sel-u',pk9('u'))+'</div>'
       +'<div class="f-group" style="margin-top:10px"><label style="color:var(--o2tx2)">'+esc(cfgName(c))+' 的气泡<small style="font-weight:400;opacity:.7">（群聊里 TA 也穿这套）</small></label>'+selHtml('pf-sel-a',pk9('a'))+'</div>'
       +'<div class="ov2-hint">方案在 Bubble Lab 里「存为方案」存出来，这里为双方各指定用哪一套。「跟随全局」＝Bubble Lab 当前状态，指定即时生效，方案与指定均随备份走。气泡按明亮 / 暗色分开，现在指定的是<b>'+_thName9+'主题</b>那套，切主题即换。暗色没有单独指定过时沿用明亮那套。</div>'
-    +'</div>'
+    +'</div>')
     +'</div>';
   document.body.appendChild(ov9);
-  try{setAvaEl($('pf-hava'),c.avatar||'',cfgName(c))}catch(e){}
+  try{setAvaEl($('pf-hava'),c._group?_pfAvatar(c):c.avatar||'',cfgName(c))}catch(e){}
   function pvDraw(){
     var pv=$('pf-bg-pv'),dp=$('pf-dim-pv');if(!pv)return;
     pv.style.backgroundImage=bg9?('url("'+bg9+'")'):'';
@@ -34632,7 +34633,7 @@ async function _pfSheet(c){/* ib-ov2 通用皮肤（随主题明暗）＋仿真�
   function liveApply(){if(typeof _activeCfg!=='undefined'&&_activeCfg&&_activeCfg.id===c.id)_pfApply(c.id)}
   $('pf-close').addEventListener('click',function(){ov9.remove()});
   function saveMap9(){var map9=_pfMapLoad()||{},o=Object.assign({},map9[c.id]||{}),dk9=document.body.classList.contains('theme-infernal');o[dk9?'uD':'u']=$('pf-sel-u').value;o[dk9?'aD':'a']=$('pf-sel-a').value;if(['u','a','uD','aD'].every(function(k9){return !o[k9]}))delete map9[c.id];else map9[c.id]=o;_pfMapSave(map9);_mp9=o;liveApply()}/* v282-p：只写当前主题那对键，另一主题的保留 */
-  $('pf-sel-u').addEventListener('change',saveMap9);$('pf-sel-a').addEventListener('change',saveMap9);
+  if(!c._group){$('pf-sel-u').addEventListener('change',saveMap9);$('pf-sel-a').addEventListener('change',saveMap9);}
   $('pf-dim').addEventListener('input',function(){dim9=parseInt(this.value)||0;pvDraw();_pfDimSet(c.id,dim9);liveApply()});
   $('pf-bg-pick').addEventListener('click',function(){$('pf-bg-file').click()});
   $('pf-bg-file').addEventListener('change',async function(){

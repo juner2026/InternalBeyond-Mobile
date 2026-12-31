@@ -525,14 +525,14 @@ body[data-appearance=pulsation].p7-whispers #arch-list .btn{flex:none;padding:ca
 body[data-appearance=pulsation].p7-whispers #sec-chat-arch .hint{border-top:1px solid var(--w-fine);padding:calc(17 * var(--wu)) calc(5 * var(--wu)) 0;margin:0 calc(7 * var(--wu)) calc(14 * var(--wu));color:var(--w-sub);font:500 calc(14 * var(--wu))/1.9 var(--w-cn);text-shadow:none}
 
 /* Whispers · chat drawer and message slip. Keep the native scroll containers and actions. */
-body[data-appearance=pulsation] :is(#chat-side,#sheet-msginfo){
+body[data-appearance=pulsation] :is(#chat-side,#sheet-msginfo,#tp-wrap){
   --tx:var(--w-ink);--tx2:var(--w-head);--tx3:var(--w-sub);--acc:var(--w-wine);--line:var(--w-fine);--glass-line:var(--w-rail);
   --slip-type:'IB P7 Latin',var(--w-cn);--slip-ground:linear-gradient(var(--w-paper),var(--w-paper)),var(--w-wall) center/cover no-repeat var(--w-deck);
   --slip-enamel:linear-gradient(155deg,var(--w-hi),var(--w-paper) 48%,var(--w-deck) 80%,var(--w-hi));
   --slip-ruby:radial-gradient(ellipse at 36% 24%,#ffe8dd 4%,#ef2548 22%,#7c0025 58%,#be1035 80%);
   font-family:var(--w-cn);color:var(--tx)
 }
-body[data-appearance=pulsation] #chat-side .bsd-mask{background:#160b2380;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+body[data-appearance=pulsation] :is(#chat-side .bsd-mask,#tp-wrap .tp-mask){background:#160b2380;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 html body[data-appearance=pulsation] #chat-side .bsd-panel{
   width:min(82vw,340px);padding:calc(10px + var(--satR)) calc(16px + var(--sar)) calc(22px + var(--sab)) 23px;
   background:linear-gradient(90deg,transparent 2px,var(--w-rail) 2px 3px,transparent 3px 9px,var(--w-rail) 9px 10px,transparent 10px),
@@ -583,3 +583,42 @@ body[data-appearance=pulsation] #sheet-msginfo :is(.mi-btn,.sheet-btns .btn){
 body[data-appearance=pulsation] #sheet-msginfo .mi-btn.danger{background:transparent;color:var(--w-gem);border-color:var(--line);box-shadow:none}
 body[data-appearance=pulsation] #sheet-msginfo .sheet-btns .btn{border-radius:24px;background:linear-gradient(#a72243,#660a2a 58%,#831131);color:#fff3e7;box-shadow:inset 0 0 0 2px #710e2b,inset 0 0 0 3px #e1adb4,0 2px 5px var(--w-shade);letter-spacing:.35em}
 body[data-appearance=pulsation] #sheet-msginfo :is(.mi-btn,.sheet-btns .btn):active{background:var(--w-wine);color:var(--p7-paper);box-shadow:none}
+
+/* Ensemble · soften only the default day veil; keep wallpaper, bubble fills and text colors. */
+body[data-appearance=pulsation]:not(.theme-infernal):not(.cv-dark-wall) #conv.cv-group::after,
+body[data-appearance=pulsation]:not(.theme-infernal):not(.cv-dark-wall) #conv.cv-group #cv-fogbg::after{filter:var(--cvScrimFilter,opacity(.2))}
+body[data-appearance=pulsation]:not(.theme-infernal) #conv.cv-group #cv-msgs .m{
+  text-shadow:0 1px 2px #180e214d;
+}
+@supports (color:rgb(from red r g b)){
+body[data-appearance=pulsation]:not(.theme-infernal) #conv.cv-group #cv-msgs .m{
+  --edge:rgb(from currentColor 24 14 33 / clamp(0,(r + g + b - 405) / 320,.95));
+  text-shadow:0 0 1px var(--edge),0 1px 2px var(--edge)
+}
+}
+
+/* Whispers · the left leaf of the chat drawer */
+html body[data-appearance=pulsation] #tp-wrap .tp-panel{
+  width:min(82vw,340px);padding:calc(14px + var(--satR)) 23px calc(22px + var(--sab)) calc(16px + var(--sal));gap:13px;
+  background:linear-gradient(270deg,transparent 2px,var(--w-rail) 2px 3px,transparent 3px 9px,var(--w-rail) 9px 10px,transparent 10px),
+    repeating-linear-gradient(-45deg,transparent 0 3px,var(--w-fine) 3px 4px) right 3px top/6px 100% no-repeat,var(--slip-ground)!important;
+  border:0;border-right:1px solid var(--w-rail);border-radius:0;box-shadow:inset -6px 0 16px var(--w-shade),8px 0 26px #16091e4d
+}
+body[data-appearance=pulsation] #tp-wrap .tp-who{flex:none;padding:14px 0 21px 10px;gap:18px;border-bottom:3px double var(--line)}
+body[data-appearance=pulsation] #tp-ava{position:relative;width:48px;height:48px;border:none;overflow:visible;background:var(--slip-enamel);color:var(--acc);font:600 25px var(--slip-type);filter:drop-shadow(0 3px 3px var(--w-shade))}
+body[data-appearance=pulsation] #tp-ava img{border-radius:50%}
+body[data-appearance=pulsation] #tp-ava:after{content:'';position:absolute;inset:-22.32% -17.5%;background:var(--w-rim) center/contain no-repeat;pointer-events:none}
+body[data-appearance=pulsation] #tp-wrap .tp-who-m:before{content:'CHAMBRE VII';color:var(--acc);font:600 11px/1.4 'IB P7 Latin',serif;letter-spacing:.17em}
+body[data-appearance=pulsation] #tp-name{font:600 22px/1.35 var(--slip-type);color:var(--tx2)}
+body[data-appearance=pulsation] #tp-sub{font:600 12px/1.3 var(--slip-type);letter-spacing:.09em;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #tp-wrap .tp-sp{min-height:44px;background:var(--w-nav)!important;border:1px solid var(--line);box-shadow:inset 0 2px 5px var(--w-shade),0 1px var(--w-hi)}
+body[data-appearance=pulsation] #tp-wrap .tp-sp:focus-within{border-color:var(--acc)}
+body[data-appearance=pulsation] #tp-wrap .tp-sp input{font:500 15px var(--slip-type);caret-color:var(--acc)}
+body[data-appearance=pulsation] #tp-wrap .tp-sp svg{stroke:var(--acc)}
+body[data-appearance=pulsation] #tp-wrap .tp-sq{border:1px solid var(--w-rail);border-radius:50%;background:var(--slip-enamel);box-shadow:inset 0 0 0 3px var(--w-paper),0 2px 5px var(--w-shade)}
+body[data-appearance=pulsation] #tp-wrap .tp-g{display:flex;align-items:center;gap:10px;color:var(--tx3);font:600 14px/1.5 var(--slip-type)}
+body[data-appearance=pulsation] #tp-wrap .tp-g:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--w-rail),transparent)}
+body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item{min-height:46px;border:1px solid var(--line);border-radius:6px 16px;background:var(--w-nav);box-shadow:inset 0 1px var(--w-hi),0 2px 5px var(--w-shade);font:500 15px/1.45 var(--slip-type)}
+body[data-appearance=pulsation] #tp-wrap #tp-list .tp-main{min-height:62px;background:var(--w-key) right 6px center/min(42%,115px) auto no-repeat,var(--slip-enamel)}
+body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on{border-color:var(--w-rail);font-weight:600;color:var(--acc)}
+body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on:before{content:'';display:inline-block;width:9px;height:11px;background:var(--slip-ruby);border-radius:50%;box-shadow:0 0 0 2px var(--w-hi),0 0 0 3px var(--w-rail);margin:0 5px 0 2px}

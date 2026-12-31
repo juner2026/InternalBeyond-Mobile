@@ -765,3 +765,125 @@ body[data-appearance=pulsation] div#ib-bl-ov .bbo-acts .bbo-pri.done{background:
  body[data-appearance=pulsation] div#ib-bl-ov .blx-hd .blx-x{top:calc(8px + var(--sat,0px))}
  body[data-appearance=pulsation] div#ib-bl-ov .blx-stg{max-height:26vh;overflow:auto}
 }
+/* Cor vivum · The Heart of Ward VII */
+@font-face{font-family:'IB Cor Song';font-weight:500;font-display:swap;src:url(cor/song.ttf)}
+body[data-appearance=pulsation]{
+ --cor-face:'IB P7 Latin','IB Cor Song','Songti SC',serif;
+ --cor-wall:url(linen0.webp);--cor-dial:url(cor/dial0.webp);--cor-heart:url(cor/heart0.webp);
+ --cor-leaf:#fff9f1ed;--cor-field:#fffdf9d6;--cor-edge:#a06d7a75;--cor-rule:#9e55602e;--cor-light:#fffef3;--cor-shadow:#6120382e;
+ --cor-silver:linear-gradient(115deg,#cfb9bd,#fffaf1 19%,#f6dedb 41%,#fff6ec 72%,#d6c4c4);
+ --cor-velvet:linear-gradient(175deg,#cf4567,#971030 38%,#690725 78%,#aa2549);
+ --cor-pearl:radial-gradient(circle at 34% 26%,white,#fff0e7 29%,#b59ca7 69%,#fff2cf);
+ --cor-ruby:radial-gradient(circle at 35% 24%,#fff6d7,#f84060 22%,#76001e 66%,#ff648b);
+ --cor-rim:inset 0 1px var(--cor-light),0 3px 9px var(--cor-shadow)
+}
+body[data-appearance=pulsation].theme-infernal{
+ --cor-wall:url(linen1.webp);--cor-dial:url(cor/dial1.webp);--cor-heart:url(cor/heart1.webp);
+ --cor-leaf:#131b33f2;--cor-field:#090f23b0;--cor-edge:#abb7da75;--cor-rule:#b3bff12a;--cor-light:#e6eeff40;--cor-shadow:#03051280;
+ --cor-silver:linear-gradient(115deg,#21263c,#3e496a 20%,#1f2947 43%,#354060 72%,#161f39)
+}
+body[data-appearance=pulsation].on-api::before{inset:0;height:auto}
+body[data-appearance=pulsation].on-api::before,body[data-appearance=pulsation] #sub-aset{background:var(--p7-bg) var(--cor-wall) center/cover no-repeat!important}
+body[data-appearance=pulsation].on-api::after,body[data-appearance=pulsation] #sub-aset::before,body[data-appearance=pulsation] #sub-aset::after{content:none}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset),body[data-appearance=pulsation].on-api :is(#topbar,#dock){--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--cor-rule);--soft:var(--p7-control);color:var(--tx)}
+body[data-appearance=pulsation].on-api #topbar,body[data-appearance=pulsation].on-api:not(.ca-dock) #dock,body[data-appearance=pulsation] #sub-aset .sub-head{background:var(--cor-silver);border:1px solid var(--cor-edge);box-shadow:var(--cor-rim),inset 0 0 0 3px var(--cor-leaf),inset 0 0 0 4px var(--cor-edge);border-radius:24px}
+body[data-appearance=pulsation].on-api #tb-title,body[data-appearance=pulsation] #aset-title{font:600 1rem var(--cor-face);letter-spacing:.12em;color:var(--p7-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-appearance=pulsation].on-api #tb-title::after{content:'  ·  WARD VII';font-size:.8em}
+body[data-appearance=pulsation].on-api #topbar .icon-btn,body[data-appearance=pulsation] #sub-aset .sub-head .icon-btn{color:var(--acc)}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock{max-width:640px;margin:auto}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock .dock-i{color:var(--tx2);font-family:var(--cor-face);gap:2px}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock .dock-i.on{color:var(--acc);text-shadow:0 0 6px var(--cor-light);background:radial-gradient(ellipse,var(--cor-leaf),transparent 72%)}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock .dock-i svg{display:none}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock .dock-i::before,body[data-appearance=pulsation] #page-api .sec-label::before,body[data-appearance=pulsation] #sub-aset .sc-t::before,body[data-appearance=pulsation] #aset-eye::before,body[data-appearance=pulsation] #tool-ping .btn:disabled::before{
+ content:'';display:inline-block;width:1.5em;height:1.5em;flex:none;background:currentColor;
+ -webkit-mask:url(cor/seals.svg) calc(var(--seal,0) * 100% / 12) center/1300% 100% no-repeat;mask:url(cor/seals.svg) calc(var(--seal,0) * 100% / 12) center/1300% 100% no-repeat
+}
+body[data-appearance=pulsation].on-api:not(.ca-dock) #dock .dock-i::before{width:calc(24px * var(--szDock,1));height:calc(24px * var(--szDock,1))}
+body[data-appearance=pulsation].on-api #dock .dock-i:nth-child(2),body[data-appearance=pulsation] #sec-api-global{--seal:1}
+body[data-appearance=pulsation].on-api #dock .dock-i:nth-child(3),body[data-appearance=pulsation] #sec-api-presence{--seal:2}
+body[data-appearance=pulsation].on-api #dock .dock-i:nth-child(4),body[data-appearance=pulsation] #sec-api-tools{--seal:3}
+body[data-appearance=pulsation].on-api #dock .dock-i:nth-child(5){--seal:4}
+/* The clock stays still. Only the glass heart beats. */
+body[data-appearance=pulsation] #sec-api-list .pg-hero{position:relative;overflow:hidden;text-align:center;padding:0 0 14px}
+body[data-appearance=pulsation] #sec-api-list .pg-hero::before,body[data-appearance=pulsation] #sec-api-list .pg-hero::after{content:'';display:block;width:100%;height:min(53vw,29vh,268px);margin:0 auto;background:var(--cor-dial) center/contain no-repeat;pointer-events:none}
+body[data-appearance=pulsation] #sec-api-list .pg-hero::after{position:absolute;top:0;left:0;background-image:var(--cor-heart);animation:cor-beat 2.15s ease-in-out infinite}
+@keyframes cor-beat{0%,32%,100%{transform:scale(1)}10%{transform:scale(1.042)}17%{transform:scale(1.008)}23%{transform:scale(1.026)}}
+body[data-appearance=pulsation] #page-api .ph-title{margin-top:5px;color:var(--acc);font:600 1.65rem/1.15 var(--cor-face);letter-spacing:.08em}
+body[data-appearance=pulsation] #page-api .ph-cn{font:500 1.16rem var(--cor-face);color:var(--tx);letter-spacing:.2em}
+body[data-appearance=pulsation] #page-api .ph-title::after{display:block;content:'The Heart of Ward VII';margin-top:3px;color:var(--tx2);font:italic 600 .9rem var(--cor-face);letter-spacing:.12em}
+body[data-appearance=pulsation] #page-api .card,body[data-appearance=pulsation] #sub-aset .set-card{background:linear-gradient(120deg,var(--cor-light),transparent 25%) top left/100% 64px no-repeat,var(--cor-leaf);border:1px solid var(--cor-edge);border-radius:19px 5px;box-shadow:var(--cor-rim),inset 0 0 0 3px var(--cor-leaf),inset 0 0 0 4px var(--cor-rule);text-shadow:none}
+body[data-appearance=pulsation] #page-api .fx-ico{color:var(--acc);opacity:.055}
+body[data-appearance=pulsation] #page-api .api-mgr{padding:13px 12px 14px;overflow:visible}
+body[data-appearance=pulsation] #page-api .api-mgr>.fx-ico{display:none}
+body[data-appearance=pulsation] #page-api .amg-hd{flex-wrap:wrap;gap:5px;padding:0 3px}
+body[data-appearance=pulsation] #page-api .amg-t{font:600 1rem var(--cor-face);color:var(--tx)}
+body[data-appearance=pulsation] #page-api .amg-hd .lb-note{color:var(--tx2);font-size:.7rem;letter-spacing:0}
+body[data-appearance=pulsation] #api-arch-toggle{font:600 .84rem var(--cor-face);padding:7px 9px;color:var(--tx2);background:var(--cor-silver);border-color:var(--cor-edge)}
+body[data-appearance=pulsation] #api-list .frd-card{border:1px solid var(--cor-edge);background:var(--cor-silver);border-radius:15px 4px}
+body[data-appearance=pulsation] #api-list .frd-card:not(.api-dragging):not(.drop-above):not(.drop-below){box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] #api-list .frd-card::after{content:'';position:absolute;inset:3px;pointer-events:none;border:1px solid var(--cor-edge);border-radius:12px 3px;box-shadow:0 0 0 1px var(--cor-light)}
+body[data-appearance=pulsation] #api-list .frd-cover{border-bottom:2px ridge var(--cor-edge)}
+body[data-appearance=pulsation] #api-list .frd-cover.nocover{background:var(--cor-dial) center 38%/auto 170% no-repeat,var(--cor-wall) center/cover no-repeat}
+body[data-appearance=pulsation] #api-list .frd-body{padding:0 14px 14px 17px;gap:15px}
+body[data-appearance=pulsation] #api-list .frd-ava,body[data-appearance=pulsation] #aset-ava{border-radius:50%;border:2px solid #f9ece2;outline:1px solid #806077;outline-offset:1px;box-shadow:0 0 0 4px #d8c3bf,0 0 0 5px #7e6978,0 5px 11px var(--cor-shadow);background:var(--cor-silver);color:var(--tx);font-family:var(--cor-face)}
+body[data-appearance=pulsation] #api-list .frd-ava{height:60px;margin-top:-30px}
+body[data-appearance=pulsation] #api-list .frd-name{font-family:var(--cor-face);overflow-wrap:anywhere;row-gap:4px}
+body[data-appearance=pulsation] #api-list :is(.frd-meta,.li-sub,.li-name){font:400 .78rem/1.55 var(--sys);text-transform:none;letter-spacing:.015em;overflow-wrap:anywhere;white-space:normal;color:var(--tx2)}
+body[data-appearance=pulsation] #api-list .api-rel{font:500 .72rem/1.6 var(--sys);padding:1px 12px;opacity:1;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);color:#fff6ec;background:var(--cor-velvet)}
+body[data-appearance=pulsation] #api-list .api-nokey{color:#605366;font:400 .72rem var(--sys)}
+body[data-appearance=pulsation].theme-infernal #api-list .api-nokey{color:#d3d5e0}
+body[data-appearance=pulsation] #api-list .li.api-li{background:var(--cor-silver);filter:saturate(.43);border:1px double var(--cor-edge);border-radius:12px;padding:10px;margin:8px 0}
+body[data-appearance=pulsation] #api-list .li.api-li .btn{flex:none}
+body[data-appearance=pulsation] #api-list .empty{border:1px dashed var(--cor-edge);border-radius:14px 4px;padding:24px 12px;margin-bottom:12px;letter-spacing:.06em}
+body[data-appearance=pulsation] #api-list .empty::before{content:'✧  ·  VII  ·  ✧';display:block;color:var(--acc);font:600 .88rem var(--cor-face);margin-bottom:6px}
+/* Medical folios */
+body[data-appearance=pulsation] #page-api .sec-label,body[data-appearance=pulsation] #sub-aset .sc-t{display:flex;gap:8px;align-items:center;font:600 .96rem/1.45 var(--cor-face);letter-spacing:.065em;color:var(--acc);text-transform:none}
+body[data-appearance=pulsation] #page-api .sec-label:first-child{margin-top:4px}
+body[data-appearance=pulsation] #page-api .sec-label::before{opacity:1;transform:none;box-shadow:none}
+body[data-appearance=pulsation] #page-api .sec-label::after,body[data-appearance=pulsation] #sub-aset .sc-t::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,var(--p7-line),transparent)}
+body[data-appearance=pulsation] #sub-aset .sc-t{margin-bottom:15px}
+body[data-appearance=pulsation] #sub-aset .set-card:first-child{--seal:5}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(2){--seal:6}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(3){--seal:0}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(4){--seal:7}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(5){--seal:8}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(6){--seal:9}
+body[data-appearance=pulsation] #sub-aset .set-card:nth-child(7){--seal:10}
+body[data-appearance=pulsation] #aset-nb-card{--seal:11}
+/* Context fields and Neighbors are siblings of their preceding card and scroll pane respectively. */
+body[data-appearance=pulsation] #sub-aset{overflow-y:auto;display:block}
+body[data-appearance=pulsation] #sub-aset .sub-head{position:sticky;top:calc(8px + var(--sat));z-index:4}
+body[data-appearance=pulsation] #sub-aset .sub-body{overflow:visible;padding-bottom:10px}
+body[data-appearance=pulsation] #sub-aset .sub-body>.f-group,body[data-appearance=pulsation] #sub-aset .sub-body>.hint{margin:0!important;padding:8px 16px;background:var(--cor-leaf);border-inline:1px solid var(--cor-edge)}
+body[data-appearance=pulsation] #sub-aset .sub-body>.hint{padding-bottom:14px;border-bottom:1px solid var(--cor-edge);border-radius:0 0 16px 5px}
+body[data-appearance=pulsation] #sub-aset .sub-body>.set-card:nth-child(7){margin-bottom:0;border-radius:19px 5px 0 0;border-bottom:0;box-shadow:none}
+body[data-appearance=pulsation] #sub-aset #aset-nb-card{width:calc(100% - 32px);max-width:608px;margin:0 auto calc(24px + var(--sab))}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .f-group>label{color:var(--tx);font-size:.8rem;letter-spacing:.025em}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .f-group .lb-note{color:var(--tx2);opacity:1;font-size:.73rem}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) :is(.tog-s,.hint){color:var(--tx2);line-height:1.8;overflow-wrap:anywhere}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) :is(.f-group,.sel) :is(input:not([type=range]):not([type=checkbox]):not([type=file]):not([type=radio]),select,textarea){min-width:0;max-width:100%;border:1px solid var(--cor-edge);border-radius:8px;color:var(--tx);background-color:var(--cor-field);box-shadow:inset 0 2px 4px var(--cor-rule);font-size:max(.875rem,14px);letter-spacing:normal}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) :is(input,textarea,select):focus{outline:1px solid var(--acc);outline-offset:1px}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) :is(input,textarea)::placeholder{color:var(--tx2);opacity:.8}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .btn:not(.danger):not(.on):not(.primary){color:var(--tx);background:var(--cor-silver);border-color:var(--cor-edge);box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .btn.primary,body[data-appearance=pulsation] #page-api #api-arch-toggle.on,body[data-appearance=pulsation] #page-api #api-add.btn{background:var(--cor-velvet);color:#fff9ee;border:1px solid #a96a70;box-shadow:var(--cor-rim),inset 0 0 0 3px #720e26,inset 0 0 0 4px #f4cdad80}
+body[data-appearance=pulsation] #page-api #api-add{font:500 1rem var(--cor-face);letter-spacing:.14em;min-height:46px}
+body[data-appearance=pulsation] #sub-aset #aset-models-fetch{padding-inline:10px;letter-spacing:0}
+body[data-appearance=pulsation] #sub-aset #aset-key{padding-left:32px;background-image:radial-gradient(circle at 16px 43%,var(--p7-line) 4px,transparent 4.5px),linear-gradient(var(--p7-line),var(--p7-line));background-position:center,14px 63%;background-size:100% 100%,4px 9px;background-repeat:no-repeat}
+body[data-appearance=pulsation] #aset-eye::before{--seal:3;vertical-align:middle;margin-right:4px}
+body[data-appearance=pulsation] #sub-aset #aset-sys{min-height:175px;padding:14px;line-height:1.85;overflow-wrap:anywhere;background-image:linear-gradient(135deg,var(--p7-line) 8px,transparent 9px),linear-gradient(-45deg,var(--p7-line) 8px,transparent 9px),repeating-linear-gradient(transparent 0 calc(1.85em - 1px),var(--cor-rule) calc(1.85em - 1px) 1.85em);background-position:center,center,0 14px}
+body[data-appearance=pulsation] #sub-aset #aset-temp-val{font:600 1rem var(--cor-face);color:var(--acc)}
+body[data-appearance=pulsation] #aset-temp{height:32px;background:repeating-linear-gradient(90deg,var(--p7-line) 0 1px,transparent 1px 5%) center 3px/calc(100% - 16px) 5px no-repeat;accent-color:var(--acc)}
+body[data-appearance=pulsation] #aset-temp::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--acc) var(--p),var(--cor-edge) var(--p))}
+body[data-appearance=pulsation] #aset-temp::-webkit-slider-thumb{background:var(--cor-ruby);border:2px solid #ecd2bd;box-shadow:0 0 0 1px #765261,0 2px 6px var(--cor-shadow)}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .sw2{background:linear-gradient(#847887,#b9b7c5);box-shadow:inset 0 2px 4px #24112266,0 0 0 1px var(--cor-edge)}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .sw2.on{background:var(--cor-velvet);box-shadow:inset 0 2px 3px #39061a88,0 0 0 1px #cb8794,0 0 7px #b3133844}
+body[data-appearance=pulsation] :is(#page-api,#sub-aset) .sw2::after{background:var(--cor-pearl);box-shadow:0 2px 4px #37082388}
+body[data-appearance=pulsation] #tool-ping .tool-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+body[data-appearance=pulsation] #tool-ping .tool-name{white-space:normal;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #tool-ping .btn{grid-area:1/2;position:relative}
+body[data-appearance=pulsation] #tool-ping .tool-res{grid-column:1/-1;grid-row:2;max-width:none;text-align:left;line-height:1.65;font-size:.8rem}
+body[data-appearance=pulsation] #tool-ping .btn:disabled::before{--seal:10;color:var(--acc);vertical-align:middle;animation:cor-trace 1s linear infinite}
+@keyframes cor-trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+body[data-appearance=pulsation] #tool-ping .tool-res.ok{color:var(--acc)}
+body[data-appearance=pulsation] #tool-ping .tool-res.ok::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cor-ruby);box-shadow:0 0 0 1px #e9c6ab,0 0 8px #f5375c;margin-right:7px}
+@media(prefers-reduced-motion:reduce){body[data-appearance=pulsation] #sec-api-list .pg-hero::after,body[data-appearance=pulsation] #tool-ping .btn:disabled::before{animation:none}}

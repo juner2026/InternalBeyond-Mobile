@@ -7971,7 +7971,7 @@ var _UV_GZ_GRP=[['frame','通用',['top','dock','sub','side','sheet','card','fie
  ['room','共读间与观影室',['room','roomBar','uv-roomtx-row']],
  ['map','地图',['map','mapnote','globe']]];
 function _uvGzCss(css,u){
-  try{var K9=(u&&u.cvhAlpha!=null&&u.cvhAlpha!=='')?+u.cvhAlpha:1,pa9=((u&&u.panelAlpha)||100)/100,ch9=String((u&&u.gz&&u.gz.cvh)||'');if(K9>0&&K9!==1&&!/^#[0-9a-fA-F]{6}$/.test(ch9))css.push('html body:not(.theme-infernal) #conv{--cvFog:rgba(236,243,250,'+_uvA(0.58,pa9*K9).toFixed(2)+')}html body.theme-infernal #conv{--cvFog:rgba(18,24,42,'+_uvA(0.52,pa9*K9).toFixed(2)+')}')}catch(e){}
+  try{var K9=(u&&u.cvhAlpha!=null&&u.cvhAlpha!=='')?+u.cvhAlpha:1,pa9=((u&&u.panelAlpha)||100)/100,ch9=String((u&&u.gz&&u.gz.cvh)||'');if(K9>0&&K9!==1&&!/^#[0-9a-fA-F]{6}$/.test(ch9))css.push('html body:not(.theme-infernal) #conv{--cvFog:rgba(var(--cvTint,236,243,250),'+_uvA(0.58,pa9*K9).toFixed(2)+')}html body.theme-infernal #conv{--cvFog:rgba(18,24,42,'+_uvA(0.52,pa9*K9).toFixed(2)+')}')}catch(e){}
   var gz=u&&u.gz;if(!gz||typeof gz!=='object')return;
   var pa=(u.panelAlpha||100)/100,dr=(u.drawerAlpha||100)/100,ia=(u.inputAlpha||100)/100;
   _UV_GZ.forEach(function(z){
@@ -8011,6 +8011,7 @@ function _uiCustomApply(){
   }
   const sa=(u.scrimAlpha||100)/100;
   const scC=u.scrimColor||'';/* v72-m r6：遮罩颜色（两主题同色，各按主题默认透明度换算） */
+  if(scC)css.push('body{--cvScrimFilter:none}');
   if(sa!==1||scC){
     [['light','body:not(.theme-infernal)'],['dark','body.theme-infernal']].forEach(pair=>{
       const b=_UV_BASE[pair[0]].scrim;
@@ -8021,7 +8022,7 @@ function _uiCustomApply(){
   }
   
   const drA=(u.drawerAlpha||100)/100;if(drA!==1)css.push('body:not(.theme-infernal) #drawer{background:rgba(248,251,255,'+_uvA(0.62,drA).toFixed(2)+')}body.theme-infernal #drawer{background:rgba(13,18,30,'+_uvA(0.7,drA).toFixed(2)+')}');
-  const inA=(u.inputAlpha||100)/100;if(inA!==1)css.push('body:not(.theme-infernal) .cv-input.glass{background:rgba(255,255,255,'+_uvA(0.6,inA).toFixed(2)+')}body.theme-infernal .cv-input.glass{background:rgba(13,18,30,'+_uvA(0.55,inA).toFixed(2)+')}');
+  const inA=(u.inputAlpha||100)/100;if(inA!==1)css.push('body:not(.theme-infernal) .cv-input.glass{background:rgba(var(--cvGlass,255,255,255),'+_uvA(0.6,inA).toFixed(2)+')}body.theme-infernal .cv-input.glass{background:rgba(13,18,30,'+_uvA(0.55,inA).toFixed(2)+')}');
   const lnA=(u.lineAlpha==null?100:u.lineAlpha)/100;if(lnA!==1)css.push('body:not(.theme-infernal){--glass-line:rgba(255,255,255,'+_uvA(0.7,lnA).toFixed(2)+');--panel-line:rgba(255,255,255,'+_uvA(0.7,lnA).toFixed(2)+')}body.theme-infernal{--glass-line:rgba(180,205,245,'+_uvA(0.26,lnA).toFixed(2)+');--panel-line:rgba(165,188,230,'+_uvA(0.22,lnA).toFixed(2)+')}');
   const bgB=Number(u.bgBlur)||0,cvB9=(u.cvBgBlur!=null&&u.cvBgBlur!=='')?Math.max(0,Math.min(30,+u.cvBgBlur||0)):-1,pgB9=(u.pgBgBlur!=null&&u.pgBgBlur!=='')?Math.max(0,Math.min(30,+u.pgBgBlur||0)):-1,cvE9=cvB9>=0?cvB9:(pgB9>=0?pgB9:bgB);if(bgB>0)css.push('body::before{filter:blur('+bgB+'px);transform:scale(1.06)}');if(pgB9>=0&&pgB9!==bgB)css.push('body.ib-sub::before{filter:'+(pgB9>0?'blur('+pgB9+'px)':'none')+';transform:'+(pgB9>0?'scale(1.06)':'none')+'}');/* v405-p：界面背景模糊 */if(cvE9>0)css.push('#conv::before,#cv-fogbg::before{filter:blur('+cvE9+'px);transform:scale(1.06)}');/* v367-p：复刻条同步 *//* v343-p：网站背景吃 bgBlur；聊天背景吃 cvBgBlur，没设就跟 bgBlur */
   if(u.chatFont==='serif')css.push('.m{font-family:var(--serif)}.m .ws-op-card,.m .vmsg,.m .vm-tr,.m .m-time,.m .gen-photo,.m .lk-card{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif}');/* v190-p：聊天正文衬线字体（只换气泡正文，卡片 / 语音条 / 时间不换） */
@@ -8803,6 +8804,7 @@ function _uiApplyBg(b){
   if(_sb||_pb)css.push('#music-app .ma-cvbg{display:none!important}');
   {const p9=el._k9;if(p9&&p9[0]===bl&&p9[3]===blc&&p9[1]===(_sb||'')&&p9[2]===(_cb||'')&&p9[4]===(_pb||'')&&p9[5]===blp)return;el._k9=[bl,_sb||'',_cb||'',blc,_pb||'',blp]}
   el.textContent=css.join('\n');
+  if(_activeCfg)_cvWallTone(_activeCfg.id,b);
 }
 function _uvBgLabels(){
   const b=_mbgs||{};let e=$('uvbg-site-v');if(e)e.textContent=_mbgEff('siteBg',b)?'自定义':'默认';
@@ -24347,6 +24349,14 @@ body.cvh-menu #conv #cv-model:not(.cv-mems){display:block;font-size:0;line-heigh
 body.cvh-menu #conv #cv-model:not(.cv-mems)::after{content:attr(data-short);font-family:var(--disp);font-weight:300;font-size:calc(.68rem*var(--szCvh,1));letter-spacing:.08em;color:var(--tx2);opacity:.8}
 body{--cvFog:rgba(236,243,250,.58)}
 body.theme-infernal{--cvFog:rgba(18,24,42,.52)}
+body.cv-dark-wall:not(.theme-infernal) #conv{--cvFog:rgba(16,19,27,.52);--cvTint:16,19,27;--cvGlass:22,26,35}
+body.cv-dark-wall:not(.theme-infernal) :is(#conv,#cv-fogbg)::after{filter:var(--cvScrimFilter,brightness(.08))}
+body.cv-dark-wall:not(.theme-infernal).cvh-fog #conv>.cv-head,
+body.cv-dark-wall:not(.theme-infernal).cvh-fog.on-conv :is(#chat-side-btn,#theme-drop),
+body.cv-dark-wall:not(.theme-infernal) #conv>.cv-input{--tx:#f2f3f7;--tx2:#d0d6e3;--tx3:#b6bfd2}
+body.cv-dark-wall:not(.theme-infernal) #conv>.cv-input{--glass:rgba(var(--cvGlass),.72);--glass-line:rgba(190,202,226,.26);--glass-shadow:0 6px 24px rgba(0,0,0,.22)}
+body.cv-dark-wall:not(.theme-infernal) #cv-ta::placeholder{color:var(--tx3);opacity:1}
+body.cv-dark-wall:not(.theme-infernal) #cv-mic:not(.rec){background:rgba(34,40,55,.65)}
 /* v327-p：消息上的卡片（发送位置、分享行迹） */
 .lk-card{display:flex;gap:10px;align-items:stretch;margin:6px 0 4px;padding:9px;border-radius:14px;border:1px solid var(--line);background:var(--soft);text-decoration:none;color:inherit;max-width:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .lk-card:active{opacity:0.85}
@@ -34555,7 +34565,18 @@ function _pfDimSet(fid,dim){
   clearTimeout(_pfDimT);_pfDimT=setTimeout(function(){r.ts=Date.now();if(!r.l&&!r.d&&!r.dim){dbDelete('apiSettings',r.id).then(function(){delete _pfBgC[fid]}).catch(function(){})}else dbPut('apiSettings',r).catch(function(){toast('淡化保存失败')})},300);
 }
 function _pfDimGet(fid){try{var r=_pfRec(fid);var v0=r&&parseInt(r.dim);return (v0>=0&&v0<=70)?v0:0}catch(e){return 0}}
-function _pfDimLay(dim){var dark=document.body.classList.contains('theme-infernal');var sc9='';try{sc9=String((_mp&&_mp.ui&&_mp.ui.scrimColor)||'')}catch(e){}var m9=/^#([0-9a-fA-F]{6})$/.exec(sc9);var c=(m9?'rgba('+parseInt(m9[1].slice(0,2),16)+','+parseInt(m9[1].slice(2,4),16)+','+parseInt(m9[1].slice(4,6),16)+',':(dark?'rgba(10,16,30,':'rgba(246,249,253,'))+(dim/100)+')';return 'linear-gradient('+c+','+c+'),'}
+function _pfDimLay(dim){var dark=document.body.classList.contains('theme-infernal');var sc9='';try{sc9=String((_mp&&_mp.ui&&_mp.ui.scrimColor)||'')}catch(e){}var m9=/^#([0-9a-fA-F]{6})$/.exec(sc9);var c=(m9?'rgba('+parseInt(m9[1].slice(0,2),16)+','+parseInt(m9[1].slice(2,4),16)+','+parseInt(m9[1].slice(4,6),16)+',':(dark?'rgba(10,16,30,':'rgba(var(--cvTint,246,249,253),'))+(dim/100)+')';return 'linear-gradient('+c+','+c+'),'}
+// 深色聊天壁纸下，明亮主题的雾顶和输入条不再泛白。
+let _cvToneSeq=0;
+function _cvWallTone(fid,b){
+  const seq=++_cvToneSeq,body=document.body;
+  const src=fid&&!_mbgDark()&&body.dataset.appearance==='pulsation'&&
+    (_pfBgGet(fid)||_mbgEff('chatBg',b)||_mbgEff('pageBg',b)||_mbgEff('siteBg',b));
+  if(!src){body.classList.remove('cv-dark-wall');return}
+  _vzSample(src).then(t=>{
+    if(seq===_cvToneSeq)body.classList.toggle('cv-dark-wall',!!t&&t.lum<0.42);
+  });
+}
 function _pfApply(fid){/* 进入会话时调用；fid 空＝清理回全局 */
   var sb=document.getElementById('ib-blpf-bg');
   if(!sb){sb=document.createElement('style');sb.id='ib-blpf-bg';document.head.appendChild(sb)}
@@ -34568,6 +34589,7 @@ function _pfApply(fid){/* 进入会话时调用；fid 空＝清理回全局 */
     }
   }
   if(sb.textContent!==bgCss)sb.textContent=bgCss;
+  _cvWallTone(fid);
   var st=document.getElementById('ib-blpf-css');if(!st){st=document.createElement('style');st.id='ib-blpf-css';document.head.appendChild(st)}
   var bc='';try{if(fid&&window._ibBlPf)bc=window._ibBlPf.css(fid)||''}catch(e){}if(st.textContent!==bc)st.textContent=bc;
 }

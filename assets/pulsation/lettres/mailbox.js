@@ -2,7 +2,7 @@
 const style = document.createElement('link');
 style.rel = 'preload';
 style.as = 'style';
-style.href = new URL('mailbox.css?v=50ba933dfddb', import.meta.url);
+style.href = new URL('mailbox.css?v=d738d4570d3a', import.meta.url);
 document.head.append(style);
 const markup = `<main id="stage" data-view="garden">
  <i class="haze backcloth"></i><i class="veil"></i>
@@ -362,6 +362,7 @@ export function mount(onReady) {
     showItem(!garden.hidden || index < 0 ? 0 : index);
     if (!el('archive').hidden) list();
     progress();
+    onReady();
   }
   function destroy() {
     clearTimeout(opening);
@@ -375,5 +376,5 @@ export function mount(onReady) {
     }
     host.remove();
   }
-  return {render, themeChanged, back, destroy, get ready() { return !host.style.visibility; }};
+  return {render, themeChanged, back, destroy, get ready() { return !host.style.visibility && !garden.inert; }};
 }

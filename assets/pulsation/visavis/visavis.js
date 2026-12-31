@@ -32,20 +32,6 @@
     document.getElementById('theme-drop').click();
   };
   hero.querySelector('h1 button').onclick = () => document.getElementById('bx-search-btn').click();
-  const base = document.getElementById('ib-vv-css').href;
-  const night = hero.querySelector('.vv-night-layer');
-  // Decode all six layers before revealing the moving eye over the complete still.
-  const enter = new IntersectionObserver(entries => {
-    if(!entries.some(entry => entry.isIntersecting)) return;
-    enter.disconnect();
-    const layers = ['court1.webp?v=408712fc3af8', 'sclera.webp?v=6f906d813c3a', 'iris.webp?v=4d585d6be763', 'glare.webp?v=e9610ee3cd8f', 'upper.webp?v=4b2a3bb585df', 'lower.webp?v=8084334ee556'];
-    Promise.all(layers.map(path => {
-      const image = new Image();
-      image.src = new URL(path, base).href;
-      return image.decode();
-    })).then(() => night.classList.add('vv-loaded')).catch(() => {});
-  });
-  enter.observe(hero);
   page.querySelector('#ibfc-pic').insertAdjacentHTML('afterbegin', `<svg class="vv-icon vv-pic" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5.5H29V26.5H3Z M4 23L12 15L17 20L22.5 13L28.5 19M4 26L13.6 16.8"/><circle cx="10.7" cy="11.1" r="2.1"/><path d="M16 2L19 5.5L16 9L13 5.5Z" class="solid"/></svg>`);
   page.querySelector('#ibfc-vis').insertAdjacentHTML('afterbegin', `<svg class="vv-icon vv-people" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.3" cy="10.5" r="5.1"/><path d="M2.6 26C3 14.4 23.1 14.4 24 26M21.4 6C27.7 6 27.7 15 22 15M23.6 17.6Q29 19 29.7 24.8"/></svg>`);
   page.querySelector('#ibfc-loc').insertAdjacentHTML('afterbegin', `<svg class="vv-icon vv-pin" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29.4Q5.9 19.4 5.9 12.9A10.1 10.1 0 1 1 26.1 12.9Q26.1 19.4 16 29.4Z"/><circle cx="16" cy="12.9" r="4.4"/><path d="M11 30H21"/></svg>`);

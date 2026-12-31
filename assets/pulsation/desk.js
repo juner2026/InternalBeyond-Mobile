@@ -27,24 +27,28 @@
     for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
-  // The CSS fallback is part of the page. Upgrade each layer only after decode,
-  // keyed by filename so a late response cannot overwrite the other theme.
   const pageArt = {
     "blog": [
-      [
-        "journal/base0.webp?v=241151c3a9f1",
-        "journal/ground0.webp?v=5242099abacc",
-        "journal/focus0.webp?v=f2e3d6726a3c",
-        "journal/index0.webp?v=8f6b7601b502",
-        "journal/file0.webp?v=ead92c0c7644"
-      ],
-      [
-        "journal/base1.webp?v=6c83e6879385",
-        "journal/ground1.webp?v=0ef40a0cd22e",
-        "journal/focus1.webp?v=8f35ca32f7a1",
-        "journal/index1.webp?v=50d8e4b3a95c",
-        "journal/file1.webp?v=bb7cc39050f5"
-      ]
+      {
+        "base": "journal/base0.webp?v=241151c3a9f1",
+        "cover": "journal/ground0.webp?v=5242099abacc",
+        "focus": "journal/focus0.webp?v=f2e3d6726a3c",
+        "index": "journal/index0.webp?v=8f6b7601b502",
+        "file": "journal/file0.webp?v=ead92c0c7644",
+        "pen": "journal/pen0.webp?v=3d16ce944e58",
+        "lock": "journal/lock0.webp?v=d02ee96dba6b",
+        "key": "visavis/key0.webp?v=0063d767aea8"
+      },
+      {
+        "base": "journal/base1.webp?v=6c83e6879385",
+        "cover": "journal/ground1.webp?v=0ef40a0cd22e",
+        "focus": "journal/focus1.webp?v=8f35ca32f7a1",
+        "index": "journal/index1.webp?v=50d8e4b3a95c",
+        "file": "journal/file1.webp?v=bb7cc39050f5",
+        "pen": "journal/pen1.webp?v=b3cd67176655",
+        "lock": "journal/lock1.webp?v=219683e770f8",
+        "key": "visavis/key1.webp?v=a74eb407db73"
+      }
     ],
     "letters": [
       [
@@ -55,7 +59,13 @@
         "lettres/poche0.webp?v=69347797ed2d",
         "lettres/pli0.webp?v=f0a7926699d9",
         "lettres/arteres0.webp?v=788592aca427",
-        "lettres/sceau.webp?v=1c6e7f8feb98"
+        "lettres/sceau.webp?v=1c6e7f8feb98",
+        "lettres/motif0.webp?v=5ece30d29a8c",
+        "lettres/timbre0.webp?v=b6386d6d9070",
+        "lettres/papeterie0.webp?v=caf1b178a9d6",
+        "lettres/iris0.webp?v=843f6570a942",
+        "lettres/coeur0.webp?v=4872ab34a09e",
+        "lettres/rose0.webp?v=5892235875e8"
       ],
       [
         "lettres/haze1.webp?v=7e1555ed54ce",
@@ -66,7 +76,13 @@
         "lettres/pli1.webp?v=6a7ff41d8978",
         "lettres/arteres1.webp?v=34338ae1a321",
         "lettres/sceau.webp?v=1c6e7f8feb98",
-        "lettres/veins.webp?v=5b3056fd190f"
+        "lettres/veins.webp?v=5b3056fd190f",
+        "lettres/motif1.webp?v=ac0cca3ecc82",
+        "lettres/timbre1.webp?v=5a630d6ffb20",
+        "lettres/papeterie1.webp?v=27ad5627795c",
+        "lettres/iris1.webp?v=b4664f8e7842",
+        "lettres/coeur1.webp?v=7c4ad0b69de5",
+        "lettres/rose1.webp?v=ea1d459af959"
       ]
     ],
     "beyond": [
@@ -80,7 +96,8 @@
         "visavis/storey20.webp?v=2fa859516bab",
         "visavis/ava0.webp?v=c37b6a42d83c",
         "visavis/ava1.webp?v=feff48dcc83f",
-        "visavis/ava2.webp?v=69ad05eb4fb4"
+        "visavis/ava2.webp?v=69ad05eb4fb4",
+        "visavis/court0.webp?v=760b4e3fcd0f"
       ],
       [
         "visavis/porch1.webp?v=d8961e918d5c",
@@ -95,29 +112,95 @@
         "visavis/ava2.webp?v=69ad05eb4fb4",
         "visavis/vacant0.webp?v=4b4d3e88c001",
         "visavis/vacant2.webp?v=0561881f5c67",
-        "visavis/pulse.webp?v=95705ddd2837"
+        "visavis/pulse.webp?v=95705ddd2837",
+        "visavis/court1.webp?v=408712fc3af8",
+        "visavis/sclera.webp?v=6f906d813c3a",
+        "visavis/iris.webp?v=4d585d6be763",
+        "visavis/glare.webp?v=e9610ee3cd8f",
+        "visavis/upper.webp?v=4b2a3bb585df",
+        "visavis/lower.webp?v=8084334ee556"
       ]
     ]
   };
-  const decoding = new Set();
-  function loadPageArt(){
-    if(body.dataset.appearance !== 'pulsation') return;
-    if(currentPage === 'letters' && (_sec.letters !== 'box' || !mailbox)) return;
-    const paths = pageArt[currentPage]?.[+dark()];
-    if(!paths) return;
-    const style = currentPage === 'beyond' ? byId('page-beyond').style : body.style;
-    for(const path of paths){
-      const key = '--p7-' + path.split('.')[0].replace('/', '-');
-      if(style.getPropertyValue(key) || decoding.has(key)) continue;
-      decoding.add(key);
-      const image = new Image();
-      image.src = base + path;
-      image.decode().then(() => {
-        style.setProperty(key, `url("${image.src}")`);
-      }).catch(() => {}).finally(() => decoding.delete(key));
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况'};
+  let entry;
+  function closeEntry(){
+    if(!entry) return;
+    clearTimeout(entry.timer);
+    entry.veil.remove();
+    entry = null;
+  }
+  function failEntry(load){
+    if(entry !== load) return;
+    closeEntry();
+    _sec.profile = 'cal';
+    navTo('profile');
+    toast(`${pageNames[load.page]}加载失败，请稍后重试`);
+  }
+  // Journal variables are used by both inline and external stylesheets.
+  // Absolute URLs keep both consumers on the same decoded originals.
+  function journalArt(){
+    for(const [layer,path] of Object.entries(pageArt.blog[+dark()])){
+      const url = new URL(base + path, d.baseURI);
+      body.style.setProperty('--j-' + layer, `url("${url}")`);
     }
   }
-  const loadMailbox = () => import('./lettres/mailbox.js?v=9de3f35e68eb');
+  function startEntry(page){
+    const veil = d.createElement('div');
+    veil.id = 'ib-p7-wait';
+    veil.setAttribute('role','status');
+    veil.innerHTML = `<span>CHAMBRE VII</span>
+      <svg aria-hidden="true" viewBox="0 0 160 30"><path d="M1 15H54L61 10L68 21L74 15H79L84 2L90 28L96 15H159"/></svg>
+      <span>${pageNames[page]} · 加载中</span>`;
+    body.append(veil);
+    // A previous visit may have left a populated shelf or post list behind.
+    const load = entry = {page, veil, night:dark(), shelf:byId('ib-shelf')?.firstElementChild,
+      posts:byId('m-posts').firstElementChild};
+    load.timer = setTimeout(() => failEntry(load), 30000);
+    if(page === 'blog') journalArt();
+    load.images = Object.values(pageArt[page][+load.night]).map(path => {
+      const image = new Image();
+      image.src = base + path;
+      return image;
+    });
+    Promise.all(load.images.map(image => image.decode())).then(() => {
+      load.decoded = true;
+      if(entry === load) queue();
+    }, () => failEntry(load));
+  }
+  function contentReady(load){
+    if(load.page === 'letters') return mailbox?.ready;
+    if(load.page === 'beyond') return byId('ibf-list').firstElementChild && !d.querySelector('#page-beyond .vv-loading');
+    if(byId('sheet-diary').classList.contains('open')) return true;
+    const view = byId('sec-blog-list').dataset.journal;
+    const list = view === 'list' ? byId('m-posts') : byId('ib-shelf');
+    return view && list?.firstElementChild && list.firstElementChild !== (view === 'list' ? load.posts : load.shelf);
+  }
+  // Called by the desk's existing mutation/animation-frame queue. Keep the
+  // cover in place through layout and the first paint of the finished view.
+  async function revealEntry(load){
+    if(!load.decoded || load.painting || !contentReady(load)) return;
+    load.painting = true;
+    const media = [];
+    if(load.page === 'beyond'){
+      for(const img of d.querySelectorAll('#page-beyond img[src]')){
+        if(img.getBoundingClientRect().top < innerHeight) media.push(img);
+      }
+      for(const avatar of d.querySelectorAll('#page-beyond .li-ava')){
+        const url = avatar.style.backgroundImage.match(/^url\("(.*)"\)$/);
+        if(!url || avatar.getBoundingClientRect().top >= innerHeight) continue;
+        const img = new Image();
+        img.src = url[1];
+        media.push(img);
+      }
+    }
+    // A missing user photo must not make the feed inaccessible.
+    await Promise.allSettled([d.fonts.ready, ...media.map(img => img.decode())]);
+    requestAnimationFrame(() => {
+      if(entry === load) closeEntry();
+    });
+  }
+  const loadMailbox = () => import('./lettres/mailbox.js?v=a4030eb165f3');
   let mailbox;
   function pageChanged(){
     const themed = body.dataset.appearance === 'pulsation';
@@ -129,9 +212,10 @@
       if(shelf?.querySelector('.post-card')) shelf.replaceChildren();
     }
     if(feed) byId('ibf-list').replaceChildren();
-    loadPageArt();
+    closeEntry();
     const show = themed && currentPage === 'letters' && _sec.letters === 'box';
     body.classList.toggle('ib-pulsation-letters', show);
+    if(show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
     if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }
@@ -140,8 +224,7 @@
       if(!mailbox){
         const {mount} = await loadMailbox();
         if(!body.classList.contains('ib-pulsation-letters')) return;
-        mailbox ||= mount(update);
-        loadPageArt();
+        mailbox ||= mount(queue);
       }
       if(real) mailbox.render(real, sample, originals);
     }catch(error){
@@ -156,7 +239,13 @@
     if(!host)return;
     const owner=host, night=dark(), pwa=typeof _mp==='object' && _mp?.pwa || {};
     mailbox?.themeChanged();
-    loadPageArt();
+    if(entry && night !== entry.night){
+      const load = entry;
+      closeEntry();
+      startEntry(load.page);
+      entry.shelf = load.shelf;
+      entry.posts = load.posts;
+    }else if(currentPage === 'blog') journalArt();
     root.classList.toggle('sp-dark',night);
     byId('meta-theme-color').content=night?pwa.c2||'#0c1126':pwa.c1||'#f9dfdf';
     palette();
@@ -239,9 +328,8 @@
     if(!host || !ready) return;
     const desk = onDesk();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
-    // Keep the current desk painted (but inert) until the garden has styles.
-    const waiting = body.classList.contains('ib-pulsation-letters') && !mailbox?.ready;
-    host.hidden = !desk && (host.hidden || !waiting);
+    host.hidden = !desk;
+    if(entry) revealEntry(entry);
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
     shell.classList.toggle('reduced',reduced());
@@ -422,6 +510,7 @@ img:not([src]){visibility:hidden}
     bindGestures();switchPage(0);
   }
   function detach(){
+    closeEntry();
     artwork=null;ready=false;
     if(panel.classList.contains('open')) closeSheets();
     panelBody.replaceChildren();

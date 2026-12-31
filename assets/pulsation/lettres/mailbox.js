@@ -1,4 +1,9 @@
-// Only mounted by the Pulsation appearance, after IB has loaded the mailbox.
+// Warm the garden on the desk, without moving any of IB's controls.
+const style = document.createElement('link');
+style.rel = 'preload';
+style.as = 'style';
+style.href = new URL('mailbox.css?v=50ba933dfddb', import.meta.url);
+document.head.append(style);
 const markup = `<main id="stage" data-view="garden">
  <i class="haze backcloth"></i><i class="veil"></i>
  <header>
@@ -81,7 +86,7 @@ const day = l => new Date(l.created).toLocaleDateString('zh-CN', {year:'numeric'
 const demo = l => l.id === DEMO_LETTER_ID;
 const postal = l => demo(l) ? '260323' : _getLetterPostal(l.id);
 
-export function mount() {
+export function mount(onReady) {
   const host = document.createElement('div');
   host.id = 'ib-p7-letters';
   const root = host.attachShadow({mode:'open'});
@@ -90,9 +95,14 @@ export function mount() {
   const stage = el('stage'), reader = el('reader'), garden = el('garden');
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('mailbox.css?v=50ba933dfddb', import.meta.url);
-  stage.hidden = true;
-  css.onload = () => { stage.hidden = false; };
+  css.href = style.href;
+  host.style.visibility = 'hidden';
+  garden.inert = true;
+  css.onload = () => {
+    if (!host.isConnected) return;
+    host.style.visibility = '';
+    onReady();
+  };
   css.onerror = () => {
     if (host.isConnected) { toast('缄封花园样式加载失败'); home(); }
   };
@@ -346,6 +356,7 @@ export function mount() {
     const last = selected();
     letters = sample ? [...real, sample] : real;
     originals = userLetters;
+    garden.inert = false;
     const index = letters.findIndex(l => l.id === last?.id);
     if (index < 0 && !reader.hidden && !writing()) view(previous);
     showItem(!garden.hidden || index < 0 ? 0 : index);
@@ -364,5 +375,5 @@ export function mount() {
     }
     host.remove();
   }
-  return {render, themeChanged, back, destroy};
+  return {render, themeChanged, back, destroy, get ready() { return !host.style.visibility; }};
 }

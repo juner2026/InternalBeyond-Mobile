@@ -14,10 +14,22 @@ self.addEventListener('fetch',function(e){
   var isNav=e.request.mode==='navigate'||e.request.destination==='document';
   var scope=self.registration.scope,path=u.origin+u.pathname;
   var entry=isNav&&(path===scope||path===scope+'index.html');
-  var net=entry&&e.request.cache==='default'?fetch(e.request,{cache:'no-cache'}):fetch(e.request);
+  // Content-versioned Pulsation assets can be reused without a network round trip.
+  var pinned=path.startsWith(scope+'assets/pulsation/')&&u.searchParams.has('v');
+  var net,assetHit;
+  // The shell's legacy script and stylesheet URLs are not immutable.
+  var artOrMail=e.request.destination==='image'||path.startsWith(scope+'assets/pulsation/lettres/');
+  if(!isNav && pinned && artOrMail && e.request.cache==='default'){
+    net=caches.match(e.request).catch(function(){return null}).then(function(r){
+      assetHit=r;
+      return r||fetch(e.request);
+    });
+  }else{
+    net=entry&&e.request.cache==='default'?fetch(e.request,{cache:'no-cache'}):fetch(e.request);
+  }
   /* 快速回退后仍要等响应体写完，不能在刚收到响应头时结束更新。 */
   e.waitUntil(net.then(function(r){
-    if(!r||!r.ok)return;
+    if(!r||!r.ok||r===assetHit)return;
     var cp=r.clone();
     return caches.open(IB_CACHE).then(function(c){return c.put(e.request,cp)});
   }).catch(function(){}));
@@ -35,8 +47,6 @@ self.addEventListener('fetch',function(e){
     }));
     return;
   }
-  /* 第七病房的 v 是内容版本；旧桌面脚本没有缄封花园入口。 */
-  var pinned=path.startsWith(scope+'assets/pulsation/')&&u.searchParams.has('v');
   e.respondWith(withTimeout(net,ASSET_TIMEOUT).catch(function(){
     return caches.match(e.request,{ignoreSearch:!pinned}).then(function(m){if(m)return m;throw new Error('offline')});
   }));

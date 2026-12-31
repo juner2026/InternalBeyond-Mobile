@@ -345,8 +345,11 @@
       }
     };
   }
+  function chatList(){
+    return byId({list:'friend-list', grp:'group-list', arch:'arch-list'}[_sec.chat]);
+  }
   function contentReady(load){
-    if(load.page === 'chat') return byId('friend-list').firstElementChild || byId('group-list').querySelector('.li');
+    if(load.page === 'chat') return chatList().firstElementChild || (_sec.chat === 'list' && byId('group-list').querySelector('.li'));
     if(load.page === 'treasures') return byId('fav-card')?.firstElementChild;
     if(load.page === 'music') return musicRender?.duo;
     if(load.page === 'memory') return !!memoryRender;
@@ -404,8 +407,8 @@
       }
     }
     if(load.page === 'beyond' || load.page === 'chat'){
-      const list = load.page === 'chat' ? '#friend-list' : '#page-beyond';
-      for(const avatar of d.querySelectorAll(list + ' .li-ava')){
+      const list = load.page === 'chat' ? chatList() : byId('page-beyond');
+      for(const avatar of list.querySelectorAll('.li-ava')){
         const url = avatar.style.backgroundImage.match(/^url\("(.*)"\)$/);
         if(!url || avatar.getBoundingClientRect().top >= innerHeight) continue;
         const img = new Image();
@@ -438,10 +441,16 @@
     const memoirs = themed && currentPage === 'memory';
     body.classList.toggle('p7-memoirs', memoirs);
     byId('page-memory').classList.toggle('memoirs-library', memoirs && _sec.memory === 'lib');
-    const whispers = themed && currentPage === 'chat' && _sec.chat === 'list';
+    const whispers = themed && currentPage === 'chat';
+    const enteringChat = whispers && !body.classList.contains('p7-whispers');
     body.classList.toggle('p7-whispers',whispers);
-    if(whispers) byId('friend-list').replaceChildren();
-    if(whispers || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
+    if(whispers){
+      const [title, signoff] = {list:['私语接线室','Allô ?'], grp:['群聊接线室','Ensemble'], arch:['好友归档室','Souvenirs']}[_sec.chat];
+      d.querySelector('#p7-whispers-head .pw-sub').textContent = title;
+      d.querySelector('#p7-whispers-end span').textContent = signoff;
+      if(enteringChat) chatList().replaceChildren();
+    }
+    if(enteringChat || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
     if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }

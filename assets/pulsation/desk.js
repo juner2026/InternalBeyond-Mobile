@@ -28,6 +28,28 @@
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
   const pageArt = {
+    chat: [
+      [
+        "whispers/wall0.webp?v=e80970a0249c",
+        "whispers/receiver0.webp?v=a43266780325",
+        "whispers/rim0.webp?v=cb64ed2f00aa",
+        "left0.webp?v=de52dead0313",
+        "right0.webp?v=231e82527e45",
+        "circle0.webp?v=3181a2a591a3",
+        "favorites0.webp?v=d75aef1210f8",
+        "archive0.webp?v=4d0de364326e"
+      ],
+      [
+        "whispers/wall1.webp?v=2baa1bbb9d68",
+        "whispers/receiver1.webp?v=29aa074ae731",
+        "whispers/rim1.webp?v=9e7b34bf5f96",
+        "left1.webp?v=13cd7b8faf78",
+        "right1.webp?v=21b4717c11ed",
+        "circle1.webp?v=54eea4d27aea",
+        "favorites1.webp?v=37ddc00a4460",
+        "archive1.webp?v=ba9db0052626"
+      ]
+    ],
     treasures: [
       [
         "treasures/paper0.webp?v=9bee7f788ba9",
@@ -170,7 +192,7 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', treasures:'缀珠圣物匣'};
+  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -324,6 +346,7 @@
     };
   }
   function contentReady(load){
+    if(load.page === 'chat') return byId('friend-list').firstElementChild || byId('group-list').querySelector('.li');
     if(load.page === 'treasures') return byId('fav-card')?.firstElementChild;
     if(load.page === 'music') return musicRender?.duo;
     if(load.page === 'memory') return !!memoryRender;
@@ -379,7 +402,10 @@
       for(const img of d.querySelectorAll('#page-beyond img[src]')){
         if(img.getBoundingClientRect().top < innerHeight) media.push(img);
       }
-      for(const avatar of d.querySelectorAll('#page-beyond .li-ava')){
+    }
+    if(load.page === 'beyond' || load.page === 'chat'){
+      const list = load.page === 'chat' ? '#friend-list' : '#page-beyond';
+      for(const avatar of d.querySelectorAll(list + ' .li-ava')){
         const url = avatar.style.backgroundImage.match(/^url\("(.*)"\)$/);
         if(!url || avatar.getBoundingClientRect().top >= innerHeight) continue;
         const img = new Image();
@@ -412,7 +438,10 @@
     const memoirs = themed && currentPage === 'memory';
     body.classList.toggle('p7-memoirs', memoirs);
     byId('page-memory').classList.toggle('memoirs-library', memoirs && _sec.memory === 'lib');
-    if(memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
+    const whispers = themed && currentPage === 'chat' && _sec.chat === 'list';
+    body.classList.toggle('p7-whispers',whispers);
+    if(whispers) byId('friend-list').replaceChildren();
+    if(whispers || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
     if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }
@@ -449,6 +478,9 @@
     }else if(!calendar && body.classList.contains('p7-memoirs') && night !== entry?.night){
       closeEntry();
       startEntry('memory');
+    }else if(!calendar && body.classList.contains('p7-whispers') && !byId('fav-ov') && !player.classList.contains('open') && night !== entry?.night){
+      closeEntry();
+      startEntry('chat');
     }else if(entry && night !== entry.night){
       const load = entry;
       closeEntry();
@@ -735,7 +767,7 @@ img:not([src]){visibility:hidden}
     host?.remove();host=shadow=shell=scene=tables=fields=tab=ports=paths=null;
     origin=panelAnchor=null;ownedOverlay='';engaged=false;
     delete body.dataset.appearance;delete root.dataset.appearance;body.classList.remove('ib-pulsation-desk');
-    if(currentPage==='letters' || currentPage==='memory') showSec();
+    if(currentPage==='letters' || currentPage==='memory' || currentPage==='chat') showSec();
     restoreStatus();
   }
   function enable(save){
@@ -754,7 +786,7 @@ img:not([src]){visibility:hidden}
       body.dataset.appearance=root.dataset.appearance='pulsation';
       body.append(host);
       loadMailbox().catch(() => {});
-      if(currentPage==='letters' || currentPage==='memory') showSec();
+      if(currentPage==='letters' || currentPage==='memory' || currentPage==='chat') showSec();
       observation=new MutationObserver(queue);
       observation.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open']});
       if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(host);}
@@ -765,7 +797,10 @@ img:not([src]){visibility:hidden}
   }
   function boot(){
     if(booted || !window._ibPulsationHostReady) return;
-    booted=true;choice.disabled=false;status.textContent=defaultHint;
+    booted=true;
+    byId('p7-whispers-menu').onclick = () => byId('menu-btn').click();
+    byId('p7-whispers-theme').onclick = () => byId('theme-drop').click();
+    choice.disabled=false;status.textContent=defaultHint;
     try{if(localStorage.getItem(pref)==='1') enable(false);}
     catch(e){delete root.dataset.appearance;restoreStatus();}
   }

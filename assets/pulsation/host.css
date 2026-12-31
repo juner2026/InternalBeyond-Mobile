@@ -622,3 +622,38 @@ body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item{min-height:46px;borde
 body[data-appearance=pulsation] #tp-wrap #tp-list .tp-main{min-height:62px;background:var(--w-key) right 6px center/min(42%,115px) auto no-repeat,var(--slip-enamel)}
 body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on{border-color:var(--w-rail);font-weight:600;color:var(--acc)}
 body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on:before{content:'';display:inline-block;width:9px;height:11px;background:var(--slip-ruby);border-radius:50%;box-shadow:0 0 0 2px var(--w-hi),0 0 0 3px var(--w-rail);margin:0 5px 0 2px}
+
+/* Album · 雨后显影室 */
+@font-face{font-family:'IB Album';font-weight:500;font-display:swap;src:url(album/zh.ttf)}
+body[data-appearance=pulsation].on-gal{
+ --au:min(.23809524vw,.132vh,1.45px);--a-cn:'IB Album','IB P7 Song','Songti SC',serif;--a-latin:'IB P7 Latin',serif;
+ --a-head:#421325;--a-ink:#391325;--a-wine:#881a38;--a-sub:#6c3644;--a-fine:#a366706e;--a-rail:#a76a74;--a-hi:#fff6e4;--a-paper:#fff7eeeb;--a-shade:#68273943;--a-bar:#f7e3deda;--a-deck:#f9e5dd;--a-pearl:#ffebe0;--a-tint:#ffeadc;--a-strip:#572938;
+ --a-gem:radial-gradient(circle at 30% 27%,#ffddd1,#cf163f 32%,#57001c 75%,#ff717e);
+ --a-rain:url(album/rain0.webp);--a-phot:url(album/phot0.webp);--a-date:url(album/date0.webp);--a-film:url(album/film0.webp)
+}
+body[data-appearance=pulsation].on-gal.theme-infernal{
+ --a-head:#fff1e6;--a-ink:#f5e5df;--a-wine:#ff99ae;--a-sub:#f0dce5;--a-fine:#caacc16b;--a-rail:#c19bac;--a-hi:#38243f;--a-paper:#151c37f2;--a-shade:#0102129c;--a-deck:#0f142c;--a-bar:#191835dd;--a-pearl:#9faeca;--a-tint:#17182f;--a-strip:#0b0c18;
+ --a-rain:url(album/rain1.webp);--a-phot:url(album/phot1.webp);--a-date:url(album/date1.webp);--a-film:url(album/film1.webp)
+}
+body[data-appearance=pulsation].on-gal #ib-gal{background:var(--a-rain) center/auto 100% repeat-x var(--a-deck)}
+body[data-appearance=pulsation].on-gal.gl-imm #ib-gal{background:#090710}
+body[data-appearance=pulsation].on-gal #top-veil{display:none}
+body[data-appearance=pulsation].on-gal #topbar{left:0;right:0;margin:auto;top:var(--sat);height:calc(115 * var(--au));max-width:calc(420 * var(--au));padding:0;border:none;border-radius:0;box-shadow:none;background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-appearance=pulsation].on-gal #tb-title{position:absolute;left:25%;width:50%;top:calc(20 * var(--au));color:var(--a-head);font:italic 600 calc(56 * var(--au))/calc(54 * var(--au)) var(--a-latin);letter-spacing:calc(-1 * var(--au));text-shadow:0 1px 1px var(--a-hi),0 2px 10px var(--a-shade)}
+body[data-appearance=pulsation].on-gal #tb-title:before{content:'◈  CHAMBRE VII  ◈';display:block;letter-spacing:calc(3 * var(--au));font:600 calc(12 * var(--au))/calc(16 * var(--au)) var(--a-latin)}
+body[data-appearance=pulsation].on-gal #tb-title:after{content:'— 雨后显影室 —';display:block;color:var(--a-wine);margin-top:calc(4 * var(--au));font:500 calc(13 * var(--au))/calc(18 * var(--au)) var(--a-cn);letter-spacing:calc(4 * var(--au))}
+body[data-appearance=pulsation].on-gal #topbar :is(#menu-btn,#gl-back),body[data-appearance=pulsation].on-gal #theme-drop{position:absolute;left:calc(10 * var(--au));right:auto;top:calc(30 * var(--au));color:var(--a-wine);width:calc(44 * var(--au));height:calc(44 * var(--au));border:0;box-shadow:none;background:transparent!important;padding:0}
+body[data-appearance=pulsation].on-gal #theme-drop{position:fixed;left:calc(50% - calc(156 * var(--au)));top:calc(var(--sat) + calc(30 * var(--au)))}
+body[data-appearance=pulsation].on-gal #topbar #gl-tw{right:calc(10 * var(--au));max-width:calc(91 * var(--au));top:calc(52 * var(--au));padding:calc(6 * var(--au));gap:calc(4 * var(--au));border-color:var(--a-fine);color:var(--a-wine);font:500 calc(14 * var(--au)) var(--a-cn);background:var(--a-paper)}
+body[data-appearance=pulsation].on-gal #gl-tw .gl-twa{width:calc(19 * var(--au));height:calc(19 * var(--au));color:inherit}
+body[data-appearance=pulsation].on-gal #gl-twl{top:calc(var(--sat) + calc(78 * var(--au)));right:calc(50% - calc(199 * var(--au)));background:var(--a-paper);--tx:var(--a-wine);--tx2:var(--a-ink);--tx3:var(--a-sub);--line:var(--a-fine)}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock{left:0;right:0;bottom:0;justify-content:center;height:calc(calc(90 * var(--au)) + var(--sab));padding:0 var(--sar) var(--sab) var(--sal);border:none;border-radius:0;background:linear-gradient(0deg,var(--a-deck),var(--a-bar))!important;border-top:1px solid var(--a-rail);box-shadow:0 calc(-3 * var(--au)) calc(12 * var(--au)) var(--a-shade),inset 0 calc(3 * var(--au)) 0 var(--a-hi),inset 0 calc(4 * var(--au)) 0 var(--a-fine)}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i{max-width:calc(140 * var(--au));gap:calc(3 * var(--au));padding:0;color:var(--a-ink)}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i span{font:500 calc(13 * var(--au)) var(--a-cn);letter-spacing:calc(3 * var(--au))}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i svg{display:none}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i.on{color:var(--a-wine);background:radial-gradient(ellipse 54% 100% at 50% 0,#df305932,transparent)}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i.on:before{content:'';position:absolute;top:calc(-5 * var(--au));background:var(--a-gem);width:calc(9 * var(--au));height:calc(9 * var(--au));border:1px solid #f2d1c0;transform:rotate(45deg);box-shadow:0 0 0 1px var(--a-rail),0 0 calc(9 * var(--au)) #df2861}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i:after{content:'';order:-1;display:block;position:relative;background:var(--a-phot) center/contain no-repeat;flex:none;width:calc(50 * var(--au));height:calc(42 * var(--au));filter:drop-shadow(0 calc(2 * var(--au)) calc(2 * var(--au)) var(--a-shade))}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i:nth-child(2):after{background-image:var(--a-date)}
+body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i:nth-child(3):after{background-image:var(--a-film)}
+body[data-appearance=pulsation].on-gal #tb-title.album-category{font:500 calc(23 * var(--au))/calc(54 * var(--au)) var(--a-cn);letter-spacing:calc(1 * var(--au))}

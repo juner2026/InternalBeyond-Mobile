@@ -2,13 +2,13 @@
 .vault-plate{display:none}
 body[data-appearance=pulsation].p7-vault{
  --v-edge:#ae707c9e;--v-metal:#9d5367;--v-title:#701936;--v-sheen:var(--cor-silver);
- --v-pale:#f8ded8;--v-haze:#fff9ed;--v-shade:#b46b86;--v-glint:#fff6e6;--v-silver:#deb3ba;
+ --v-pale:#f8ded8;--v-haze:#fff9ed;--v-shade:#b46b86;--v-glint:#fff6e6;
  --v-danger:#8c203f;--v-danger-paper:#f7e1e0;--v-dborder:#b4677a;
 }
 body[data-appearance=pulsation].p7-vault.theme-infernal{
  --v-edge:#ad8fa8a0;--v-metal:#c3a5b9;--v-title:#ffccd7;
  --v-sheen:linear-gradient(115deg,#16172a,#3e334a 23%,#222538 55%,#312741 80%,#16182a);
- --v-pale:#211a31;--v-haze:#49445d;--v-shade:#90465e;--v-glint:#ffccdf;--v-silver:#7e6b89;
+ --v-pale:#211a31;--v-haze:#49445d;--v-shade:#90465e;--v-glint:#ffccdf;
  --v-danger:#ffd0dc;--v-danger-paper:#3b2033;--v-dborder:#ca7793;
 }
 body[data-appearance=pulsation].p7-vault::before{inset:0;height:auto;background:var(--p7-bg) var(--cor-wall) center/cover no-repeat!important;filter:none!important;transform:none!important}
@@ -30,14 +30,15 @@ body[data-appearance=pulsation] #page-data .vault-label span{display:block;font:
 body[data-appearance=pulsation] #page-data .vault-label h2{font:italic 500 clamp(2.25rem,9.6vw,3.8rem)/.98 var(--cor-face);margin:6px 0;color:var(--v-title);overflow-wrap:anywhere}
 body[data-appearance=pulsation] #page-data .vault-label p{font:500 .87rem/1.3 var(--cor-face);letter-spacing:.16em;margin:0;color:var(--v-title)}
 body[data-appearance=pulsation] #page-data .vault-plate>i{position:absolute;right:9px;bottom:8px;font:600 .58rem var(--cor-face);letter-spacing:.16em}
-body[data-appearance=pulsation] #page-data .vault-object{display:block;width:100%;max-height:126px;overflow:visible;fill:none;stroke:var(--v-metal);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 5px var(--cor-shadow))}
-.vault-object .v-shell{fill:var(--v-silver);stroke:var(--v-metal)}
-.vault-object .v-lid{fill:var(--v-haze)}
-.vault-object .v-orbit{stroke-dasharray:1 4;opacity:.75}
-.vault-object .v-light{stroke:var(--v-glint)}
-.vault-object .v-gem{fill:#a11643;stroke:var(--v-glint)}
-.vault-object .v-night,body.theme-infernal .vault-object .v-day{display:none}
-body.theme-infernal .vault-object .v-night{display:inline}
+body[data-appearance=pulsation] #page-data .vault-object{display:block;width:100%;aspect-ratio:3/2;max-height:126px;background:center/contain no-repeat}
+body[data-appearance=pulsation] #sec-data-io .vault-object{background-image:url("vault/locket0.webp")}
+body[data-appearance=pulsation] #sec-data-tk .vault-object{background-image:url("vault/hourglass0.webp")}
+body[data-appearance=pulsation] #sec-data-sum .vault-object{background-image:url("vault/cabinet0.webp")}
+body[data-appearance=pulsation] #sec-data-note .vault-object{background-image:url("vault/folio0.webp")}
+body[data-appearance=pulsation].theme-infernal #sec-data-io .vault-object{background-image:url("vault/locket1.webp")}
+body[data-appearance=pulsation].theme-infernal #sec-data-tk .vault-object{background-image:url("vault/hourglass1.webp")}
+body[data-appearance=pulsation].theme-infernal #sec-data-sum .vault-object{background-image:url("vault/cabinet1.webp")}
+body[data-appearance=pulsation].theme-infernal #sec-data-note .vault-object{background-image:url("vault/folio1.webp")}
 body[data-appearance=pulsation] #page-data .sec-label{display:flex;align-items:center;gap:9px;margin:18px 4px 9px;font:600 .93rem/1.4 var(--cor-face);letter-spacing:.07em;color:var(--v-title);text-transform:none}
 body[data-appearance=pulsation] #page-data .sec-label::before{content:'';flex:0 0 8px;width:8px;height:8px;border:0;border-radius:50%;opacity:1;background:var(--cor-ruby);box-shadow:0 0 0 1px var(--v-metal)}
 body[data-appearance=pulsation] #page-data .sec-label::after{content:'';flex:1;height:4px;background:linear-gradient(90deg,var(--v-edge),transparent) top/100% 1px no-repeat,linear-gradient(90deg,var(--v-edge),transparent) bottom left/45% 1px no-repeat}

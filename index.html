@@ -42,7 +42,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=ba825d7c9234">
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=788caa807ea4">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=71e4544a4fa8">
@@ -10268,7 +10268,7 @@ var IBApps=(function(){
       if(def.wall)_wall(p.root);if(id==='coread'||id==='cinema'){try{p.root.classList.add('ibap-room')}catch(e){}}/* v357-p：共读间与观影室的根挂 .ibap-room，分区玻璃「共读间与观影室」一组按它上色 */
       if(def.headless){try{var hd0=p.root.querySelector('.ov2-head');if(hd0)hd0.style.display='none'}catch(e){}}/* 手机端：APP 自己画顶栏 */
       var _fail=function(e){try{p.body.innerHTML='<div class="ibap-err">这个 APP 启动失败：'+_e((e&&e.message)||e)+'</div>'}catch(e2){}};
-      try{var pr=def.mount(p.body,_ctx(def));if(pr&&typeof pr.then==='function')pr.catch(_fail)}catch(e){_fail(e)}
+      try{var pr=def.mount(p.body,_ctx(def));if(id==='cinema')window.IBPulsation?.openingOverlay('cinema',p.root,pr);if(pr&&typeof pr.then==='function')pr.catch(_fail)}catch(e){_fail(e)}
       return true;
     }catch(e){return false}
   }
@@ -10313,7 +10313,7 @@ var IBApps=(function(){
     }catch(e){}
   }
   function _storeRefresh(){try{if(_store&&_store.body)_storeBody(_store.body)}catch(e){}}
-  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);p.root.classList.add('ibap-store');_store={root:p.root,body:p.body};_storeBody(p.body)}catch(e){}}
+  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);p.root.classList.add('ibap-store');_store={root:p.root,body:p.body};var ready=_storeBody(p.body);window.IBPulsation?.openingOverlay('apps',p.root,ready)}catch(e){}}
   function closeStore(){try{if(_store){_store.root.remove();_store=null}}catch(e){}}
   async function install(id){var a=_catOf(id);if(!a)return false;await _setOn(id,true);if(_defs[id])_iconAdd(_defs[id]);else _load(a);return true}
   async function uninstall(id){if((_catOf(id)||{}).builtin)return false;/* 手机端：常驻 APP 不可卸载 */try{if(_defs[id])_defs[id]._off=true}catch(e){}await _setOn(id,false);if(_open&&_open.id===id)close(id);_iconDel(id);return true}
@@ -10365,10 +10365,9 @@ function showSec(){
   });
   window.IBPulsation?.pageChanged?.();
   const fn=SEC_RENDER[currentPage+':'+k];
-  if(fn){
-    const rendered=fn();
-    if(currentPage==='memory')window.IBPulsation?.memoryRendered(rendered);
-  }
+  const rendered=fn?.();
+  if(currentPage==='memory')window.IBPulsation?.memoryRendered(rendered);
+  else if(currentPage!=='gallery'&&currentPage!=='map')window.IBPulsation?.waitFor(currentPage,rendered);
   try{bxSearchSync()}catch(e){}/* v76-m r4：搜索胶囊随分区显隐 */
   try{if(currentPage==='guide'&&typeof _gtocSpy==='function')setTimeout(_gtocSpy,0)}catch(e){}/* v176-p：切分区即刷新 GUIDE 所在位置条（已在页顶时不会有 scroll 事件） */
 }
@@ -10484,6 +10483,7 @@ async function openSettings(zi){
   setAvaEl($('pset-ava'),_ps.avatar||_ps.fbAvatar,a.name);
   drawSwatches();drawBgPreview();drawGal();
   _dkRenderSet();/* v77-m r7：区四 Desk 项目清单 */
+  window.IBPulsation?.openingOverlay('settings');
   openSub('sub-set');
   zoneTo(zi||0,true);
 }
@@ -21758,7 +21758,7 @@ async function ahRefresh(){
   ce.textContent='共 '+cnt+' 条消息';/* 本轮：语音条占比单列，配合下方「清除通话语音条」 */
   se.textContent='占用：'+icFmtSize(sz)+(vbN?'（含通话语音条 '+vbN+' 枚 · 约 '+icFmtSize(vbSz)+'）':'');
 }
-(function(){const og=SEC_RENDER['api:global'];SEC_RENDER['api:global']=function(){if(og)og();ahRefresh()}})();
+(function(){const og=SEC_RENDER['api:global'];SEC_RENDER['api:global']=function(){const rendered=og?.();ahRefresh();return rendered}})();
 $('ah-clear').addEventListener('click',async()=>{
   if(!await confirmDlg('清空全部聊天记录？所有好友与话题频道的消息、以及对话摘要都会被删除，此操作不可恢复。','清空'))return;
   try{
@@ -25106,7 +25106,7 @@ $('dg-tk').addEventListener('click',async()=>{
   toast('Token 统计已全部清空');
 });
 Object.assign(SEC_RENDER,{
-  'data:io':function(){ahRefresh();renderChatMgr()},
+  'data:io':function(){return Promise.all([ahRefresh(),renderChatMgr()])},
   'data:tk':renderTkM
 });
 
@@ -27386,7 +27386,7 @@ function scaleSet(mpp){/* 比例尺：一像素多少米，取 1 / 2 / 5 开头�
 function zOfR(R){return Math.max(3,Math.min(6,Math.round(Math.log(2*Math.PI*R/256)/Math.LN2)))}
 function kAt3(){var b=(GLOBE&&GLOBE.base)||170;return Math.max(1,Math.min(KMAX*0.92,2048/(2*Math.PI)/b))}
 function atlasLayout(){document.body.classList.toggle('mp-orbit',atlasMode()&&MODE==='globe'&&TAB==='map'&&!!ROOT&&!ROOT.hidden)}
-function setMode(m){MODE=m==='flat'?'flat':'globe';atlasLayout();$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}refresh()}
+function setMode(m){MODE=m==='flat'?'flat':'globe';atlasLayout();$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}return refresh()}
 function goTo(lat,lon,z,k){if(z&&z>=3){if(MODE!=='flat')setMode('flat');VIEW.flyTo(lat,lon,z)}else{GLOBE.rot={lon:lon,lat:Math.max(-80,Math.min(80,lat))};GLOBE.k=Math.max(KMIN,Math.min(KMAX,k!=null?k:GLOBE.k));GLOBE.spin=false;if(MODE!=='globe')setMode('globe');else GLOBE.draw()}}
 function after(t){if(t){refresh();showNote(t)}}
 function applySrc(){var k=CFG.tile||'amap';if(!SRC[k])k='amap';VIEW.setSrc(k,CFG.customUrl);$i('mp-srcb').textContent=SRC[k].n+' ▾';$i('mp-attr').textContent=SRC[k].a||'';
@@ -27475,12 +27475,12 @@ async function toBlog(t){if(t.post){toast('这篇已经存进 Blog 了');return}
   var post={id:'post_'+Date.now()+'_ai',title:String(t.title).slice(0,40),subtitle:'',category:nm,format:'md',locked:false,content:body,created:Date.now(),updated:Date.now(),aiWritten:true,author:cfg.id,authorName:nm,mapTrip:t.id};
   try{await dbPut('posts',post);t.post=post.id;await saveTrips(t.fid,TC[t.fid]);$i('mp-n-blogt').textContent='已在 Blog';toast('存进 Blog 的「'+nm+'」分类了')}catch(e){toast('没存成')}}
 function openSet(){$i('mps-len').value=CFG.len||'m';$i('mps-phn').value=String([1,3,6].indexOf(+CFG.phn)>=0?+CFG.phn:6);$i('mps-gs').value=GSTY[CFG.gstyle]?CFG.gstyle:'frost';$i('mps-geo').value=CFG.geocoder||'osm';$i('mps-key').value=CFG.amapKey||'';geoStat();$i('mps-url').value=CFG.customUrl||'';$i('mps-share').value=CFG.share||'block';openSheet('sheet-map-set')}
-function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();document.body.classList.toggle('mp-atlas-tabs',TAB!=='map'&&!ROOT.hidden);ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
+function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();document.body.classList.toggle('mp-atlas-tabs',TAB!=='map'&&!ROOT.hidden);ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}var traces;try{if(window._ibTrc){if(TAB==='traces')traces=_ibTrc.show();else _ibTrc.hide()}}catch(e){}return Promise.all([traces,refresh()])}}
 function gotoTab(k){try{if(typeof _sec!=='undefined'&&_sec&&typeof showSec==='function'){_sec.map=k;showSec();if(typeof renderDock==='function')renderDock();return}}catch(e){}setTab(k)}
-async function enter(){await loadCfg();try{if(typeof loadCfgs==='function')await loadCfgs()}catch(e){}regTabs();build();mountWho();ROOT.hidden=false;document.body.classList.add('on-map');applySrc();GLOBE.style=GSTY[CFG.gstyle]?CFG.gstyle:'frost';if(!GLOBE.touched){GLOBE.spin=true;GLOBE.spinT0=Date.now()}
+async function enter(){await loadCfg();try{if(typeof loadCfgs==='function')await loadCfgs()}catch(e){}if(currentPage!=='map')return;regTabs();build();mountWho();ROOT.hidden=false;document.body.classList.add('on-map');applySrc();GLOBE.style=GSTY[CFG.gstyle]?CFG.gstyle:'frost';if(!GLOBE.touched){GLOBE.spin=true;GLOBE.spinT0=Date.now()}
   if(!GLOBE._init){GLOBE._init=1;var all=[];for(var i=0;i<(_cfgs||[]).length;i++){var T=await loadTrips(_cfgs[i].id);all=all.concat(T.trips)}all.sort(function(a,b){return a.at-b.at});var l=all[all.length-1];
     if(l)GLOBE.rot={lon:l.place.lon,lat:Math.max(-60,Math.min(60,l.place.lat))};else if(CFG.home)GLOBE.rot={lon:CFG.home.lon,lat:Math.max(-60,Math.min(60,CFG.home.lat))};else if(atlasMode())GLOBE.rot.lon=37}
-  setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');setMode(MODE)}
+  if(ROOT.hidden)return;var rendered=setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');return Promise.all([rendered,setMode(MODE)])}
 function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map','mp-orbit','mp-atlas-tabs')}
 
 /* ── 聊天里：发送位置 ── */
@@ -27541,7 +27541,7 @@ document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&
   var q=String(a.getAttribute('href')).match(/mlat=(-?[\d.]+)&mlon=(-?[\d.]+)/);shutConv();try{navTo('map')}catch(x){}if(q)enter().then(function(){ME={lat:+q[1],lon:+q[2],acc:0};gotoTab('map');goTo(+q[1],+q[2],15);refresh()})},true);
 
 /* ── 接进页面跳转、底栏分区、发送、附件条、社交圈定位 ── */
-try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='map')enter().catch(function(e){try{console.error('[IBMap]',e)}catch(x){}});else leave()}catch(e){}return r}}}catch(e){}
+try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='map'){var ready=enter();window.IBPulsation?.waitFor('map',ready);ready.catch(function(e){try{console.error('[IBMap]',e)}catch(x){}})}else leave()}catch(e){}return r}}}catch(e){}
 function regTabs(){try{IC.mapg='<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>';IC.mapn='<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6"/>';IC.mapt='<path d="M3.5 19.5c2.6-.6 4.2-2.7 6.6-3.6 2.2-.8 4.3.4 6.4-1.4" stroke-dasharray="1.4 2.6"/><path d="M17.2 3.6a3.3 3.3 0 0 1 3.3 3.3c0 2.5-3.3 5.5-3.3 5.5s-3.3-3-3.3-5.5a3.3 3.3 0 0 1 3.3-3.3z"/><circle cx="17.2" cy="6.9" r="1"/><circle cx="3.6" cy="19.4" r="1.3"/>'}catch(e){}try{DOCKS.map=[{k:'map',t:'地图',i:'mapg'},{k:'traces',t:'行迹',i:'mapt'},{k:'notes',t:'游记',i:'mapn'}]}catch(e){}try{SEC_RENDER['map:map']=function(){setTab('map')};SEC_RENDER['map:traces']=function(){setTab('traces')};SEC_RENDER['map:notes']=function(){setTab('notes')}}catch(e){}
   try{var _pg=document.getElementById('page-map');if(_pg&&!_pg.firstElementChild)_pg.innerHTML='<div class="psec on" id="sec-map-map"></div><div class="psec" id="sec-map-traces"></div><div class="psec" id="sec-map-notes"></div>';if(_pg&&!document.getElementById('sec-map-traces')){var _d9=document.createElement('div');_d9.className='psec';_d9.id='sec-map-traces';_pg.appendChild(_d9)}}catch(e){}}
 regTabs();
@@ -27853,7 +27853,7 @@ async function render(){var box=$('mp-traces');if(!box)return;var my=++RQ,d=awai
 function onClick(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='ck')ckOpen('page');else if(a==='add')addOpen();else if(a==='set')setOpen();else if(a==='home')homeOpen();else if(a==='ed')edOpen(b.getAttribute('data-id'));else if(a==='map')toMap()}
 function toMap(){try{M().setSel('me');M().gotoTab('map')}catch(e){}}
-function show(){SHOWN=true;render().catch(function(e){try{console.error('[IBTrc]',e)}catch(x){}})}
+function show(){SHOWN=true;return render().catch(function(e){try{console.error('[IBTrc]',e)}catch(x){}})}
 function hide(){SHOWN=false;if(HERO){try{HERO.release()}catch(e){}}}
 function focus(id){try{M().gotoTab('traces')}catch(e){}var n=0,go=function(){var el=document.querySelector('#mp-traces [data-id="'+String(id).replace(/"/g,'')+'"]');if(el&&el.offsetParent){try{el.scrollIntoView({block:'center',behavior:document.body.classList.contains('ib-reduce')?'auto':'smooth'})}catch(e){}el.classList.remove('fresh');void el.offsetWidth;el.classList.add('fresh');return}if(++n<12)setTimeout(go,120)};setTimeout(go,80)}
 async function marks(){var d=await load(),L=d.pts.slice(0,300),out=[],ln=[],A=L.slice().reverse();
@@ -40666,6 +40666,7 @@ function _blSheet(pend){
   var PV='<div class="mrow user"><div class="m user">(ﾉ≧∇≦)ﾉ ⌒ ♡ﾟ*｡</div></div><div class="mrow ai"><div class="m ai">｡*ﾟ♡⌒(๑˃ᴗ˂)ﾉ</div></div><div class="mrow user"><div class="m user">( ˘▽˘)っ喵喵~~</div></div><div class="mrow ai"><div class="m ai">~~喵喵⊂(･ω･*⊂)</div></div>';/* 手机端：预览台词换两组长颜文字互动（抛心接心、递茶接茶） */
   var CP={"ed_lbl":"方案库 · {name}","btn_rename":"改名","btn_back":"回到正穿着的","adn_sch":"改动自动存入方案，穿上后才影响聊天。","btn_undo_sch":"撤销这次的改动","lib_lbl":"方案库 · {n} / 50","lib_empty":"点顶部「保存气泡」，或在 Sui's Lab 方案卡上存入。","t_saved":"已存为「{name}」","t_full":"方案已满 50 套，先删一套再存","t_deleted":"已删除「{name}」","t_renamed":"已改名为「{name}」","t_undone":"已撤销","t_dbfail":"保存失败，稍后再试","cf_del":"删掉「{name}」？删除后无法恢复。","cf_del_fr":"{n} 位 TA 正穿着这套，删了以后 TA 们回到全局气泡。","cf_del_ok":"删掉","fr_over":"覆盖 {friend} 正穿着的「{name}」","fr_new":"存为新方案","t_fr_done":"已给 {friend} 穿上「{name}」（{theme}）","hint_unsplit":"「穿上」时可以只穿明亮或只穿暗色，明暗就各穿一套，切主题当场换。点顶部主题卡可切到另一个主题。","aria_to_d":"切到暗色主题","aria_to_l":"切到明亮主题","adn_on":"正在调整聊天里穿着的气泡。","adn_off":"顶上开关关着，改动只在预览里看得到。","flt_none":"这一类暂时没有方案。","flt_full":"50 个位置都用上了，可删掉不需要的腾出空位。","del_aria":"删除方案{name}"};/* 手机端 v873：这一轮新加的字（Riel） */
   var PV2=PV.split('</div></div>').slice(2,4).join('</div></div>')+'</div></div>';/* 方案库小样只用后两句：我方一条、TA 一条 */
+  window.IBPulsation?.openingOverlay('bubblelab');
   var ov=document.createElement('div');ov.id='ib-bl-ov';
   ov.innerHTML='<div class="blx-hd"><div class="blx-tt"><span class="blx-t1">Bubble Lab · 水水的气泡实验室</span><small>Sui\'s Lab · Bubble schemes</small></div><button class="blx-pen" id="bl-pen" type="button">执笔 · —</button><div class="sw2" id="bl-on"></div><button class="blx-clr" id="bl-clear" type="button">清空</button><button class="blx-x" id="bl-close" type="button">✕</button></div>'
     +'<div class="blx-thbar" id="blx-thbar"></div>'/* v283-p：主题条 */
@@ -43851,7 +43852,7 @@ function fullOf(it){for(var i=0;i<S.full.length;i++)if(S.full[i].id===it.id)retu
 var fullP={};
 function wantFull(it){if(!it||fullOf(it)||fullP[it.id])return;fullP[it.id]=(GAL.fullBlob?GAL.fullBlob(it.r):GAL.full(it.r).then(function(du){return du?fetch(du).then(function(r){return r.blob()}):null})).then(function(b){delete fullP[it.id];if(!b||!OPEN)return;
     var u=URL.createObjectURL(b);S.full.push({id:it.id,u:u});while(S.full.length>5){var x=S.full.shift();try{URL.revokeObjectURL(x.u)}catch(e){}}
-    var sw=function(){var el=slides.get(it.id);if(el){var im=el.querySelector('img');if(im&&im.getAttribute('src')!==u)im.src=u}};var pre=new Image();pre.src=u;(pre.decode?pre.decode():Promise.resolve()).then(sw,sw)},function(){delete fullP[it.id]})}
+    var sw=function(){var el=slides.get(it.id);if(el){var im=el.querySelector('img');if(im&&im.getAttribute('src')!==u)im.src=u}};var pre=new Image();pre.src=u;return (pre.decode?pre.decode():Promise.resolve()).then(sw,sw)},function(){delete fullP[it.id]})}
 function dropUrls(){Object.keys(S.th).forEach(function(k){try{URL.revokeObjectURL(S.th[k])}catch(e){}});S.th={};S.full.forEach(function(x){try{URL.revokeObjectURL(x.u)}catch(e){}});S.full=[]}
 
 /* ── 文字：按需读那一条消息（去掉图只留字）和前后 15 分钟同一对话的几条 ── */
@@ -43953,7 +43954,11 @@ async function enter(){buildRoot();if(OPEN)return;OPEN=true;S.moved=false;S.cur=
   try{S.tab=(typeof _sec!=='undefined'&&_sec.gallery)||S.tab||'pv'}catch(e){}
   try{if(LITE()&&SR&&!SR._lite){SR._lite=1;var st9=document.createElement('style');st9.textContent='img,.sq,.alb,.sl{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}';SR.appendChild(st9)}}catch(e){}/* 简约模式：压住 iOS 的长按图片菜单 */
   if(S.items.length){try{relist();renderAll();setTab(S.tab,true,true)}catch(e){}}
-  var pm9=memMap();await who();await load();try{S.memMap=await pm9}catch(e){}if(!OPEN)return;renderAll();setTab(S.tab,true,true);syncIdx()}/* v589：三样并行读 */
+  var pm9=memMap();await who();await load();try{S.memMap=await pm9}catch(e){}if(!OPEN)return;renderAll();setTab(S.tab,true,true);syncIdx();
+  if(album){
+    if(!S.L.length)await syncing;
+    if(OPEN&&S.tab==='pv')await Promise.all(Object.values(fullP));
+  }}/* v589：三样并行读 */
 function leave(){if(!OPEN)return;commitUndo();OPEN=false;if(cmS)closeCM(true);var ul=L('gl-twl');if(ul)ul.hidden=true;if(S.selMode)setSel(false);
   HOST.hidden=true;document.body.classList.remove('on-gal','gl-imm','gl-sel','gl-bk');S.imm=false;if(appEl)appEl.classList.remove('imm');resetSlides();dropUrls();S.msg={};
   var t=L('gl-toast');if(t)t.classList.remove('on')}
@@ -44249,7 +44254,7 @@ try{TITLES.gallery='Gallery'}catch(e){}
 try{if(typeof DK_NAMES==='object'&&DK_NAMES&&!DK_NAMES['app:gallery'])DK_NAMES['app:gallery']='相册'}catch(e){}
 try{['pv','tl','al'].forEach(function(k){SEC_RENDER['gallery:'+k]=function(){if(!OPEN){S.tab=k;return}if(k==='al'&&S.tab==='al'&&S.album){S.album=null;renderAL();setBar();$('#al').scrollTop=S.alTop;return}if(S.tab!==k)setTab(k,false,true)}})}catch(e){}
 try{var _pg=document.getElementById('page-gallery');if(_pg&&!_pg.firstElementChild)_pg.innerHTML='<div class="psec on" id="sec-gallery-pv"></div><div class="psec" id="sec-gallery-tl"></div><div class="psec" id="sec-gallery-al"></div>'}catch(e){}
-try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='gallery')enter().catch(function(e){try{console.error('[Gallery]',e)}catch(x){}});else leave()}catch(e){}return r}}}catch(e){}
+try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='gallery'){var ready=enter();window.IBPulsation?.waitFor('gallery',ready);ready.catch(function(e){try{console.error('[Gallery]',e)}catch(x){}})}else leave()}catch(e){}return r}}}catch(e){}
 
 var PK=null,PEND=[];
 function uName(){try{return (typeof _about!=='undefined'&&_about&&_about.name)||'我'}catch(e){return '我'}}
@@ -44913,7 +44918,7 @@ function apply(){var m=mp9();var mid=!!(m&&m.ui&&m.ui.fx==='mid'&&!m.ui.reduce);
 async function set(v){var m=mp9();if(!m)return;m.ui=m.ui||{};if(v==='low'){m.ui.reduce=true;m.ui.fx=''}else{m.ui.reduce=false;m.ui.fx=(v==='mid'?'mid':'')}try{localStorage.setItem('ib_reduce',m.ui.reduce?'1':'0')}catch(e){}document.body.classList.toggle('ib-reduce',!!m.ui.reduce);try{var sw=document.getElementById('ui-reduce');if(sw&&typeof sw2==='function')sw2(sw,!!m.ui.reduce)}catch(e){}try{if(typeof saveMP==='function')await saveMP()}catch(e){}apply();try{if(typeof _uiApply==='function')_uiApply()}catch(e){}try{if(typeof toast==='function')toast('特效质量：'+(v==='low'?'低':v==='mid'?'中':'高'))}catch(e){}}
 function boot(){(async function(){try{if(typeof loadMP==='function')await loadMP()}catch(e){}apply();var sel=document.getElementById('ui-fx');if(sel&&!sel._fx){sel._fx=1;sel.addEventListener('change',function(){set(sel.value)})}
   try{if(typeof _uiApply==='function'){var _o=_uiApply;_uiApply=async function(){var r=await _o.apply(this,arguments);try{apply()}catch(e){}return r}}}catch(e){}
-  try{if(typeof SEC_RENDER!=='undefined'&&SEC_RENDER){var o9=SEC_RENDER['visual:main'];SEC_RENDER['visual:main']=function(){try{if(o9)o9.apply(this,arguments)}catch(e){}apply()}}}catch(e){}
+  try{if(typeof SEC_RENDER!=='undefined'&&SEC_RENDER){var o9=SEC_RENDER['visual:main'];SEC_RENDER['visual:main']=function(){var rendered;try{if(o9)rendered=o9.apply(this,arguments)}catch(e){}apply();return rendered}}}catch(e){}
   var sw=document.getElementById('ui-reduce');if(sw)sw.addEventListener('click',function(){setTimeout(apply,60)})})()}
 window.IBFx={apply:apply,set:set,cur:cur};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0)})();
 </script>

@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=e19c612722bf">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f2a028fc9d85">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
@@ -6406,11 +6406,13 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   <!-- ══ Data ══ -->
     <section id="page-icode" class="page">
     <div class="psec on" id="sec-icode-ws">
-      <div id="ic-crumb" class="ic-crumb pg-hero"><button class="icon-btn" id="ic-back" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ic-crumb-t ph-title" id="ic-crumb-t">ICode<span class="ph-cn">工作区</span></span><button class="ws-import-btn" id="ic-import" type="button" title="通过系统文件选择器导入文件（支持多选，不依赖拖拽）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V3"/><path d="M5.2 5.8 8 3l2.8 2.8"/><path d="M3 10.5v1.6A1.9 1.9 0 0 0 4.9 14h6.2a1.9 1.9 0 0 0 1.9-1.9v-1.6"/></svg><span>导入</span></button></div>
+      <div hidden class="wb-hero"><span>CHAMBRE VII</span><strong>Workbench</strong><span>梦境编译室</span></div>
+      <div hidden class="wb-label">运行配置 <small>CONTROL</small></div>
+      <div id="ic-crumb" class="ic-crumb pg-hero"><button class="icon-btn" id="ic-back" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span hidden class="wb-label">项目目录 <small>PROJECTS</small></span><span class="ic-crumb-t ph-title" id="ic-crumb-t">ICode<span class="ph-cn">工作区</span></span><button class="ws-import-btn" id="ic-import" type="button" title="通过系统文件选择器导入文件（支持多选，不依赖拖拽）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V3"/><path d="M5.2 5.8 8 3l2.8 2.8"/><path d="M3 10.5v1.6A1.9 1.9 0 0 0 4.9 14h6.2a1.9 1.9 0 0 0 1.9-1.9v-1.6"/></svg><span>导入</span></button></div>
       <input type="file" id="ic-import-file" multiple style="display:none">
       <div class="ic-cfg" id="ic-cfg">
         <div class="ic-cfg-row"><span class="ic-cfg-t">Script 自动模式<small>开 = 自动读取 Skill 连续执行 · 关 = 每步先确认</small></span><button class="ws-run-switch" id="ws-run-switch" type="button" title="ICode 执行模式：开 = 自动读取 Skill 并连续执行工作区操作；关 = 每一步先出确认卡，由你批准后再继续"><span class="ws-run-switch-label">Script</span><span class="ws-run-switch-track"><i class="ws-run-switch-knob"></i></span></button></div>
-        <div class="ic-cfg-row"><span class="ic-cfg-t">AI 连续操作<small>Script 自动模式生效 · HELP 不计次数</small></span><select id="ic-ai-rounds"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3（默认）</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+        <div class="ic-cfg-row"><span class="ic-cfg-t">AI 连续操作<small>Script 自动模式生效 · HELP 不计次数</small></span><span class="wb-rounds" style="display:contents"><select id="ic-ai-rounds" aria-label="AI 连续操作"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3（默认）</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></span></div>
         <button class="ic-cfg-row ic-cfg-link" id="ic-fine-open" type="button"><span class="ic-cfg-t">精细文件工具<small>检索工作区 · 读取上下文</small></span><span class="ic-cfg-val" id="ic-fine-state">未开启</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div id="ic-projs" class="ic-plist"></div>
@@ -9888,6 +9890,7 @@ function navTo(p){
   document.body.classList.toggle('on-blog',p==='blog');
   document.body.classList.toggle('on-api',p==='api');
   document.body.classList.toggle('p7-prisme',p==='visual'||p==='diy');
+  document.body.classList.toggle('p7-workbench',p==='icode');
   
   if(p!=='blog')document.body.classList.remove('blog-reading');
   const _tt=$('tb-title');if(_tt)_tt.textContent=TITLES[p]||'';/* v60-m：顶栏恢复页面名；用户区按要求移入抽屉顶部 */
@@ -17411,7 +17414,7 @@ async function renderApiGlobal(){
   
   $('out-cont').value=['0','1','2','3','5','8'].indexOf(String(_out.maxContinues))!==-1?String(_out.maxContinues):'3';
   try{var _omt=$('out-maxtok');if(_omt){var _mv=String(parseInt(_out.maxTokens)||0);_omt.value=_mv;if(_omt.value!==_mv)_omt.value='0'}}catch(e){}/* v130-p：单次输出上限回填（库值不在选项集时显示自动） */
-  try{var _ot9=$('out-tools');if(_ot9){_ot9.value=String(_out.toolRounds!=null?_out.toolRounds:2);if(_ot9.value==='')_ot9.value='2'}}catch(e){}try{if(typeof _outTrigPaint==='function')_outTrigPaint()}catch(e){}/* v133-p：触发范围随设置页渲染回填 */try{var _iw9=$('ic-ai-rounds');if(_iw9){_iw9.value=String(_out.wsRounds!=null?_out.wsRounds:3);if(_iw9.value==='')_iw9.value='3'}}catch(e){}
+  try{var _ot9=$('out-tools');if(_ot9){_ot9.value=String(_out.toolRounds!=null?_out.toolRounds:2);if(_ot9.value==='')_ot9.value='2'}}catch(e){}try{if(typeof _outTrigPaint==='function')_outTrigPaint()}catch(e){}/* v133-p：触发范围随设置页渲染回填 */try{var _iw9=$('ic-ai-rounds');if(_iw9){_iw9.value=String(_out.wsRounds!=null?_out.wsRounds:3);if(_iw9.value==='')_iw9.value='3';_wbRoundLabel(_iw9)}}catch(e){}
   const ss=await getSummarySettingsM();
   sw2($('sum-en'),!!ss.enabled);
   $('sum-keep').value=['4','6','10','20','30','60'].indexOf(String(ss.keepCount))!==-1?String(ss.keepCount):'6';
@@ -17518,7 +17521,8 @@ function _outTrigPaint(){try{var box=$('out-trig');if(!box)return;var t=(_out&&_
 try{var _otg=$('out-trig');if(_otg){loadOUT().then(_outTrigPaint);_otg.addEventListener('click',async function(ev){var b=ev.target.closest('.btn[data-k]');if(!b)return;await loadOUT();var k=b.getAttribute('data-k');var t=Object.assign({},_out.toolTrig||{});t[k]=(t[k]===false);_out.toolTrig=t;_outTrigPaint();try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}toast(t[k]===false?'已关闭该类的续答：结果随下一条消息回传':'已恢复该类的续答')})}}catch(e){}
 try{var _ot=$('out-tools');if(_ot){loadOUT().then(function(){_ot.value=String(_out.toolRounds!=null?_out.toolRounds:2)});_ot.addEventListener('change',async e=>{await loadOUT();_out.toolRounds=Math.max(0,Math.min(5,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v84-m r1：工具连续调用轮数（任务 1） */
 try{var _obc=$('out-btcap');if(_obc){loadOUT().then(function(){_obc.value=String(_out.btCap!=null?_out.btCap:4)});_obc.addEventListener('change',async e=>{await loadOUT();_out.btCap=Math.max(0,Math.min(10,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v135-p：#5 蓝牙每回复上限 */
-try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3)});_iwr.addEventListener('change',async function(){await loadOUT();_out.wsRounds=Math.max(0,Math.min(6,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数，HELP 不计 */
+function _wbRoundLabel(el){el.parentElement.dataset.rounds=el.value.padStart(2,'0')}
+try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3);_wbRoundLabel(_iwr)});_iwr.addEventListener('change',async function(){_wbRoundLabel(_iwr);await loadOUT();_out.wsRounds=Math.max(0,Math.min(6,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数，HELP 不计 */
 (async function(){try{await loadMP();var _pw=_mp.pwa||{};
   [['pwa-name','name'],['pwa-short','short']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||'';el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value.trim().slice(0,24);await saveMP();_pwaApply()})}});
   [['pwa-c1','c1','#eef3fb'],['pwa-c2','c2','#0d1524']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||pp[2];el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value;await saveMP();_pwaApply()})}});
@@ -20183,6 +20187,7 @@ async function renderIcode(){
   if(!projs.find(x=>x.id===_icProj)){_icProj=WS_DEFAULT_PROJ_ID;_icView='projs'}
   const bar=$('ic-projs'),box=$('ic-files'),cr=$('ic-crumb'),st=$('ic-stats');
   if(!bar)return;
+  cr.classList.toggle('wb-files',_icView!=='projs');
   if(_icView==='projs'){
     $('ic-back').style.display='none';$('ic-crumb-t').innerHTML='ICode<span class="ph-cn">工作区</span>';/* v61-m t5：常驻标题块，顶层显示 ICode；v81-m r5：+中字（项目层仍只显项目名） */
     st.style.display='none';box.innerHTML='';box.className='';
@@ -20191,9 +20196,11 @@ async function renderIcode(){
       let fs=[];try{fs=await icMetaOf(pj.id)}catch(e){}/* v116-p */
       let sz=0;fs.forEach(f=>sz+=(f.size||0));
       const row=document.createElement('div');row.className='li ic-prow';
+      if(sz)row.classList.add('wb-sized');
+      row.dataset.folder=pj.id===WS_DEFAULT_PROJ_ID?'chip':pj.id===WS_USER_PROJ_ID?'letter':'archive';
       row.innerHTML='<span class="ic-fold">'+WS_ICON.folder+'</span>'
         +'<div class="li-main"><div class="ic-name">'+esc(pj.name||'项目')+((pj.isDefault||pj.isUser)?'<span class="ic-def">默认</span>':'')+'</div>'
-        +'<div class="li-sub">'+fs.length+' 个文件'+(sz?(' · '+icFmtSize(sz)):'')+'</div></div>'
+        +'<div class="li-sub">'+fs.length+' 个文件'+(sz?('<span class="wb-unit"><span> · </span>'+icFmtSize(sz)+'</span>'):'')+'</div></div>'
         +'<svg class="nw-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
       row.addEventListener('click',()=>{_icProj=pj.id;_icView='files';renderIcode()});
       if(!pj.isDefault&&!pj.isUser)pressable(row,()=>icProjActions(pj));
@@ -20501,7 +20508,7 @@ $('ic-back').addEventListener('click',()=>{_icView='projs';renderIcode()});
 function _wsRunMode(){try{return localStorage.getItem('ib_wsRunMode')==='auto'?'auto':'ask'}catch(e){return 'ask'}}
 function _wsFineOn(){try{return localStorage.getItem('ib_wsFineTools')==='1'}catch(e){return false}}/* v88-m 任务④：精细文件工具总开关（默认关） */
 function _wsToggleRunMode(){try{localStorage.setItem('ib_wsRunMode',_wsRunMode()==='auto'?'ask':'auto')}catch(e){}_wsSyncRunSwitch();toast('ICode 已切换为「'+(_wsRunMode()==='auto'?'自动执行':'逐步确认')+'」')}
-function _wsSyncRunSwitch(){var sw=$('ws-run-switch');if(!sw)return;var on=_wsRunMode()==='auto';sw.classList.toggle('on',on);sw.setAttribute('aria-pressed',on?'true':'false');var rr=$('ic-ai-rounds');if(rr){rr.disabled=!on;rr.style.opacity=on?'1':'.45';rr.title=on?'自动模式下允许 AI 连续执行的工作区步骤数':'Script 已关闭：当前为逐步确认模式'}}
+function _wsSyncRunSwitch(){var sw=$('ws-run-switch');if(!sw)return;var on=_wsRunMode()==='auto';sw.classList.toggle('on',on);sw.setAttribute('aria-pressed',on?'true':'false');var rr=$('ic-ai-rounds');if(rr){rr.disabled=!on;rr.parentElement.classList.toggle('wb-off',!on);rr.style.opacity=on?'1':'.45';rr.title=on?'自动模式下允许 AI 连续执行的工作区步骤数':'Script 已关闭：当前为逐步确认模式'}}
 $('ws-run-switch').addEventListener('click',_wsToggleRunMode);
 function _wsFineSync(){try{var s=$('ic-fine-state');if(s){s.textContent=_wsFineOn()?'已开启':'未开启';s.classList.toggle('on',_wsFineOn())}var t=$('icf-on');if(t)sw2(t,_wsFineOn())}catch(e){}}/* v88-m 任务④ */
 try{$('ic-fine-open').addEventListener('click',function(){_wsFineSync();openSheet('sheet-icfine')});$('icf-on').addEventListener('click',function(){try{localStorage.setItem('ib_wsFineTools',_wsFineOn()?'0':'1')}catch(e){}_wsFineSync();toast('精细文件工具已'+(_wsFineOn()?'开启':'关闭')+'；下一条消息重建一次提示缓存')});_wsFineSync()}catch(e){}

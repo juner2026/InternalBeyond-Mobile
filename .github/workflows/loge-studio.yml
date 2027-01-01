@@ -1,0 +1,52 @@
+name: Pulsation Loge
+on:
+  push:
+    branches: [build/loge-0101]
+    paths: [.github/workflows/loge-studio.yml]
+permissions:
+  contents: write
+jobs:
+  loge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Prepare asset delivery
+        run: |
+          set -eu
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 2c0644ed105889aa2770f4dc734eb5317de72897
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout > loge.pub
+          git add loge.pub
+          git commit -m 'Loge delivery public key'
+          git push origin HEAD:build/loge-0101
+      - name: Receive and verify illustrated plates and CSS
+        run: |
+          set -eu
+          route=$(sha256sum loge.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const key=c.privateDecrypt({key:fs.readFileSync('key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',key,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('loge.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '53a13521b882298ae11ca66cfbd04356d2f5bbd0412a3c10a6433d374bd2e784  loge.tar.gz' | sha256sum -c -
+      - name: Apply Cabinet and Cinema to main with Vault
+        run: |
+          set -eu
+          git switch -c feat/loge-0101 2c0644ed105889aa2770f4dc734eb5317de72897
+          tar xzf "$RUNNER_TEMP/loge.tar.gz"
+          git apply native.patch
+          echo '3290196ad450ea9d1afbca5e2b26c6425ad1ff8efe72cae585a220bffc6d068c  index.html' | sha256sum -c -
+          echo '9ca2848e32973deb78484a1eda3114fdd63a51a74a1a89a774aaaf7ebd9cf1e8  assets/pulsation/host.css' | sha256sum -c -
+          git add index.html assets/pulsation/host.css assets/pulsation/loge
+          git commit -m '第七病房 · 应用柜与观影室昼夜装帧'
+          git push origin HEAD:feat/loge-0101

@@ -1258,3 +1258,74 @@ body[data-appearance=pulsation].p7-codex #sheet-gtoc .gtoc-tabs b.on{background:
 body[data-appearance=pulsation].p7-codex #sheet-gtoc .gtoc-grid b{padding:11px;border-radius:4px 10px 4px 10px;background:var(--cx-note);border-left:3px double var(--cor-edge);box-shadow:inset 0 1px var(--cor-light)}
 body[data-appearance=pulsation].p7-codex #sheet-gtoc .gtoc-grid b.on{background:var(--cor-silver);border-color:var(--acc)}
 body[data-appearance=pulsation].p7-codex #sheet-gtoc .gtoc-grid b:active{background:var(--p7-control)}
+/* Ward VII · Cabinet & Cinema */
+body[data-appearance=pulsation] :is(.ibap-store,.ibap-room .ci){
+ --loge-edge:#ad7282a1;--loge-metal:#925269;--loge-track:linear-gradient(#ab8b95,#e6d0cd);
+ --loge-cabinet:url(loge/cabinet0.webp);--loge-cinema:url(loge/cinema0.webp);--loge-reel:url(cinema0.webp);
+ --loge-frame:inset 0 0 0 3px var(--cor-leaf),inset 0 0 0 4px var(--cor-rule),0 5px 12px var(--cor-shadow)
+}
+body[data-appearance=pulsation].theme-infernal :is(.ibap-store,.ibap-room .ci){
+ --loge-edge:#daab729c;--loge-metal:#ebc58e;--loge-track:linear-gradient(#363451,#5d6886);
+ --loge-cabinet:url(loge/cabinet1.webp);--loge-cinema:url(loge/cinema1.webp);--loge-reel:url(cinema1.webp)
+}
+body[data-appearance=pulsation] .ibap-store.ib-ov2{--o2tx:var(--p7-ink);--o2tx2:var(--p7-muted);--o2line:var(--loge-edge);--o2card:var(--cor-leaf);--o2in:var(--p7-paper);--o2acc:var(--p7-accent);background:var(--p7-bg) var(--cor-wall) center/cover no-repeat}
+body[data-appearance=pulsation] .ibap-store .ibap-host,body[data-appearance=pulsation] .ibap-room .ci .ci-lib,body[data-appearance=pulsation] .ibap-room .ci .ci-lb{width:100%;max-width:560px;box-sizing:border-box;margin-inline:auto}
+body[data-appearance=pulsation] .ibap-store .ibap-host::before,body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top::after{content:'';display:block;width:100%;aspect-ratio:372/118;border-radius:12px;background:var(--loge-cabinet) center/100% 100% no-repeat;box-shadow:0 4px 10px var(--cor-shadow);pointer-events:none}
+body[data-appearance=pulsation] .ibap-store .ov2-head,body[data-appearance=pulsation] .ibap-room .ci .ci-lh{background:var(--cor-silver);border-color:var(--loge-edge);box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] .ibap-store .ov2-tt,body[data-appearance=pulsation] .ibap-store .ibap-m b,body[data-appearance=pulsation] .ibap-room .ci .ci-tt{font:600 1.1rem/1.32 var(--cor-face);letter-spacing:.08em}
+body[data-appearance=pulsation] .ibap-store .ov2-tt small{font:400 .69rem/1.6 system-ui,sans-serif;letter-spacing:.03em;white-space:normal}
+body[data-appearance=pulsation] .ibap-store .ov2-x,body[data-appearance=pulsation] .ibap-room .ci .ci-mini{color:var(--p7-accent);background:var(--cor-leaf);box-shadow:var(--cor-rim);border-color:var(--loge-edge)}
+body[data-appearance=pulsation] .ibap-store .ov2-lab,body[data-appearance=pulsation] .ibap-room .ci .ci-lab{display:block;margin:20px 3px 8px;font:600 .94rem/1.5 var(--cor-face);letter-spacing:.12em;color:var(--p7-ink)}
+body[data-appearance=pulsation] .ibap-store .ov2-lab::before,body[data-appearance=pulsation] .ibap-room .ci .ci-lab::before{content:'';display:inline-block;width:9px;height:9px;margin:0 9px 1px 2px;transform:rotate(45deg);background:var(--cor-ruby);box-shadow:0 0 0 1px var(--loge-metal),0 0 0 3px var(--cor-leaf)}
+body[data-appearance=pulsation] .ibap-store .ov2-lab small{display:block;margin:3px 0 0 20px;font:400 .71rem/1.6 system-ui,sans-serif;letter-spacing:0}
+body[data-appearance=pulsation] .ibap-store .ibap-list,body[data-appearance=pulsation] .ibap-room .ci :is(.ci-who,.ci-card,.set-card,.ci-hello),body[data-appearance=pulsation] .ibap-room .ci #ci-films>.ci-empty{padding:5px;background:var(--cor-leaf);border:1px solid var(--loge-edge);border-radius:12px;box-shadow:var(--loge-frame)}
+body[data-appearance=pulsation] .ibap-store .ibap-list{border-bottom:3px double var(--loge-metal)}
+body[data-appearance=pulsation] .ibap-store .ibap-list:empty::before{content:'暂无可卸载的应用';display:block;padding:16px;text-align:center;color:var(--o2tx2);font-size:.8rem}
+body[data-appearance=pulsation] .ibap-store .ibap-row{padding:14px 10px;gap:10px}
+body[data-appearance=pulsation] .ibap-store .ibap-ic{width:46px;height:52px;border-radius:23px 23px 8px 8px;border:1px solid var(--loge-edge);background:var(--cor-silver);box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] .ibap-store .ibap-row[data-app=cinema] .ibap-ic{background:var(--loge-reel) center/97% auto no-repeat,var(--cor-silver)}
+body[data-appearance=pulsation] .ibap-store .ibap-row[data-app=cinema] svg{display:none}
+body[data-appearance=pulsation] .ibap-store .ibap-m small{margin-top:5px;line-height:1.7;overflow-wrap:anywhere}
+body[data-appearance=pulsation] .ibap-store .ibap-tag,body[data-appearance=pulsation] .ibap-room .ci .ci-pill{border-color:var(--loge-edge);background:var(--p7-control);color:var(--p7-accent);border-radius:5px}
+body[data-appearance=pulsation] .ibap-store .sw2,body[data-appearance=pulsation] .ibap-room .ci .sw2{background:var(--loge-track);box-shadow:inset 0 2px 4px #24112266,0 0 0 1px var(--loge-edge)}
+body[data-appearance=pulsation] .ibap-store .sw2.on,body[data-appearance=pulsation] .ibap-room .ci .sw2.on{background:var(--cor-velvet);box-shadow:inset 0 2px 3px #39061a88,0 0 0 1px var(--loge-metal),0 0 7px #b3133844}
+body[data-appearance=pulsation] .ibap-store .sw2::after,body[data-appearance=pulsation] .ibap-room .ci .sw2::after{background:var(--cor-pearl);box-shadow:0 2px 4px #37082388}
+
+/* The tinted linen stays behind the room; the movie surface remains black. */
+body[data-appearance=pulsation] .ibap-room .ci{--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--cor-edge);--glass-line:var(--loge-edge);--serif:var(--cor-face);--disp:'IB P7 Latin',serif;color:var(--tx);isolation:isolate;background:color-mix(in srgb,var(--cor-leaf) 76%,transparent)}
+body[data-appearance=pulsation] .ibap-room .ci::before{z-index:-1;content:'';position:absolute;inset:0;background:var(--cor-wall) center/cover;opacity:.35;pointer-events:none}
+body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top{flex-wrap:wrap;background:none;border:none;padding:6px 0 0;gap:12px;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top::after{flex:none;background-image:var(--loge-cinema)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tt{order:-1;margin-left:4px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tt small{font-size:.66rem;letter-spacing:.27em;color:var(--loge-metal)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-who,body[data-appearance=pulsation] .ibap-room .ci .ci-lb .set-card{padding:14px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-who{gap:8px;margin-top:14px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-who label{font:600 .83rem/1.45 var(--cor-face);letter-spacing:.09em;color:var(--tx)}
+body[data-appearance=pulsation] .ibap-room .ci .sel select,body[data-appearance=pulsation] .ibap-room .ci .ci-ta{min-width:0;border-radius:10px;background:var(--cor-field);border:1px solid var(--loge-edge);color:var(--tx);box-shadow:inset 0 2px 4px var(--cor-shadow);text-overflow:ellipsis}
+body[data-appearance=pulsation] .ibap-room .ci .ci-who select{height:44px;padding-inline:9px 27px;font-size:.85rem}
+body[data-appearance=pulsation] .ibap-room .ci .sel select:focus,body[data-appearance=pulsation] .ibap-room .ci .ci-ta:focus{border-color:var(--acc)}
+body[data-appearance=pulsation] .ibap-room .ci .sel option{background:var(--p7-paper);color:var(--tx)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-pick,body[data-appearance=pulsation] .ibap-room .ci .ci-mini.acc,body[data-appearance=pulsation] .ibap-room .ci .ci-in .send-btn{background:var(--cor-velvet);border:1px solid #b97668;color:#fff8e9;box-shadow:inset 0 0 0 2px #790e29,inset 0 0 0 3px #ffd7a370,0 3px 7px var(--cor-shadow)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-pick{padding:0 12px;border-radius:10px;font-weight:600}
+body[data-appearance=pulsation] .ibap-room .ci .ci-mini{padding:8px 12px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-card{gap:20px;padding:16px 12px;border-radius:9px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-card::before{inset:0 auto 0 69px;width:1px;height:auto;background:repeating-linear-gradient(var(--loge-edge) 0 4px,transparent 4px 7px)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tile{width:47px;padding:13px 0;color:var(--loge-metal);background:var(--cor-silver);border:1px solid var(--loge-edge);border-radius:4px;box-shadow:var(--cor-rim);position:relative}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tile::before,body[data-appearance=pulsation] .ibap-room .ci .ci-tile::after{content:'';position:absolute;inset:3px 3px auto;height:4px;background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tile::after{top:auto;bottom:3px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-tile small{letter-spacing:.06em;font-size:.5rem;font-weight:600}
+body[data-appearance=pulsation] .ibap-room .ci :is(.ci-cs,.ci-meta,.ci-pill){overflow-wrap:anywhere}
+body[data-appearance=pulsation] .ibap-room .ci .ci-ti{min-width:0}
+body[data-appearance=pulsation] .ibap-room .ci .ci-x{background:var(--p7-control);color:var(--acc)}
+body[data-appearance=pulsation] .ibap-room .ci #ci-films>.ci-empty{padding:18px 16px 22px}
+body[data-appearance=pulsation] .ibap-room .ci #ci-films>.ci-empty::before{content:'';display:block;margin:0 auto 9px;width:84px;height:62px;background:var(--loge-reel) center/contain no-repeat;filter:drop-shadow(0 3px 3px var(--cor-shadow))}
+body[data-appearance=pulsation] .ibap-room .ci .ci-lib>.ci-empty{line-height:1.9}
+body[data-appearance=pulsation] .ibap-room .ci .ci-strip,body[data-appearance=pulsation] .ibap-room .ci .ci-in{background:var(--cor-silver);border-color:var(--loge-edge);box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-strip .ci-sav,body[data-appearance=pulsation] .ibap-room .ci .ci-in .cv-mini{background:var(--cor-leaf);color:var(--acc);box-shadow:0 0 0 1px var(--loge-edge)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-in .cv-mini.on{background:var(--cor-velvet);color:white}
+body[data-appearance=pulsation] .ibap-room .ci .ci-hello{padding:12px 18px}
+body[data-appearance=pulsation] .ibap-room .ci .ci-lay{background:var(--p7-bg) var(--cor-wall) center/cover}
+body[data-appearance=pulsation] .ibap-room .ci .ci-umid{background:#43091dab;border-color:#ffe1b7;box-shadow:inset 0 0 0 3px #4e091c99,inset 0 0 0 4px #ffeed885}
+body[data-appearance=pulsation] .ibap-room .ci .ci-fb.on{color:#ffbec8}
+body[data-appearance=pulsation] .ibap-room .ci .ci-bar i b{background:linear-gradient(90deg,#c82a4a,#ffc7ab)}
+body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-pearl)}

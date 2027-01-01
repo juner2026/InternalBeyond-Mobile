@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=936d3aac8fc4">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=52eba4aa0d8e">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=e0a6905d70fa">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=eb81e4ce00cf">
 <style id="ib-journal-css">
@@ -7249,7 +7249,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         </div>
         <div class="f-group"><label>密保问题 <span class="lb-note">（忘记图案时使用；留空用默认问题）</span></label><input id="lk-q" maxlength="60" placeholder="IB设计者的GitHub仓库名是什么？"></div>
         <div class="f-group"><label>密保答案 <span class="lb-note">（默认答案：Sui-IB；问题与答案都填写后才生效）</span></label><input id="lk-a" maxlength="40" placeholder="Sui-IB"></div>
-        <div class="f-group" style="margin-bottom:0"><label>锁屏壁纸 <span class="lb-note">（默认＝内置壁纸并做轻模糊打底；换成自己的图片后原图直出、不加模糊）</span></label>
+        <div class="f-group" style="margin-bottom:0"><label>锁屏壁纸 <span class="lb-note">（第七病房默认使用镜中病房，其他外观默认使用模糊壁纸；自定义图片不加模糊）</span></label>
           <div style="display:flex;gap:8px"><button class="btn" id="lk-wp-pick" style="flex:1">自定义壁纸</button><button class="btn" id="lk-wp-clear" style="flex:1">恢复默认</button></div>
           <span class="lb-note" id="lk-wp-state" style="display:block;margin-top:6px">当前：默认</span>
         </div>
@@ -19346,7 +19346,12 @@ function _lkShow(){
     +'<div class="lk-clk"><div id="lk-date"></div><div id="lk-time">--:--</div></div>'
     +'<div class="lk-act"></div>'
     +'<div class="lk-sq"><div class="lk-sq-t">Security — 密保验证</div><div class="lk-sq-q"></div><input class="lk-sq-in" type="text" autocomplete="off" placeholder="输入答案"><div class="lk-sq-btns"><button class="lk-btn lk-sq-back">返回</button><button class="lk-btn pri lk-sq-ok">确认</button></div></div>';
-  var img=(lk.wp||_LK_DEFWP||(_mbgs&&(_mbgEff('siteBg')||_mbgEff('chatBg')))||'');/* v278-p *//* v97-m 任务5：默认锁屏壁纸＝内置蓝雾蝶，与自定义同为原图直出 */
+  var glass=!lk.wp&&document.documentElement.dataset.appearance==='pulsation';
+  if(glass){
+    sc.classList.add('lk-glass');
+    sc.querySelector('.lk-wel').textContent='CHAMBRE VII';
+  }
+  var img=glass?'':(lk.wp||_LK_DEFWP||(_mbgs&&(_mbgEff('siteBg')||_mbgEff('chatBg')))||'');/* v278-p *//* v97-m 任务5：默认锁屏壁纸＝内置蓝雾蝶，与自定义同为原图直出 */
   if(img){var bl=lk.wp?0:20;
     var wall=sc.querySelector('.lk-wall');wall.style.backgroundImage='url("'+img+'")';
     if(bl>0){wall.style.filter='blur('+bl+'px) saturate(1.12)';wall.style.transform='scale(1.16)'}}
@@ -19523,7 +19528,7 @@ function _lkVeilOff(){try{window._ibVeilOff=true;var v=document.getElementById('
 async function _lkBoot(){try{await Promise.race([loadBgs().catch(function(){}),new Promise(function(r){setTimeout(r,4000)})])}catch(e){}/* v246-p */var lk=_lkCfg();try{localStorage.setItem('ib_lockOn',lk&&lk.on?'1':'0')}catch(e){}/* v101-m：启动后把 DB 真值回写同步镜像 */if(lk&&lk.on)_lkShow();else _lkVeilOff()}
 function _lkStateDraw(){var lk=_lkCfg();try{sw2($('lk-on'),!!lk.on)}catch(e){}
   var ps=$('lk-pt-state');if(ps)ps.textContent=lk.pattern?'（已设置——画图案解锁）':'（未设置——上滑解锁）';
-  var ws=$('lk-wp-state');if(ws)ws.textContent='当前：'+(lk.wp?'自定义壁纸':'默认（背景图模糊）');
+  var ws=$('lk-wp-state');if(ws)ws.textContent='当前：'+(lk.wp?'自定义壁纸':document.documentElement.dataset.appearance==='pulsation'?'默认（镜中病房）':'默认（背景图模糊）');
   var q=$('lk-q'),a=$('lk-a');
   if(q&&document.activeElement!==q)q.value=lk.q||'';
   if(a&&document.activeElement!==a)a.value=lk.a||''}

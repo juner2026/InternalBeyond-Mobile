@@ -1386,3 +1386,55 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-
 #sheet-ltr.dream-reading{background:var(--vellum);border-color:var(--edge)}
 #sheet-ltr.dream-reading h3{padding-top:78px;background:var(--moon) center top/76px no-repeat;color:var(--wine);font:600 18px/1.5 'IB P7 Song',var(--cn);letter-spacing:.1em;margin:0;text-transform:none;overflow-wrap:anywhere}
 #sheet-ltr.dream-reading .fw-sub{text-align:center;color:var(--faint);font:13px/2 Georgia,serif;letter-spacing:.1em;margin-bottom:12px}
+
+/* Chambre VII · default lock screen */
+#lockscr.lk-glass{
+  --ward:url(looking-glass/ward0.webp?v=3c75b87a4fd0);--glass:url(looking-glass/glass0.webp?v=3f712fb0243a);
+  --ink:#65223a;--shine:#fffaf1;--veil:#ffe7e8;--dust:#fffdf3;
+  --size:min(90vw,46vh,440px);--mid:46.5%;
+  background:var(--veil);color:var(--ink);transition:opacity .38s .16s,transform .46s .09s ease-in;
+}
+body.theme-infernal #lockscr.lk-glass{
+  --ward:url(looking-glass/ward1.webp?v=56563885c22f);--glass:url(looking-glass/glass1.webp?v=dedf60af2717);
+  --ink:#fff0d9;--shine:#160314;--veil:#161126;--dust:#ffb78c;
+}
+#lockscr.lk-glass .lk-wall{inset:0;background-image:var(--ward);background-size:100% 100%}
+#lockscr.lk-glass .lk-scrim{background:linear-gradient(var(--veil),transparent 13%,transparent 83%,var(--veil))}
+#lockscr.lk-glass:is(.lk-padmode,.lk-sqmode) .lk-scrim{background:#140c27a8}
+#lockscr.lk-glass .lk-top{margin-top:calc(var(--satR) + clamp(12px,3vh,34px));gap:7px}
+#lockscr.lk-glass .lk-lockic{color:inherit;filter:drop-shadow(0 1px 3px var(--shine))}
+#lockscr.lk-glass .lk-top .lk-wel{color:inherit;font:600 clamp(15px,4.5vw,22px)/1.1 'IB P7 Latin',serif;letter-spacing:.23em;padding-left:.23em;text-shadow:0 1px 6px var(--shine)}
+#lockscr.lk-glass .lk-clk{
+  position:absolute;top:var(--mid);left:50%;transform:translate(-50%,-50%);margin:0;
+  width:var(--size);aspect-ratio:360/492;display:flex;align-items:center;flex-direction:column;justify-content:center;
+  background:var(--glass) center/contain no-repeat;filter:drop-shadow(0 10px 16px #42103155);pointer-events:none;
+}
+#lockscr.lk-glass #lk-time{
+  font:500 calc(var(--size) * .218)/1 'IB P7 Latin',Georgia,serif;letter-spacing:-.035em;
+  font-variant-numeric:lining-nums tabular-nums;color:inherit;-webkit-text-fill-color:currentColor;text-shadow:0 1px 8px var(--shine);
+}
+#lockscr.lk-glass #lk-date{
+  position:absolute;bottom:61.5%;margin:0;white-space:nowrap;font:600 calc(var(--size) * .041)/1.4 'IB P7 Song',serif;
+  letter-spacing:.13em;color:inherit;text-shadow:0 1px 5px var(--shine);
+}
+#lockscr.lk-glass .lk-home{gap:14px;padding-bottom:calc(16px + var(--sab))}
+#lockscr.lk-glass .lk-hint2{color:inherit;font:600 13px/1.4 'IB P7 Song',serif;letter-spacing:.19em;text-shadow:0 1px 5px var(--shine)}
+#lockscr.lk-glass .lk-hint2:before{content:'';display:block;margin:0 auto 7px;width:9px;height:9px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(-45deg)}
+#lockscr.lk-glass .lk-bar{width:94px;height:3px;background:currentColor;opacity:.75;box-shadow:none}
+#lockscr.lk-glass.lk-out{opacity:0;transform:scale(1.15) translateY(-4%)}
+@media (prefers-reduced-motion:no-preference){
+  #lockscr.lk-glass .lk-scrim:before,#lockscr.lk-glass .lk-scrim:after{
+    content:'';position:absolute;top:0;left:0;width:3px;height:3px;border-radius:50%;color:var(--dust);
+    box-shadow:12vw 21vh 2px,84vw 37vh 1px,68vw 94vh 2px,87vw 73vh 3px 1px,32vw 19vh 1px,8vw 80vh 2px,42vw 82vh 1px,78vw 19vh 3px 2px,21vw 64vh 2px,9vw 43vh 1px,62vw 76vh 2px;
+    animation:lk-motes 8s ease-in-out infinite alternate;
+  }
+  #lockscr.lk-glass .lk-scrim:after{animation-duration:13s;animation-delay:-8s;left:5%}
+  #lockscr.lk-glass.lk-out .lk-clk:after{
+    content:'';position:absolute;inset:15.5% 14.5%;border-radius:50%;
+    background:radial-gradient(ellipse closest-side,transparent 38%,#fff8ea99 45%,transparent 48% 68%,#fff7e3cc 72%,transparent 74% 92%,#fffadd 96%,transparent);
+    animation:lk-ripple .52s ease-out both;
+  }
+}
+@keyframes lk-motes{from{transform:translate(-5vw,7vh);opacity:.25}to{transform:translate(3vw,-9vh);opacity:1}}
+@keyframes lk-ripple{from{transform:scale(.08)}to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#lockscr.lk-glass.lk-out{transform:none;transition:opacity .16s}}

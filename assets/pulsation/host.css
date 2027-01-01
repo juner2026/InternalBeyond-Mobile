@@ -1331,18 +1331,58 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-bar i b{background:linear-gra
 body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-pearl)}
 
 /* 梦境手记 · 第七病房 */
-#sheet-pulsation:has(.p7-dreams){background:linear-gradient(var(--p7-bg),var(--p7-paper) 48%);color:var(--p7-ink);border-color:var(--p7-line)}
-#sheet-pulsation:has(.p7-dreams) h3{font:italic 24px/1.4 'IB P7 Latin',var(--cn);color:var(--p7-accent);text-align:center;letter-spacing:.08em;margin:0 0 12px}
-.p7-dreams{--rule:color-mix(in srgb,var(--p7-line) 35%,transparent);font-family:var(--cn);padding:2px}
-.p7-dreams header{display:flex;align-items:center;gap:8px}
-.p7-dreams header:before{content:'';width:56px;height:66px;background:url(reverie0.webp) center/contain no-repeat}
-.theme-infernal .p7-dreams header:before{background-image:url(reverie1.webp)}
-.p7-dreams select{flex:1;min-width:0;font:inherit;color:var(--p7-ink);background:var(--p7-paper);border:1px solid var(--rule);border-radius:12px;padding:10px}
-.p7-dreams button{font:inherit;border-radius:20px;padding:0 18px;background:var(--p7-ink);color:var(--p7-paper)}
-.p7-dreams button:disabled{opacity:.55}
-.p7-dreams p{font-size:12px;color:var(--p7-muted);line-height:1.7;text-align:center;margin:8px 0 16px}
-.p7-dreams details{margin:10px 0;padding:0 14px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:-5px;background:var(--p7-paper);border-radius:16px 3px;overflow-wrap:anywhere}
-.p7-dreams summary{padding:16px 0;color:var(--p7-accent);cursor:pointer;font-weight:600}
-.p7-dreams time{display:block;font:12px/1.6 Georgia,serif;letter-spacing:.12em;color:var(--p7-muted);margin:4px 0 0 20px}
-.p7-dreams article{white-space:pre-wrap;line-height:2;font-size:15px;background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--rule) calc(2em - 1px) 2em)}
-.p7-dreams details button{display:block;margin:14px 0 14px auto;background:var(--p7-control);color:var(--p7-accent);font-size:14px}
+:is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
+  --cn:"Noto Serif SC","Songti SC",serif;
+  --moon:url(reverie/moon0.webp);--folio:url(reverie/folio0.webp);--silk:url(linen0.webp);
+  --vellum:#fff8f3;--wash:#f8dcdf;--wine:#681f36;--gilt:#a12d47;--edge:#b6777966;--faint:#865260;
+  font-family:'IB P7 Song',var(--cn);color:var(--wine)
+}
+.theme-infernal :is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
+  --moon:url(reverie/moon1.webp);--folio:url(reverie/folio1.webp);--silk:url(linen1.webp);
+  --vellum:#11182f;--wash:#232c4a;--wine:#fff1dc;--gilt:#f1c589;--edge:#dfaf755e;--faint:#d0c6cd;color-scheme:dark
+}
+#p7-dreams{position:fixed;inset:0;z-index:34;display:flex;flex-direction:column;background:var(--wash) var(--silk) center top/cover;padding:var(--satR) var(--sar) 0 var(--sal)}
+#p7-dreams header{position:relative;display:grid;place-items:center;min-height:54px;width:min(100%,520px);margin:0 auto}
+#p7-dreams h1{font:600 19px/1.5 'IB P7 Song',var(--cn);letter-spacing:.24em;text-indent:.24em;margin:0}
+#p7-dreams h1:before,#p7-dreams h1:after{content:'✦';color:var(--gilt);margin:0 12px;font:11px serif;vertical-align:middle}
+#p7-dreams button{appearance:none;font:inherit;cursor:pointer;border:1px solid var(--edge);border-radius:26px;min-height:42px;padding:0 20px;color:var(--wine);background:var(--vellum)}
+#p7-dreams header button{position:absolute;left:6px;top:3px;width:48px;height:48px;border:0;background:none;padding:0;font:34px/1 Georgia,serif}
+#p7-dreams .dream-scroll{overflow:auto;overscroll-behavior:contain;flex:1}
+#p7-dreams .dream-folio{max-width:520px;margin:auto;padding:0 16px calc(32px + var(--sab))}
+#p7-dreams .dream-cover{aspect-ratio:9/4;background:var(--folio) center/cover;border-radius:20px 5px;box-shadow:0 6px 16px #3b16231c}
+#p7-dreams .dream-controls{display:flex;gap:10px;margin:18px 2px 10px}
+#p7-dreams select{min-width:0;flex:1;height:46px;font:inherit;color:var(--wine);background:var(--vellum);border:1px solid var(--edge);border-radius:24px;padding:0 15px}
+#p7-dreams .dream-go,#sheet-ltr.dream-reading .btn{color:#fff3e7;background:linear-gradient(115deg,#68132c,#af2b4c 49%,#710f2b);border:1px solid #db9e88;box-shadow:inset 0 0 0 3px #5b1227,inset 0 0 0 4px #e9c5a576,0 3px 9px #570e2426;letter-spacing:.12em}
+#p7-dreams .dream-go{min-width:32%}
+#p7-dreams button:disabled{opacity:.6}
+#p7-dreams p{font:12px/1.85 var(--cn);text-align:center;color:var(--faint);margin:0}
+#p7-dreams h2{display:flex;align-items:center;gap:12px;letter-spacing:.15em;font-size:16px;margin:24px 4px 12px}
+#p7-dreams h2:after{content:'';flex:1;border-top:1px solid var(--edge)}
+#p7-dreams output{order:1;color:var(--gilt);font:14px/1.5 Georgia,var(--cn)}
+#p7-dreams section:empty:before{content:'还没有梦境，选好角色后轻触「入梦」';display:block;text-align:center;padding:86px 0 18px;color:var(--faint);font:13px/1.8 var(--cn);background:var(--moon) center 4px/78px no-repeat}
+#p7-dreams details{padding:0 19px;margin:0 0 14px;background:linear-gradient(122deg,var(--vellum) 60%,var(--wash));border:1px solid var(--edge);border-radius:4px 20px;outline:1px solid var(--edge);outline-offset:-6px;box-shadow:0 5px 12px #260c2512;overflow-wrap:anywhere}
+#p7-dreams summary{display:block;position:relative;list-style:none;cursor:pointer;padding:19px 0 16px}
+#p7-dreams summary::-webkit-details-marker{display:none}
+#p7-dreams summary:before{content:'';float:left;width:54px;height:54px;margin:-4px 9px 0 -6px;background:var(--moon) center/contain no-repeat}
+#p7-dreams summary:after{content:'⌄';position:absolute;right:0;top:22px;color:var(--gilt);font:18px/1 serif}
+#p7-dreams summary span{display:flex;align-items:center;gap:10px;margin-right:23px}
+#p7-dreams b,#p7-dreams small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p7-dreams em{font:12px/1.6 var(--cn);color:var(--gilt);border:1px solid var(--edge);padding:0 7px;border-radius:12px;flex:none}
+#p7-dreams time{display:block;font:12px/1.9 Georgia,serif;letter-spacing:.08em;color:var(--faint)}
+#p7-dreams small{clear:both;display:block;font:14px/1.7 var(--cn);padding-top:8px}
+#p7-dreams details[open] small{display:none}
+#p7-dreams details[open] summary:after{transform:rotate(180deg)}
+#p7-dreams article,#sheet-ltr.dream-reading .fw-ex{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/2.1 var(--cn);color:var(--wine);background:repeating-linear-gradient(transparent 0 calc(2.1em - 1px),var(--edge) calc(2.1em - 1px) 2.1em)}
+#p7-dreams details button{display:block;margin:15px 0 18px auto;color:var(--gilt);font-size:14px}
+/* The illustrated leaf replaces only the dream message's outer bubble. */
+#cv-msgs .m.user.dream-message{padding:0!important;background:none!important;border:none!important;box-shadow:none!important}
+#cv-msgs .m.user.dream-message::before,#cv-msgs .m.user.dream-message::after{display:none!important}
+.m button.dream-card{appearance:none;display:block;box-sizing:border-box;position:relative;cursor:pointer;text-align:left;width:252px;max-width:100%;white-space:normal;border:1px solid var(--edge);border-radius:18px 5px;outline:1px solid var(--edge);outline-offset:-5px;padding:13px 16px 12px;background:var(--moon) right 3px top 4px/39% auto no-repeat,linear-gradient(118deg,var(--vellum) 37%,var(--wash));box-shadow:0 4px 12px #360c231a;color:var(--wine)}
+.m .dream-card i{font:italic 18px/1.1 'IB P7 Latin',serif;color:var(--gilt);letter-spacing:.05em}
+.m .dream-card strong{display:block;font-size:16px;line-height:1.6;letter-spacing:.18em}
+.m .dream-card span{display:block;width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:13px/1.7 var(--cn)}
+.m .dream-card time{display:block;margin-top:8px;border-top:1px solid var(--edge);padding-top:7px;font:11px/1.5 Georgia,serif;letter-spacing:.04em;color:var(--faint)}
+.m .dream-card small{position:absolute;bottom:12px;right:15px;color:var(--gilt);font:11px/1.5 var(--cn)}
+#sheet-ltr.dream-reading{background:var(--vellum);border-color:var(--edge)}
+#sheet-ltr.dream-reading h3{padding-top:78px;background:var(--moon) center top/76px no-repeat;color:var(--wine);font:600 18px/1.5 'IB P7 Song',var(--cn);letter-spacing:.1em;margin:0;text-transform:none;overflow-wrap:anywhere}
+#sheet-ltr.dream-reading .fw-sub{text-align:center;color:var(--faint);font:13px/2 Georgia,serif;letter-spacing:.1em;margin-bottom:12px}

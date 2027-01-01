@@ -42,8 +42,8 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=f3dee59026ff">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=4a5337a95fdc">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=936d3aac8fc4">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=52eba4aa0d8e">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=eb81e4ce00cf">
 <style id="ib-journal-css">
@@ -12907,7 +12907,10 @@ function buildMsgEl(m,prev,opt){/* v327-p：opt.noPress＝不挂长按菜单（�
     inner+='<div class="vmsg-call-wrap">'+m.callAudio.map(function(cA,iA){return '<div class="vmsg vmsg-call" data-vbi="'+iA+'"><i class="vm-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg></i><span class="vm-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b class="vm-dur">'+Math.max(1,Math.round(cA.s||1))+'&#8243;</b></div>'}).join('')+'</div>';
   }
   if(isUser&&m.fwd&&m.fwd.n)inner+=_fwdCardHtmlM(m.fwd);/* 手机端 v752：聊天记录卡 */
-  if(isUser&&m.dreamId)inner+='<button type="button" class="fw-card dream-card"><div class="fw-ct">☾ 梦境手记 · '+esc(m.dreamFrom||'')+'</div><div class="fw-cl">'+_fwYmdM(m.dreamTime)+' · 轻触阅读</div></button>';
+  if(isUser&&m.dreamId){
+    d.classList.add('dream-message');
+    inner+='<button type="button" class="dream-card"><i>Reverie</i><strong>梦境手记</strong><span>'+esc(m.dreamFrom||'')+'</span><time>'+_fwYmdM(m.dreamTime)+'</time><small>轻触阅读　›</small></button>';
+  }
   if(isUser&&m.ltr&&m.ltr.c)inner+=_ltrCardHtmlM(m.ltr);/* 转发的信件卡 */
   inner+='<div class="m-text"></div>';
   d.innerHTML=inner;
@@ -20088,6 +20091,7 @@ async function _dreamOpenM(id){
 }
 function _ltrOpenM(l,title){if(!l)return;var sh=document.getElementById('sheet-ltr');if(!sh){sh=document.createElement('div');sh.className='sheet';sh.id='sheet-ltr';document.body.appendChild(sh)}
   sh.innerHTML='<h3></h3><div class="fw-sub"></div><div class="fw-list"></div><div class="sheet-btns"><button class="btn primary" type="button"></button></div>';
+  sh.classList.toggle('dream-reading',!!title);
   sh.querySelector('h3').textContent=(title||'\u4e00\u5c01\u4fe1')+' \u00b7 '+(l.from||'');
   sh.querySelector('.fw-sub').textContent=_fwYmdM(l.ts);
   sh.querySelector('.fw-list').innerHTML='<div class="fw-e"><div class="fw-ex" style="white-space:pre-wrap">'+esc(String(l.c||''))+'</div></div>';

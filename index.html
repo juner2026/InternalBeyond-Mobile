@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=45eb6b2d80a8">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=fb7525d5b4a5">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -9560,6 +9560,8 @@ try{IC.star='<path d="M12 3.5l2.47 5.36 5.86.62-4.36 3.98 1.2 5.77L12 16.3l-5.17
 function renderDock(){
   try{if(window._caDockM&&window._caDockM())return}catch(e){}/* v414-p：日程表开着时底栏是它的两格（日程表 / 便笺），谁这时调 renderDock 都不冲回本页的格子 */
   const items=DOCKS[currentPage]||[];
+  const atlas=currentPage==='map'&&document.body.dataset.appearance==='pulsation'
+    ? {"map": "<svg aria-hidden=\"true\" viewBox=\"0 0 32 32\"><path d=\"M28 13A12 12 0 1 1 4 13A12 12 0 1 1 28 13M16 1C7 6 7 20 16 25C25 20 25 6 16 1M4 13H28M6 6Q16 11 26 6M6 20Q16 15 26 20M16 25V30M9 30H23\"/></svg>", "notes": "<svg aria-hidden=\"true\" viewBox=\"0 0 32 32\"><path d=\"M2 5Q9 3 16 7Q23 3 30 5V26Q23 24 16 28Q9 24 2 26ZM16 7V28M22 5V16L24.5 14L27 16V5M6 11L12 12M6 15L12 16M6 19L12 20\"/></svg>", "traces": "<svg aria-hidden=\"true\" viewBox=\"0 0 32 32\"><path d=\"M4 10C4 1 17 1 17 10Q17 14 10 21Q4 14 4 10ZM8 10A2.5 2.5 0 1 0 13 10A2.5 2.5 0 1 0 8 10M10 25C10 31 28 30 28 24Q28 20 24 20C16 20 18 10 28 10M25 7L28 10L25 13\"/></svg>"} : null;
   const memoirs=currentPage==='memory'&&document.body.dataset.appearance==='pulsation'
     ? {lib:'<svg aria-hidden="true" viewBox="0 0 32 32"><rect x="2" y="7" width="28" height="18" rx="2"/><circle cx="13" cy="16" r="5"/><circle cx="13" cy="16" r="1"/><path d="M22 7V25 M25 11H27M25 14H27M25 17H27"/></svg>',am:'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 3H26V24H8C3 24 3 29 8 29H26M5 26V6Q5 3 8 3M24 24V29M9 3V24M14 10H21M17.5 6.5V13.5M13 18H22"/></svg>',peek:'<svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><path d="M16 0V9M16 23V32M0 16H9M23 16H32"/><circle fill="currentColor" stroke="none" cx="16" cy="16" r="2"/></svg>'} : null;
   const dock=$('dock');dock.innerHTML='';
@@ -9567,7 +9569,7 @@ function renderDock(){
     const b=document.createElement('button');
     b.className='dock-i'+(!it.act&&_sec[currentPage]===it.k?' on':'');
     var _t=it.t,_i=it.i;try{if(currentPage==='blog'&&it.k==='diary'&&bDiaryMode&&bDiaryUnlocked){_t='返回 Blog';_i='unlock'}}catch(e){}/* v246-p */
-    b.innerHTML=(memoirs?memoirs[it.k]:'<svg viewBox="0 0 24 24">'+(IC[_i]||'')+'</svg>')+'<span>'+esc(_t)+'</span>';
+    b.innerHTML=(atlas?atlas[it.k]:memoirs?memoirs[it.k]:'<svg viewBox="0 0 24 24">'+(IC[_i]||'')+'</svg>')+'<span>'+esc(_t)+'</span>';
     b.addEventListener('click',()=>{
       if(window.IBJournal?.active()&&it.k==='list'){
         if(document.body.classList.contains('blog-reading'))return backToListM();
@@ -25307,7 +25309,50 @@ function Globe(el){var self=this;this.el=el;this.cv=el.querySelector('canvas');t
     if(n===0){if(had&&!st.moved&&self.onTap)self.onTap();st=null;self.kick()}}
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',function(e){e.preventDefault();self.zoom(e.deltaY<0?1.15:1/1.15)},{passive:false})}
-Globe.prototype.size=function(){var W=this.el.clientWidth,H=this.el.clientHeight;this.W=W;this.H=H;this.cx=W/2;this.cy=H*0.46;this.base=Math.max(60,Math.min(W*0.44,H*0.34));this.R=this.base*this.k};
+/* Atlas: the two halves of each texture are sea and land, without any geography. */
+function atlasMode(){return document.body.dataset.appearance==='pulsation'}
+Globe.prototype.atlasSurface=function(g,dk,tint){
+  var src='assets/pulsation/atlas/surface'+(+dk)+'.webp',img=this.atlasImage,self=this;
+  if(!img||img.getAttribute('src')!==src){
+    img=this.atlasImage=new Image();
+    img.onload=function(){if(self.atlasImage===img&&self.live()&&!self.el.hidden)self.draw()};
+    img.src=src;
+  }
+  var R=this.R,x=this.cx-R,y=this.cy-R,D=2*R,L=this.land(false,false),w=img.naturalHeight;
+  function paint(land){
+    if(w)g.drawImage(img,land?w:0,0,w,w,x,y,D,D);
+    else {g.fillStyle=land?(dk?'#b58a62':'#fff1da'):(dk?'#132845':'#eab9bf');g.fillRect(x,y,D,D)}
+  }
+  paint(false);
+  if(tint){g.fillStyle='rgba('+tint.join(',')+',.32)';g.fillRect(x,y,D,D)}
+  g.lineWidth=3;g.strokeStyle=dk?'#ffdd9b40':'#6d153c40';g.stroke(L.S);
+  g.save();g.clip(L.F,'evenodd');paint(true);g.restore();
+  g.lineWidth=.65;g.strokeStyle=dk?'#ffdfadad':'#9e586aa8';g.stroke(L.S);
+  var grid=new Path2D();gratData().forEach(function(v){self.polyV(grid,v)});
+  g.lineWidth=.55;g.strokeStyle=dk?'#ffeec172':'#793d564f';g.stroke(grid);
+  g.textAlign='center';g.textBaseline='middle';g.save();
+  CONT.forEach(function(c){
+    var p=self.pt(c[0],c[1]);if(p.z<.27)return;
+    g.globalAlpha=Math.min(1,(p.z-.27)*3);g.font='650 '+Math.max(8,Math.min(13,R/16))+'px "IB P7 Latin",serif';
+    g.fillStyle=dk?'#391928':'#632639';g.strokeStyle=dk?'#ffe4ad99':'#fff5eeca';g.lineWidth=1.2;
+    var name=c[2].split('').join('\u200a');g.strokeText(name,p.x,p.y);g.fillText(name,p.x,p.y);
+  });g.restore();
+};
+Globe.prototype.atlasRoutes=function(g,dk){
+  var self=this,path=new Path2D();
+  this.lines.forEach(function(line){self.polyV(path,line)});
+  g.lineWidth=2.3;g.strokeStyle=dk?'#ffe4ae98':'#fff9ebde';g.stroke(path);
+  g.lineWidth=1.25;g.strokeStyle=dk?'#ff4260':'#a9002a';g.stroke(path);
+};
+Globe.prototype.size=function(){var W=this.el.clientWidth,H=this.el.clientHeight;this.W=W;this.H=H;this.cx=W/2;
+  this.atlas=this.el.id==='mp-globe'&&atlasMode()&&document.body.classList.contains('mp-orbit');
+  if(this.atlas){
+    this.cy=H/2;this.base=W*161/420;this.R=this.base*this.k;
+    var zoom=Math.min(1,this.k);
+    if(zoom!==this.frameZoom){this.el.style.setProperty('--atlas-zoom',zoom);this.frameZoom=zoom}
+    return;
+  }
+  this.cy=H*0.46;this.base=Math.max(60,Math.min(W*0.44,H*0.34));this.R=this.base*this.k};
 Globe.prototype.mx=function(){var d=Math.PI/180,l0=this.rot.lon*d,f0=this.rot.lat*d;this.m=[Math.cos(l0),Math.sin(l0),Math.cos(f0),Math.sin(f0)];return this.m};
 Globe.prototype.pt=function(lat,lon){var m=this.mx(),p=ll2v(lat,lon),c=p[0]*m[0]+p[1]*m[1],x=p[1]*m[0]-p[0]*m[1],y=m[2]*p[2]-m[3]*c,z=m[3]*p[2]+m[2]*c;return{x:this.cx+this.R*x,y:this.cy-this.R*y,vis:z>0.02,z:z}};
 Globe.prototype.toScreen=function(lat,lon){return this.pt(lat,lon)};
@@ -25411,9 +25456,17 @@ Globe.prototype.draw=function(){var cv=this.cv;if(!cv||this.el.hidden)return;thi
   var SC=this._st;if(!SC||SC.dk!==dk||now-SC.t>2000){var a0=null,t0=null;try{a0=hexRgb(getComputedStyle(this.el).getPropertyValue('--acc'))}catch(e){}try{t0=this.tint()}catch(e){}SC=this._st={t:now,dk:dk,A:a0||(dk?[114,168,216]:[42,107,176]),tn:t0}}/* 配色两秒取一次，切明暗时立刻取 */
   var A=SC.A,tn=SC.tn,lod=this.k<LOD_K;
   var c=function(a,al){return 'rgba('+(a[0]|0)+','+(a[1]|0)+','+(a[2]|0)+','+(+al).toFixed(3)+')'};
-  this.mx();g.setTransform(1,0,0,1,0,0);g.drawImage(this.sky(W,H,dpr,dk,P,A),0,0);g.setTransform(dpr,0,0,dpr,0,0);g.setLineDash([]);g.lineDashOffset=0;g.lineJoin='round';g.lineCap='round';
+  this.mx();g.setTransform(1,0,0,1,0,0);
+  if(this.atlas)g.clearRect(0,0,cv.width,cv.height);else g.drawImage(this.sky(W,H,dpr,dk,P,A),0,0);
+  g.setTransform(dpr,0,0,dpr,0,0);g.setLineDash([]);g.lineDashOffset=0;g.lineJoin='round';g.lineCap='round';
+  var atlasFrost=this.atlas&&sty==='frost';
+  if(this.atlas){
+    g.save();g.beginPath();g.arc(cx,cy,Math.min(this.base,R),0,TAU);g.clip();
+  }
+  if(atlasFrost)this.atlasSurface(g,dk,tn);
+  else {
   var HR=dk?1.16:1.45,hl=g.createRadialGradient(cx,cy,R*(dk?0.96:0.92),cx,cy,R*HR);if(dk){hl.addColorStop(0,c(A,0.2));hl.addColorStop(1,c(A,0))}else{hl.addColorStop(0,c(WH,0.85));hl.addColorStop(0.4,c(A,0.1));hl.addColorStop(1,c(A,0))}g.fillStyle=hl;g.beginPath();g.arc(cx,cy,R*HR,0,TAU);g.fill();/* 暗色光晕收窄减淡 */
-  var ringOn=this.k<1.35;function ring(a0,a1,al){g.save();g.translate(cx,cy);g.rotate(-0.32);g.beginPath();g.ellipse(0,0,R*1.3,R*0.36,0,a0,a1);g.strokeStyle=c(A,al);g.lineWidth=1;g.setLineDash([2,6]);g.stroke();g.restore()}
+  var ringOn=!this.atlas&&this.k<1.35;function ring(a0,a1,al){g.save();g.translate(cx,cy);g.rotate(-0.32);g.beginPath();g.ellipse(0,0,R*1.3,R*0.36,0,a0,a1);g.strokeStyle=c(A,al);g.lineWidth=1;g.setLineDash([2,6]);g.stroke();g.restore()}
   if(ringOn)this.orbitV(g,'back',sty,{R:R,cx:cx,cy:cy,dk:dk,A:A,c:c,t:t});
   var oc=P.oc.map(function(q){return q.slice()});if(tn){oc[1]=[tn[0],tn[1],tn[2],oc[1][3]];oc[2]=[tn[0]*0.72,tn[1]*0.72,tn[2]*0.72,oc[2][3]]}/* 海面跟「分区玻璃色 · Map 地球仪海面」 */
   if(gl){if(dk){oc[0][3]*=0.62;oc[1][3]*=0.32;oc[2][3]*=0.6}else{oc[0]=[255,255,255,0.5];oc[1]=[170,198,234,0.42];oc[2]=[110,150,206,0.62]}}
@@ -25434,7 +25487,12 @@ Globe.prototype.draw=function(){var cv=this.cv;if(!cv||this.el.hidden)return;thi
   g.strokeStyle=c(P.coast,P.coast[3]*(sty==='glow'?0.8:(sty==='frost'&&!dk?1.12:1)));g.lineWidth=sty==='etch'?1:0.9;g.setLineDash(sty==='etch'?[2.5,2.5]:[3,3.5]);g.stroke(L.S);g.setLineDash([]);if(this.visits&&this.visits.length)this.hatchV(g,L,P,c);
   if(gl){var fr=g.createRadialGradient(cx,cy,R*0.78,cx,cy,R);fr.addColorStop(0,c(dk?A:WH,0));fr.addColorStop(1,c(dk?A:WH,dk?0.42:0.5));g.fillStyle=fr;g.fillRect(cx-R,cy-R,2*R,2*R);
     g.save();g.translate(cx-R*0.36,cy-R*0.5);g.rotate(-0.5);g.scale(1,0.55);var hg=g.createRadialGradient(0,0,0,0,0,R*0.42);hg.addColorStop(0,c(WH,dk?0.22:0.42));hg.addColorStop(1,c(WH,0));g.fillStyle=hg;g.beginPath();g.arc(0,0,R*0.42,0,TAU);g.fill();g.restore()}
+  }
+  if(this.atlas)this.atlasRoutes(g,dk);
+  else {
   var RP=new Path2D(),RS9=new Path2D(),hs9=0;this.lines.forEach(function(L2){if(L2.s)hs9=1;self.polyV(L2.s?RS9:RP,arcLL(L2[0],L2[1]).map(function(q){return ll2v(q[1],q[0])}))});if(hs9){g.strokeStyle=c(A,dk?0.86:0.74);g.lineWidth=1.4;g.setLineDash([]);g.stroke(RS9)}/* v327-p：我的行迹走实线 */g.strokeStyle=c(A,dk?0.78:0.68);g.lineWidth=1.25;g.setLineDash([3.5,4.5]);g.lineDashOffset=-((t*8)%16);g.stroke(RP);/* v327-p：航线调细调淡（原 1.8 宽、5 / 6 虚线、不透明） */g.setLineDash([]);g.lineDashOffset=0;
+  }
+  if(!atlasFrost){
   g.restore();
   g.beginPath();g.arc(cx,cy,R,0,TAU);g.strokeStyle=c(A,dk?0.6:0.42);g.lineWidth=1;g.setLineDash([2,5]);g.stroke();g.setLineDash([]);
   if(gl){g.beginPath();g.arc(cx,cy,R-0.5,0,TAU);g.strokeStyle=dk?c(A,0.5):c(WH,0.9);g.lineWidth=1.2;g.stroke()}
@@ -25443,8 +25501,10 @@ Globe.prototype.draw=function(){var cv=this.cv;if(!cv||this.el.hidden)return;thi
   /* 七大洲：英文小号大写 + 中文，预先画成小图，每帧只按远近调透明度贴上去；越靠近球边越淡 */
   var LB=this.labs(dk,dpr,P);for(var ci=0;ci<CONT.length;ci++){var q=CONT[ci],pp=this.pt(q[0],q[1]),fa=Math.max(0,Math.min(1,(pp.z-0.3)/0.3)),lb0=LB[ci];if(fa<=0.02||pp.x<-80||pp.x>W+80||pp.y<-40||pp.y>H+40)continue;g.globalAlpha=fa;g.drawImage(lb0.cv,pp.x-lb0.w/2,pp.y-12,lb0.w,lb0.h)}g.globalAlpha=1;
   g.textAlign='center';g.textBaseline='alphabetic';
-  var ce=this.center(),lyy=cy+R+Math.min(40,R*0.24);if(lyy<H-14){var lb=Math.abs(ce.lat).toFixed(0)+'°'+(ce.lat>=0?'N':'S')+'   '+Math.abs(ce.lon).toFixed(0)+'°'+(ce.lon>=0?'E':'W');g.fillStyle=c(P.lab,P.lab[3]);g.font='300 11px Raleway,"Noto Sans SC",sans-serif';g.fillText(lb,cx,lyy)}
-  this.marks.forEach(function(x){var p=self.pt(x.lat,x.lon);x.sx=p.x;x.sy=p.y;x.on=p.vis;x.el.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px)';x.el.style.display=p.vis?'':'none'});
+  var ce=this.center(),lyy=cy+R+Math.min(40,R*0.24);if(!this.atlas&&lyy<H-14){var lb=Math.abs(ce.lat).toFixed(0)+'°'+(ce.lat>=0?'N':'S')+'   '+Math.abs(ce.lon).toFixed(0)+'°'+(ce.lon>=0?'E':'W');g.fillStyle=c(P.lab,P.lab[3]);g.font='300 11px Raleway,"Noto Sans SC",sans-serif';g.fillText(lb,cx,lyy)}
+  }
+  if(this.atlas)g.restore();
+  this.marks.forEach(function(x){var p=self.pt(x.lat,x.lon);x.sx=p.x;x.sy=p.y;x.on=p.vis&&(!self.atlas||Math.hypot(p.x-cx,p.y-cy)<=self.base);x.el.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px)';x.el.style.display=x.on?'':'none'});
   try{if(this.onMarks)this.onMarks(this.marks)}catch(e){}try{if(this.onDrawn)this.onDrawn()}catch(e){}try{if(this.onScale)this.onScale(6371000/R)}catch(e){}};
 
 /* ── 数据 ── */
@@ -26058,6 +26118,7 @@ function build(){if(ROOT)return;ROOT=document.createElement('div');ROOT.id='ib-m
   $i('mp-zi').addEventListener('click',function(){if(MODE==='globe')GLOBE.zoom(1.45);else VIEW.setZoom(VIEW.z+1)});
   $i('mp-zo').addEventListener('click',function(){if(MODE==='flat')VIEW.setZoom(VIEW.z-1);else GLOBE.zoom(1/1.45)});
   $i('mp-me').addEventListener('click',async function(){toast('在定位…');var p=await locate();if(!p){toast('没定到位。检查定位权限，或到室外再试');return}ME=p;goTo(p.lat,p.lon,MODE==='flat'?Math.max(VIEW.z,14):0);refresh()});
+  if(atlasMode())$i('mp-set').innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M25.9779 11.867L26.9673 13.7288L29.8896 14.2453L29.8896 17.7547L26.9673 18.2712L25.9779 20.133L25.361 22.1491L27.0622 24.5807L24.5807 27.0622L22.1491 25.361L20.133 25.9779L18.2712 26.9673L17.7547 29.8896L14.2453 29.8896L13.7288 26.9673L11.867 25.9779L9.85094 25.361L7.4193 27.0622L4.93783 24.5807L6.63896 22.1491L6.0221 20.133L5.0327 18.2712L2.11039 17.7547L2.11039 14.2453L5.0327 13.7288L6.0221 11.867L6.63896 9.85094L4.93783 7.4193L7.4193 4.93783L9.85094 6.63896L11.867 6.0221L13.7288 5.0327L14.2453 2.11039L17.7547 2.11039L18.2712 5.0327L20.133 6.0221L22.1491 6.63896L24.5807 4.93783L27.0622 7.4193L25.361 9.85094ZM21 16A5 5 0 1 0 11 16A5 5 0 1 0 21 16"/></svg>';
   $i('mp-set').addEventListener('click',openSet);
   $i('mp-twl').addEventListener('click',function(e){var li=e.target.closest('li');if(!li)return;SEL=li.dataset.f;this.hidden=true;hidePop();refresh()});
   $i('mp-pickx').addEventListener('click',function(){PICK=null;$i('mp-pick').hidden=true});
@@ -26100,21 +26161,46 @@ function clump(list){
   for(i=0;i<list.length;i++){m=list[i];if(!(m.trip||m.me)||!m.grp)continue;var n=m.grp.length,nd=m.node,tx=n>99?'99+':String(n);if(n>1){if(nd.getAttribute('data-n')!==tx){nd.setAttribute('data-n',tx);nd.classList.add('mp-stack')}}else if(nd.classList.contains('mp-stack')){nd.removeAttribute('data-n');nd.classList.remove('mp-stack')}}}
 var ICO={flat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2 6 2 6-2v13l-6 2-6-2-6 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',globe:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>',minus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg>',me:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21"/></svg>',set:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></svg>'};
 function niceD(v){var p=Math.pow(10,Math.floor(Math.log(v)/Math.LN10)),f=v/p;return (f>=5?5:(f>=2?2:1))*p}
-function scaleSet(mpp){/* 比例尺：一像素多少米，取 1 / 2 / 5 开头的整数距离，尺长不超过 88 像素 */var e=$i('mp-scaleb'),t=$i('mp-scalet');if(!e||!t||!isFinite(mpp)||mpp<=0)return;var D=niceD(88*mpp);e.style.width=Math.max(20,D/mpp).toFixed(1)+'px';t.textContent=D>=1000?((D/1000)+' 公里'):(D+' 米')}
+function scaleSet(mpp){/* 比例尺：一像素多少米，取 1 / 2 / 5 开头的整数距离，尺长不超过 88 像素 */var e=$i('mp-scaleb'),t=$i('mp-scalet');if(!e||!t||!isFinite(mpp)||mpp<=0)return;var span=MODE==='globe'&&GLOBE.atlas?GLOBE.W/7:88,D=niceD(span*mpp);e.style.width=Math.max(20,D/mpp).toFixed(1)+'px';t.textContent=D>=1000?((D/1000)+' 公里'):(D+' 米')}
 function zOfR(R){return Math.max(3,Math.min(6,Math.round(Math.log(2*Math.PI*R/256)/Math.LN2)))}
 function kAt3(){var b=(GLOBE&&GLOBE.base)||170;return Math.max(1,Math.min(KMAX*0.92,2048/(2*Math.PI)/b))}
-function setMode(m){MODE=m==='flat'?'flat':'globe';$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}refresh()}
+function atlasLayout(){document.body.classList.toggle('mp-orbit',atlasMode()&&MODE==='globe'&&TAB==='map'&&!!ROOT&&!ROOT.hidden)}
+function setMode(m){MODE=m==='flat'?'flat':'globe';atlasLayout();$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}refresh()}
 function goTo(lat,lon,z,k){if(z&&z>=3){if(MODE!=='flat')setMode('flat');VIEW.flyTo(lat,lon,z)}else{GLOBE.rot={lon:lon,lat:Math.max(-80,Math.min(80,lat))};GLOBE.k=Math.max(KMIN,Math.min(KMAX,k!=null?k:GLOBE.k));GLOBE.spin=false;if(MODE!=='globe')setMode('globe');else GLOBE.draw()}}
 function after(t){if(t){refresh();showNote(t)}}
 function applySrc(){var k=CFG.tile||'amap';if(!SRC[k])k='amap';VIEW.setSrc(k,CFG.customUrl);$i('mp-srcb').textContent=SRC[k].n+' ▾';$i('mp-attr').textContent=SRC[k].a||'';
   $i('mp-srcl').innerHTML=Object.keys(SRC).map(function(x){return '<li data-k="'+x+'"'+(x===k?' class="on"':'')+'>'+esc(SRC[x].n)+(SRC[x].t?('<small>'+esc(SRC[x].t)+'</small>'):'')+'</li>'}).join('')}
+/* Keep the summary and use the selected traveller's actual last entry. */
+function atlasPost(trip,trace){
+  var sum=$i('mp-sum'),button=document.createElement('button'),p=trip?trip.place:trace;
+  button.type='button';button.className='mp-post';
+  function field(tag,text){var el=document.createElement(tag);el.textContent=text||'';button.appendChild(el)}
+  var coords=p?Math.abs(+p.lat).toFixed(2)+'°'+(p.lat<0?'S':'N')+'   '+Math.abs(+p.lon).toFixed(2)+'°'+(p.lon<0?'W':'E'):'';
+  field('small',p?[p.country,coords].filter(Boolean).join('  ◆  '):'CHAMBRE VII   ◆   ATLAS');
+  field('strong',p?(p.name||p.city||coords):(SEL==='me'?'行迹':'游记'));
+  field('span',trip?trip.title:sum.textContent);
+  field('time',trip?[fmtDay(trip.at),trip.wx].filter(Boolean).join('  ·  '):'');
+  field('em',trip?sum.textContent:'');
+  field('b',(trip?'读游记':SEL==='me'?'看行迹':'看游记')+'  ⟶');
+  button.onclick=function(){hidePop();if(trip)showNote(trip);else gotoTab(trace||SEL==='me'?'traces':'notes')};
+  sum.replaceChildren(button);
+}
 async function refresh(){if(!ROOT||ROOT.hidden)return;var ME9=SEL==='me',tn=0,cs=(_cfgs||[]).filter(function(c){return c&&(SEL==='all'||ME9||c.id===SEL)}),marks=[],lines=[],all=[],nl=0;
   for(var i=0;i<cs.length;i++){(function(c,T,ls){var prev=null;T.trips.forEach(function(t){all.push(t);if(ME9)return;var n=document.createElement('div');n.className='mp-pin';var a=document.createElement('span');n.appendChild(a);try{setAvaEl(a,c.avatar,cfgName(c))}catch(e){}n.title=t.place.name;var M={lat:t.place.lat,lon:t.place.lon,node:n,trip:t};n.addEventListener('click',function(e){e.stopPropagation();showPop(t,M.grp)});marks.push(M);if(prev)lines.push([{lat:prev.place.lat,lon:prev.place.lon},{lat:t.place.lat,lon:t.place.lon}]);prev=t});
       if(ME9)ls=[];nl+=ls.length;ls.forEach(function(l){var d=document.createElement('div');d.className='mp-loc';d.title=l.name||'';marks.push({lat:l.lat,lon:l.lon,node:d})})})(cs[i],await loadTrips(cs[i].id),await loadLocs(cs[i].id))}
   if(CFG.home){var h=document.createElement('div');h.className='mp-home';h.textContent='⌂';marks.push({lat:CFG.home.lat,lon:CFG.home.lon,node:h})}
   if(ME){var me=document.createElement('div');me.className='mp-dot';marks.push({lat:ME.lat,lon:ME.lon,node:me})}
-  if(SEL==='all'||ME9){try{var R9=window._ibTrc?await _ibTrc.marks():null;if(R9){R9.marks.forEach(function(x){marks.push(x)});R9.lines.forEach(function(x){lines.push(x)});tn=R9.n}}catch(e){}}/* v327-p：我的行迹 */marks.sort(function(a,b){return (b.trip?b.trip.at:-1)-(a.trip?a.trip.at:-1)});if(MODE==='globe'){var V9=[];marks.forEach(function(m){var p=m.trip?m.trip.place:m.me;if(p&&isFinite(+p.lat)&&isFinite(+p.lon))V9.push({lat:+p.lat,lon:+p.lon})});GLOBE.visits=V9;marks=marks.filter(function(m){return !m.trip&&!m.me&&!(m.node&&m.node.className==='mp-loc')});lines=[]}cur().setMarks(marks,lines);all.sort(function(a,b){return b.at-a.at});drawWho();
+  if(SEL==='all'||ME9){try{var R9=window._ibTrc?await _ibTrc.marks():null;if(R9){R9.marks.forEach(function(x){marks.push(x)});R9.lines.forEach(function(x){lines.push(x)});tn=R9.n}}catch(e){}}/* v327-p：我的行迹 */marks.sort(function(a,b){return (b.trip?b.trip.at:-1)-(a.trip?a.trip.at:-1)});if(MODE==='globe'){var V9=[];marks.forEach(function(m){var p=m.trip?m.trip.place:m.me;if(p&&isFinite(+p.lat)&&isFinite(+p.lon))V9.push({lat:+p.lat,lon:+p.lon})});GLOBE.visits=V9;
+    if(atlasMode()){
+      marks=marks.filter(function(m){return !m.node.classList.contains('mp-loc')});
+      var latest=marks.find(function(m){return m.trip||m.me});
+      if(latest)latest.node.classList.add('mp-latest');
+      lines=lines.map(function(line){return arcLL(line[0],line[1]).map(function(q){return ll2v(q[1],q[0])})});
+    }else{marks=marks.filter(function(m){return !m.trip&&!m.me&&!(m.node&&m.node.className==='mp-loc')});lines=[]}
+  }
+  cur().setMarks(marks,lines);all.sort(function(a,b){return b.at-a.at});drawWho();
   var who=SEL==='all'?'全部':cfgName(cfgOf(SEL)||{});$i('mp-sum').textContent=all.length?((SEL==='all'?'一共':wrapN(who).replace(/^ /,''))+'去过 '+all.length+' 个地方'+(nl?(' · 你发过 '+nl+' 个位置'):'')):(nl?('你发过 '+nl+' 个位置'):'还没有去过哪');if(ME9)$i('mp-sum').textContent=tn?('我的行迹 · '+tn+' 处'):'还没有行迹，在「行迹」里打个卡';
+  if(atlasMode()&&MODE==='globe'&&TAB==='map')atlasPost(ME9?null:all[0],ME9&&latest&&latest.me);
   drawNotes(all)}
 function showPop(t,grp){POP=t;var e=$i('mp-pop');if(!e)return;var many=!!(grp&&grp.length>1);e._list=null;
   if(many){var L=grp.slice().sort(function(a,b){return b.at-a.at}),same=L.every(function(x){return x.place.name===t.place.name});e._list=L;
@@ -26123,7 +26209,7 @@ function showPop(t,grp){POP=t;var e=$i('mp-pop');if(!e)return;var many=!!(grp&&g
   else e.innerHTML='<b>'+esc(t.title)+'</b><span>'+esc(fmtDay(t.at)+' · '+(t.place.country?(t.place.country+' '):'')+t.place.name+(t.era?(' · '+eraTxt(t.era)):'')+(t.wx?(' · '+t.wx):''))+'</span><i>'+esc(plain(t.note).slice(0,52))+'…</i><button type="button" class="btn mini primary" id="mp-popgo">读游记</button>';
   e.classList.toggle('grp',many);e.hidden=false;e.style.visibility='hidden';e._hh=e.offsetHeight||110;e._hw=(e.offsetWidth||236)/2+8;try{var tb=$i('topbar');e._tb=tb?tb.getBoundingClientRect().bottom:70}catch(x){e._tb=70}e.style.visibility='';placePop(cur())}
 function hidePop(){var had=!!POP;POP=null;var e=$i('mp-pop');if(e)e.hidden=true;if(had&&GLOBE&&MODE==='globe'&&ROOT&&!ROOT.hidden)try{GLOBE.kick()}catch(x){}}
-function placePop(v){var e=$i('mp-pop');if(!e||!POP||!v)return;var p=v.toScreen(POP.place.lat,POP.place.lon);if(p.vis===false){e.style.visibility='hidden';return}e.style.visibility='';var W=ROOT.clientWidth,hw=e._hw||126;e.style.left=Math.max(hw,Math.min(W-hw,p.x))+'px';e.style.top=Math.max((e._tb||70)+10+(e._hh||110),p.y-26)+'px'}
+function placePop(v){var e=$i('mp-pop');if(!e||!POP||!v)return;var p=v.toScreen(POP.place.lat,POP.place.lon);if(p.vis===false){e.style.visibility='hidden';return}e.style.visibility='';if(v.atlas){p.x+=v.el.offsetLeft;p.y+=v.el.offsetTop}var W=ROOT.clientWidth,hw=e._hw||126;e.style.left=Math.max(hw,Math.min(W-hw,p.x))+'px';e.style.top=Math.max((e._tb||70)+10+(e._hh||110),p.y-26)+'px'}
 var RS={};
 function noPh(host,t){
   try{if(!host||!t||!t.place)return;var la=+t.place.lat,lo=+t.place.lon;if(!isFinite(la)||!isFinite(lo))return;
@@ -26168,13 +26254,13 @@ async function toBlog(t){if(t.post){toast('这篇已经存进 Blog 了');return}
   var post={id:'post_'+Date.now()+'_ai',title:String(t.title).slice(0,40),subtitle:'',category:nm,format:'md',locked:false,content:body,created:Date.now(),updated:Date.now(),aiWritten:true,author:cfg.id,authorName:nm,mapTrip:t.id};
   try{await dbPut('posts',post);t.post=post.id;await saveTrips(t.fid,TC[t.fid]);$i('mp-n-blogt').textContent='已在 Blog';toast('存进 Blog 的「'+nm+'」分类了')}catch(e){toast('没存成')}}
 function openSet(){$i('mps-len').value=CFG.len||'m';$i('mps-phn').value=String([1,3,6].indexOf(+CFG.phn)>=0?+CFG.phn:6);$i('mps-gs').value=GSTY[CFG.gstyle]?CFG.gstyle:'frost';$i('mps-geo').value=CFG.geocoder||'osm';$i('mps-key').value=CFG.amapKey||'';geoStat();$i('mps-url').value=CFG.customUrl||'';$i('mps-share').value=CFG.share||'block';openSheet('sheet-map-set')}
-function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
+function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
 function gotoTab(k){try{if(typeof _sec!=='undefined'&&_sec&&typeof showSec==='function'){_sec.map=k;showSec();if(typeof renderDock==='function')renderDock();return}}catch(e){}setTab(k)}
 async function enter(){await loadCfg();try{if(typeof loadCfgs==='function')await loadCfgs()}catch(e){}regTabs();build();mountWho();ROOT.hidden=false;document.body.classList.add('on-map');applySrc();GLOBE.style=GSTY[CFG.gstyle]?CFG.gstyle:'frost';if(!GLOBE.touched){GLOBE.spin=true;GLOBE.spinT0=Date.now()}
   if(!GLOBE._init){GLOBE._init=1;var all=[];for(var i=0;i<(_cfgs||[]).length;i++){var T=await loadTrips(_cfgs[i].id);all=all.concat(T.trips)}all.sort(function(a,b){return a.at-b.at});var l=all[all.length-1];
-    if(l)GLOBE.rot={lon:l.place.lon,lat:Math.max(-60,Math.min(60,l.place.lat))};else if(CFG.home)GLOBE.rot={lon:CFG.home.lon,lat:Math.max(-60,Math.min(60,CFG.home.lat))}}
+    if(l)GLOBE.rot={lon:l.place.lon,lat:Math.max(-60,Math.min(60,l.place.lat))};else if(CFG.home)GLOBE.rot={lon:CFG.home.lon,lat:Math.max(-60,Math.min(60,CFG.home.lat))};else if(atlasMode())GLOBE.rot.lon=37}
   setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');setMode(MODE)}
-function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map')}
+function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map','mp-orbit')}
 
 /* ── 聊天里：发送位置 ── */
 function drawLoc(){if(!PEND)return;var L=locText(PEND.R,PEND.lv),g=roundGeo(PEND.p.lat,PEND.p.lon,PEND.lv);$i('mpl-n').textContent=L.name||(g.lat+', '+g.lon);$i('mpl-a').textContent=(L.addr?(L.addr+'　'):'')+'约 '+g.lat+', '+g.lon+(PEND.p.acc?('　误差约 '+Math.round(PEND.p.acc)+' 米'):'');$i('mpl-lv').querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.dataset.v===PEND.lv)})}

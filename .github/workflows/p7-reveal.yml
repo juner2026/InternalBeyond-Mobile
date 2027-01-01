@@ -1,0 +1,26 @@
+name: Apply verified Chambre VII entry changes
+on:
+  push:
+    branches: [build/p7-reveal-0101]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = b1ce00cee92dbb1b6cdfa5573d0d21b954a41eb2
+          cp p7-entry.diff "$RUNNER_TEMP/entry.diff"
+          git checkout --detach HEAD^
+          git apply "$RUNNER_TEMP/entry.diff"
+          echo '288aad6d4f711011a9f138c4c237c248e199f58b7f3453f83cbf0569ee66dcdd  index.html' | sha256sum -c -
+          echo 'cc92f01a6da9523c9c3157cde8543f47f021ed710339637b8188624cf84cab52  assets/pulsation/desk.js' | sha256sum -c -
+          node --check assets/pulsation/desk.js
+          git add index.html assets/pulsation/desk.js
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '第七病房：十个新装帧入口等原图和首屏就绪后整体揭开'
+          git push origin HEAD:refs/heads/fix/p7-more-entries

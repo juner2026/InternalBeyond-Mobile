@@ -1,0 +1,51 @@
+name: Map trip fix
+on:
+  push:
+    branches: [build/map-trip-0101]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cf6bd2bfd3a352413ce0c6a85326c8f39beab217
+      - name: Apply and verify tested patch
+        shell: bash
+        run: |
+          set -eu
+          echo '737263c618c682ec98e4d2919ec8b254b5aecdb9c2d3dc402fa8e54614351c4e  index.html' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text().splitlines(keepends=True)
+          def line(n,t):s[n-1]=t+'\n'
+          line(25633,r'''function tripNum(v){return typeof v==='number'||(typeof v==='string'&&v.trim())?Number(v):NaN}
+          async function tripPlace(names,show,country,la,lo){
+            var q=names[0],hit=null,offline=false;
+            if(q)try{hit=await geoFind(names,country,la,lo)}catch(e){offline=true}
+            if(hit){if(show)hit.name=show.slice(0,40);hit.q=q;return hit}
+            if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180||(!la&&!lo)){
+              if(offline)throw new Error('地名服务暂时不可用，也没有有效坐标。可以在地图上指一个点再出发');
+              return null}
+            /* 反查只补充地名和国家；已有地点和坐标时，不让同一服务的故障拦住出发。 */
+            var R=null;if(!offline)try{R=await reverse(la,lo)}catch(e){}
+            if(!show&&!q&&!R)return null;
+            return{name:(show||q||locText(R,'exact').name||'地图上的一个点').slice(0,40),country:(R&&R.country)||String(country||''),lat:la,lon:lo,q:q,geo:'coord'}}
+          '''+s[25632].rstrip('\n'))
+          line(25643,"    else if(o.mode==='name'){place=await tripPlace([o.name],'','',NaN,NaN);if(!place)return fail('地图上没查到「'+o.name+'」')}")
+          line(25652,s[25651].split('var hit=')[0]+"place=await tripPlace([nm,pk.name],show,pk.country,tripNum(pk.lat),tripNum(pk.lon));if(!place)return fail(ta+' 想去「'+show+'」，但地图上没查到')}}")
+          for n in [25653,25765]:s[n-1]=s[n-1].replace('if(!place.country)',"if(!place.country&&place.geo!=='coord')")
+          s[25754]=s[25754].replace('parseFloat(op.', 'tripNum(op.')
+          line(25759,"  if(!place&&pl&&pl.k==='name'&&pl.name){var same=(!op.place&&!op.name)||trNorm(pl.name)===trNorm(op.place)||trNorm(pl.name)===trNorm(op.name);place=await tripPlace([pl.name,op.place],'',op.country,same?la:NaN,same?lo:NaN);if(!place)return{ok:false,label:LB,reason:'地图上没查到「'+pl.name+'」'};how='去你点名的地方'}")
+          line(25761,'    place=await tripPlace([nm,op.name],show,op.country,la,lo);')
+          s[25761]=''
+          p.write_text(''.join(s))
+          PY
+          echo 'ce8442b64bd903a27025fd118882bc8c5557f8a56165a88922224f1e376327e1  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m '修复 Map 地名服务不可用时已有有效坐标仍无法出发的问题'
+          git push origin HEAD:refs/heads/fix/map-trip-0101

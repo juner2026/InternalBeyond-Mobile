@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=89acfb4c7ab0">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=788caa807ea4">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=71e4544a4fa8">
 <style id="ib-journal-css">
@@ -7873,6 +7873,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
 .mirror .orb{width:53.2%;left:23.4%;top:18.6%}
 .flask .orb{width:28%;left:25.5%;top:51%}
 .cabinet .stranger{width:16%;left:41.5%;top:60%;opacity:0}
+.scene :is(.apps .cabinet,.cinema .reel)::before{content:'';position:absolute;z-index:1;width:7%;aspect-ratio:1;left:46.5%;top:16%;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff5d9,#ff4c70 24%,#76001e 64%,#ff8191);box-shadow:0 0 0 1px #fff2ca,0 1px 3px #530927,0 0 7px #fff1ca;pointer-events:none}
+.scene .cinema .reel::before{left:16%;top:46%;width:8%}
 .turntable .sclera{clip-path:ellipse(51% 0);transition:clip-path 1.48s cubic-bezier(.39,0,.27,1)}
 .noct .turntable .sclera{clip-path:ellipse(51% 50%)}
 .mirror .orb:before,.mirror .orb:after{content:'';position:absolute;inset:6%;border-radius:50%;z-index:1;transition:opacity .7s}
@@ -10281,7 +10283,7 @@ var IBApps=(function(){
   /* ── 商店（伪）：已安装 / 可安装两组；开关＝安装 / 卸载；卸载不删数据 ── */
   function _row(a,inst){
     var def=_defs[a.id],miss=!!_missing[a.id];
-    var row=document.createElement('div');row.className='ibap-row';
+    var row=document.createElement('div');row.className='ibap-row';row.dataset.app=a.id;
     row.innerHTML='<span class="ibap-ic"><svg viewBox="0 0 24 24">'+_iconOf((def&&def.icon)||a.icon)+'</svg></span><div class="ibap-m"><b>'+_e(a.name||a.id)+'</b><small>'+_e(a.desc||'')+(a.version?(a.desc?' · ':'')+'v'+_e(a.version):'')+(miss?' · <i>文件缺失：apps/'+_e(a.file)+'</i>':(inst&&!def?' · 加载中…':''))+'</small></div>';
     if(inst&&def){var ob=document.createElement('button');ob.type='button';ob.className='ov2-btn';ob.textContent='打开';ob.addEventListener('click',function(){closeStore();open(a.id)});row.appendChild(ob)}
     if(a.builtin){var tg=document.createElement('span');tg.className='ibap-tag';tg.textContent='常驻';row.appendChild(tg)}/* 手机端：常驻 APP 只显标签，没有开关 */
@@ -10311,7 +10313,7 @@ var IBApps=(function(){
     }catch(e){}
   }
   function _storeRefresh(){try{if(_store&&_store.body)_storeBody(_store.body)}catch(e){}}
-  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);_store={root:p.root,body:p.body};_storeBody(p.body)}catch(e){}}
+  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);p.root.classList.add('ibap-store');_store={root:p.root,body:p.body};_storeBody(p.body)}catch(e){}}
   function closeStore(){try{if(_store){_store.root.remove();_store=null}}catch(e){}}
   async function install(id){var a=_catOf(id);if(!a)return false;await _setOn(id,true);if(_defs[id])_iconAdd(_defs[id]);else _load(a);return true}
   async function uninstall(id){if((_catOf(id)||{}).builtin)return false;/* 手机端：常驻 APP 不可卸载 */try{if(_defs[id])_defs[id]._off=true}catch(e){}await _setOn(id,false);if(_open&&_open.id===id)close(id);_iconDel(id);return true}

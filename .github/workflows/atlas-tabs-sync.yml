@@ -1,0 +1,44 @@
+name: Atlas tabs merge-base update
+on:
+  push:
+    branches: [build/atlas-tabs-0101]
+    paths: [.github/workflows/atlas-tabs-sync.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retain the new main stylesheet reference and Atlas link
+        run: |
+          set -eu
+          git fetch origin main feat/atlas-tabs-0101
+          test "$(git rev-parse origin/main)" = 86ae5b0d948f107afd4b0203363ed40ba6d92acf
+          test "$(git rev-parse origin/feat/atlas-tabs-0101)" = b5d5e2aab1b6262f31cb6633cf3e957aaf6260db
+          git switch --detach origin/feat/atlas-tabs-0101
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-commit origin/main || test -f .git/MERGE_HEAD
+          test "$(git diff --name-only --diff-filter=U)" = index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p = Path('index.html')
+          main = subprocess.check_output(['git','show','origin/main:index.html'])
+          src = p.read_bytes()
+          before = src.index(b'<<<<<<< HEAD\n')
+          after = src.index(b'>>>>>>> ', before)
+          end = src.index(b'\n', after) + 1
+          new_link = next(x for x in main.splitlines(keepends=True) if x.startswith(b'<link id="ib-p7-css"'))
+          atlas_link = next(x for x in src[before:end].splitlines(keepends=True) if x.startswith(b'<link ') and b'atlas-tabs.css' in x)
+          p.write_bytes(src[:before] + new_link + atlas_link + src[end:])
+          PY
+          echo '0df84d39d2bea5f582e04087d7b9956f2608a941d6a999056033b82f054f74f4  index.html' | sha256sum -c -
+          echo '9521edbe684fe6baeea51861f264c52a71bd59cb5ff6206e79d378805660de9c  assets/pulsation/atlas-tabs.css' | sha256sum -c -
+          git add index.html
+          git commit -m 'Merge updated main, retaining both Ward VII stylesheets'
+          git push origin HEAD:feat/atlas-tabs-0101

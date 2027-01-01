@@ -1329,3 +1329,20 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-umid{background:#43091dab;bor
 body[data-appearance=pulsation] .ibap-room .ci .ci-fb.on{color:#ffbec8}
 body[data-appearance=pulsation] .ibap-room .ci .ci-bar i b{background:linear-gradient(90deg,#c82a4a,#ffc7ab)}
 body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-pearl)}
+
+/* 梦境手记 · 第七病房 */
+#sheet-pulsation:has(.p7-dreams){background:linear-gradient(var(--p7-bg),var(--p7-paper) 48%);color:var(--p7-ink);border-color:var(--p7-line)}
+#sheet-pulsation:has(.p7-dreams) h3{font:italic 24px/1.4 'IB P7 Latin',var(--cn);color:var(--p7-accent);text-align:center;letter-spacing:.08em;margin:0 0 12px}
+.p7-dreams{--rule:color-mix(in srgb,var(--p7-line) 35%,transparent);font-family:var(--cn);padding:2px}
+.p7-dreams header{display:flex;align-items:center;gap:8px}
+.p7-dreams header:before{content:'';width:56px;height:66px;background:url(reverie0.webp) center/contain no-repeat}
+.theme-infernal .p7-dreams header:before{background-image:url(reverie1.webp)}
+.p7-dreams select{flex:1;min-width:0;font:inherit;color:var(--p7-ink);background:var(--p7-paper);border:1px solid var(--rule);border-radius:12px;padding:10px}
+.p7-dreams button{font:inherit;border-radius:20px;padding:0 18px;background:var(--p7-ink);color:var(--p7-paper)}
+.p7-dreams button:disabled{opacity:.55}
+.p7-dreams p{font-size:12px;color:var(--p7-muted);line-height:1.7;text-align:center;margin:8px 0 16px}
+.p7-dreams details{margin:10px 0;padding:0 14px;border:1px solid var(--rule);outline:1px solid var(--rule);outline-offset:-5px;background:var(--p7-paper);border-radius:16px 3px;overflow-wrap:anywhere}
+.p7-dreams summary{padding:16px 0;color:var(--p7-accent);cursor:pointer;font-weight:600}
+.p7-dreams time{display:block;font:12px/1.6 Georgia,serif;letter-spacing:.12em;color:var(--p7-muted);margin:4px 0 0 20px}
+.p7-dreams article{white-space:pre-wrap;line-height:2;font-size:15px;background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--rule) calc(2em - 1px) 2em)}
+.p7-dreams details button{display:block;margin:14px 0 14px auto;background:var(--p7-control);color:var(--p7-accent);font-size:14px}

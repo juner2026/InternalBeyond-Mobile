@@ -708,7 +708,7 @@
     if(phone || loadingPhone) return;
     loadingPhone = true;
     try{
-      const {mount} = await import('./mirror/phone.js?v=9975fb2d9bd2');
+      const {mount} = await import('./mirror/phone.js?v=e1bc9da85a27');
       if(!button.isConnected || !onDesk()) return;
       origin = {button};
       phone = mount(()=>{phone=null;queue();});

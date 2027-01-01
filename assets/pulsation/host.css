@@ -959,3 +959,57 @@ body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading):not(.ca-dock) #
 body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading):not(.ca-dock) #dock .dock-i.on{color:var(--awine);background:radial-gradient(ellipse,#ff879229,transparent 70%)}
 body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading):not(.ca-dock) #dock .dock-i svg{width:calc(25 * var(--au));height:calc(25 * var(--au));filter:none;stroke-width:1.85}
 body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading):not(.ca-dock) #dock .dock-i span{font-size:max(11px,14 * var(--au));letter-spacing:.18em}
+
+/* Ward VII · Settings. Keep the native snap panes and controls. */
+body[data-appearance=pulsation] #sub-set{
+ --tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--tx2);--acc:var(--p7-accent);--line:var(--cor-rule);--soft:var(--p7-control);
+ --rg-edge:#a96c7380;--rg-metal:#995663;--rg-title:#691731;--rg-sheen:var(--cor-silver);--rg-track:linear-gradient(#ac919b,#e4cdcf);
+ --rg-calendar:url(reglages/calendar0.webp);--rg-space:url(reglages/space0.webp);--rg-desk:url(reglages/desk0.webp);
+ background:var(--p7-bg) var(--cor-wall) center/cover no-repeat;color:var(--tx)
+}
+body[data-appearance=pulsation].theme-infernal #sub-set{
+ --rg-edge:#d4a4698c;--rg-metal:#deb575;--rg-title:#ffe2ad;--rg-sheen:linear-gradient(115deg,#161426,#3d3542 20%,#1d1e32 43%,#383547 72%,#171624);--rg-track:linear-gradient(#303045,#575978);
+ --rg-calendar:url(reglages/calendar1.webp);--rg-space:url(reglages/space1.webp);--rg-desk:url(reglages/desk1.webp)
+}
+body[data-appearance=pulsation] #sub-set::before,body[data-appearance=pulsation] #sub-set::after{content:none}
+body[data-appearance=pulsation] #sub-set :is(.sub-head,.sub-foot,.zone-tabs){width:calc(100% - 24px);max-width:520px;margin-inline:auto}
+body[data-appearance=pulsation] #sub-set :is(.sub-head,.sub-foot).glass{background:transparent;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[data-appearance=pulsation] #sub-set .sub-head{height:48px;margin-top:var(--sat)}
+body[data-appearance=pulsation] #sub-set .sub-head .icon-btn{color:var(--rg-title)}
+body[data-appearance=pulsation] #sub-set .sub-title{display:flex;align-items:center;justify-content:center;gap:12px;font:600 1.1rem/1.2 var(--cor-face);letter-spacing:.18em;color:var(--rg-title)}
+body[data-appearance=pulsation] #sub-set .sub-title::before,body[data-appearance=pulsation] #sub-set .sub-title::after{content:'';width:16%;height:9px;background:var(--cor-ruby) right center/8px 8px no-repeat,linear-gradient(90deg,transparent,var(--rg-metal)) left center/100% 1px no-repeat;border-radius:5px}
+body[data-appearance=pulsation] #sub-set .sub-title::after{transform:scaleX(-1)}
+body[data-appearance=pulsation] #sub-set .zone-tabs{background:var(--rg-sheen);border:1px solid var(--rg-edge);box-shadow:var(--cor-rim);gap:2px;padding:3px}
+body[data-appearance=pulsation] #sub-set .zone-tabs button{color:var(--tx2);font:600 .82rem/1.25 var(--cor-face);letter-spacing:.08em;min-height:36px}
+body[data-appearance=pulsation] #sub-set .zone-tabs button.on,body[data-appearance=pulsation] #sub-set #pset-save{background:var(--cor-velvet);color:#fff8e9;box-shadow:inset 0 0 0 1px #61132b,inset 0 0 0 3px #a4203b,inset 0 0 0 4px #ffdaa485,0 2px 5px var(--cor-shadow)}
+body[data-appearance=pulsation] #sub-set .zone{padding-inline:max(14px,calc((100% - 516px)/2))}
+body[data-appearance=pulsation] #sub-set.open .zone::before{content:'';display:block;aspect-ratio:372/104;background:var(--rg-calendar) center/contain no-repeat;border-radius:12px;box-shadow:0 4px 10px var(--cor-shadow);margin-bottom:16px;pointer-events:none}
+body[data-appearance=pulsation] #sub-set.open .zone:nth-child(2)::before{background-image:var(--rg-space)}
+body[data-appearance=pulsation] #sub-set.open .zone:nth-child(3)::before{background-image:var(--rg-desk)}
+body[data-appearance=pulsation] #sub-set .zone .sec-label{color:var(--rg-title);font:600 .92rem/1.4 var(--cor-face);letter-spacing:.07em;text-transform:none;margin:20px 4px 9px;gap:10px}
+body[data-appearance=pulsation] #sub-set .zone .sec-label::before{width:8px;height:8px;background:var(--cor-ruby);box-shadow:0 0 0 1px #f6d5b3,0 0 0 2px var(--rg-metal);opacity:1}
+body[data-appearance=pulsation] #sub-set .sec-label::after{content:'';height:4px;flex:1;background:linear-gradient(90deg,var(--rg-edge),transparent) top/100% 1px no-repeat,linear-gradient(90deg,var(--rg-edge),transparent) bottom left/38% 1px no-repeat}
+body[data-appearance=pulsation] #sub-set .zone .card{position:relative;padding:16px 18px;background:linear-gradient(130deg,var(--cor-light),transparent 36%) top/100% 80px no-repeat,var(--cor-leaf);border:1px solid var(--rg-edge);box-shadow:var(--cor-rim);border-radius:18px 6px;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[data-appearance=pulsation] #sub-set .zone .card::before{content:'';position:absolute;inset:4px;height:auto;background:none;border-radius:14px 3px;border:1px solid var(--line);pointer-events:none}
+body[data-appearance=pulsation] #sub-set .fx-ico{color:var(--rg-metal);opacity:.085}
+body[data-appearance=pulsation] #sub-set .tog{padding:14px 0}
+body[data-appearance=pulsation] #sub-set .fx-ico+.tog,body[data-appearance=pulsation] #sub-set #dk-setlist .tog:first-child{padding-top:3px}
+body[data-appearance=pulsation] #sub-set .tog:last-child{padding-bottom:3px}
+body[data-appearance=pulsation] #sub-set .tog-t,body[data-appearance=pulsation] #sub-set .f-group>label{color:var(--tx);font-size:.9rem;font-weight:500;letter-spacing:.03em;line-height:1.55}
+body[data-appearance=pulsation] #sub-set :is(.hint,.tog-s,.lb-note){font-size:.79rem;color:var(--tx2);font-weight:400;line-height:1.7;letter-spacing:normal}
+body[data-appearance=pulsation] #sub-set .sw2{background:var(--rg-track);box-shadow:inset 0 2px 4px #24112266,0 0 0 1px var(--rg-edge)}
+body[data-appearance=pulsation] #sub-set .sw2.on{background:var(--cor-velvet);box-shadow:inset 0 2px 3px #39061a88,0 0 0 1px var(--rg-metal),0 0 7px #b3133844}
+body[data-appearance=pulsation] #sub-set .sw2::after{background:var(--cor-pearl);box-shadow:0 2px 4px #37082388}
+body[data-appearance=pulsation] #sub-set .f-group :is(input:not([type=color]),textarea,select){border:1px solid var(--rg-edge);border-radius:8px;background:var(--cor-field);color:var(--tx);box-shadow:inset 0 2px 4px var(--line);font-size:max(.9rem,14px);letter-spacing:normal}
+body[data-appearance=pulsation] #sub-set .f-group textarea{line-height:1.8;background-image:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),var(--line) calc(1.8em - 1px) 1.8em);background-origin:content-box;background-attachment:local}
+body[data-appearance=pulsation] #sub-set .f-group :is(input,textarea)::placeholder{color:var(--tx2);opacity:.8}
+body[data-appearance=pulsation] #sub-set .sel select option{color:var(--tx);background:var(--p7-paper)}
+body[data-appearance=pulsation] #sub-set .sel::after{border-color:var(--rg-metal)}
+body[data-appearance=pulsation] #sub-set :is(input:not([type=color]),textarea,select):focus,body[data-appearance=pulsation] #sub-set button:focus-visible{outline:2px solid var(--p7-focus);outline-offset:2px}
+body[data-appearance=pulsation] #sub-set :is(#pset-ava,.gal-slot,.sw){border:1px solid var(--rg-edge);box-shadow:var(--cor-rim)}
+body[data-appearance=pulsation] #sub-set #pset-ava{outline:1px solid var(--rg-metal);outline-offset:3px}
+body[data-appearance=pulsation] #sub-set .sw.on{outline-color:var(--acc)}
+body[data-appearance=pulsation] #sub-set .zone .btn{color:var(--tx);background:var(--rg-sheen);border:1px solid var(--rg-edge);box-shadow:var(--cor-rim);padding:9px 10px;font-size:.84rem;letter-spacing:.03em;margin:0;min-height:38px}
+body[data-appearance=pulsation] #sub-set .sub-foot{padding:6px 2px 0}
+body[data-appearance=pulsation] #sub-set #pset-save{border:1px solid var(--rg-metal);min-height:46px;font:600 1rem/1.2 var(--cor-face);letter-spacing:.18em}
+body[data-appearance=pulsation] #sub-set #pset-save::before,body[data-appearance=pulsation] #sub-set #pset-save::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 14px 2px;background:var(--cor-pearl)}

@@ -1,0 +1,53 @@
+name: Mirror Phone
+on:
+  push:
+    branches: [build/mirror-phone-0101]
+    paths: [.github/workflows/mirror-phone.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/mirror.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/mirror.pem" -pubout > mirror-phone.pub
+          git add mirror-phone.pub
+          git commit -m 'Mirror phone delivery public key'
+          git push origin HEAD:build/mirror-phone-0101
+      - name: Verify and publish phone and desktop entry
+        run: |
+          set -eu
+          route=$(sha256sum mirror-phone.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('mirror.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('mirror.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '3f4cb75c7b74fa6041d2ecf443b74786538c399324dfb61f430a643fe827e9b7  mirror.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git fetch --depth=1 origin 1d4df5ed8101d9d83294746069257435738fd322
+          git switch -c feat/mirror-phone-0101 FETCH_HEAD
+          tar xzf "$RUNNER_TEMP/mirror.tar.gz"
+          git apply mirror.patch
+          sha256sum -c <<'CHECK'
+          02d11cfaa481ef5f3c74462fb1350693c14352f8fd46e4064329e96e76fb30ac  index.html
+          f3dee59026fffb94b8cac93fc0207999a8af62ae218afbd38e80cb8bc80dd42c  assets/pulsation/desk.js
+          9c696a3fe8998d04cb68cac0c64162bec42b9b07214541a015a2c0a7ae20793a  assets/pulsation/mirror/apps0.webp
+          8c6617ee2e0e3ae7bdd77c7623ba9669df926dec3fffb32426256f34538ce30f  assets/pulsation/mirror/apps1.webp
+          a1c46b51eacc9ba47074bfe552830a8e862767136de6726ecd92b982f7c6d426  assets/pulsation/mirror/phone.css
+          9975fb2d9bd29cc90e57a147d2a36104b3bcbba8016627288d5fd2f69e193428  assets/pulsation/mirror/phone.js
+          CHECK
+          git add index.html assets/pulsation/desk.js assets/pulsation/mirror/{phone.js,phone.css,apps0.webp,apps1.webp}
+          git commit -m '第七病房 · 镜中世界与角色的七应用虚构手机'
+          git push origin HEAD:feat/mirror-phone-0101

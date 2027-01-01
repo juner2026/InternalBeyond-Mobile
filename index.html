@@ -44,6 +44,7 @@ html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){back
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=e19c612722bf">
+<link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -25346,9 +25347,10 @@ Globe.prototype.atlasRoutes=function(g,dk){
   g.lineWidth=1.25;g.strokeStyle=dk?'#ff4260':'#a9002a';g.stroke(path);
 };
 Globe.prototype.size=function(){var W=this.el.clientWidth,H=this.el.clientHeight;this.W=W;this.H=H;this.cx=W/2;
-  this.atlas=this.el.id==='mp-globe'&&atlasMode()&&document.body.classList.contains('mp-orbit');
+  this.traceAtlas=this.el.id==='trc-gl'&&atlasMode();
+  this.atlas=this.traceAtlas||(this.el.id==='mp-globe'&&atlasMode()&&document.body.classList.contains('mp-orbit'));
   if(this.atlas){
-    this.cy=H/2;this.base=W*161/420;this.R=this.base*this.k;
+    this.cy=H/2;this.base=this.traceAtlas?Math.min(W,H)*.43:W*161/420;this.R=this.base*(this.traceAtlas?1:this.k);
     var zoom=Math.min(1,this.k);
     if(zoom!==this.frameZoom){this.el.style.setProperty('--atlas-zoom',zoom);this.frameZoom=zoom}
     return;
@@ -25489,7 +25491,15 @@ Globe.prototype.draw=function(){var cv=this.cv;if(!cv||this.el.hidden)return;thi
   if(gl){var fr=g.createRadialGradient(cx,cy,R*0.78,cx,cy,R);fr.addColorStop(0,c(dk?A:WH,0));fr.addColorStop(1,c(dk?A:WH,dk?0.42:0.5));g.fillStyle=fr;g.fillRect(cx-R,cy-R,2*R,2*R);
     g.save();g.translate(cx-R*0.36,cy-R*0.5);g.rotate(-0.5);g.scale(1,0.55);var hg=g.createRadialGradient(0,0,0,0,0,R*0.42);hg.addColorStop(0,c(WH,dk?0.22:0.42));hg.addColorStop(1,c(WH,0));g.fillStyle=hg;g.beginPath();g.arc(0,0,R*0.42,0,TAU);g.fill();g.restore()}
   }
-  if(this.atlas)this.atlasRoutes(g,dk);
+  if(this.traceAtlas){
+    var visits=this.visits||[],trail=new Path2D();
+    for(var j=1;j<Math.min(visits.length,120);j++)self.polyV(trail,arcLL(visits[j-1],visits[j]).map(function(q){return ll2v(q[1],q[0])}));
+    g.lineWidth=1.3;g.strokeStyle=dk?'#ff96aa':'#a51642';g.stroke(trail);
+    if(visits.length){
+      var p=self.pt(visits[0].lat,visits[0].lon);
+      if(p.vis){g.beginPath();g.arc(p.x,p.y,dk?8:6,0,TAU);g.stroke();g.beginPath();g.arc(p.x,p.y,3.3,0,TAU);g.fillStyle=dk?'#f9b6c5':'#9f1c40';g.fill();g.strokeStyle='#fff0e8';g.stroke();}
+    }
+  }else if(this.atlas)this.atlasRoutes(g,dk);
   else {
   var RP=new Path2D(),RS9=new Path2D(),hs9=0;this.lines.forEach(function(L2){if(L2.s)hs9=1;self.polyV(L2.s?RS9:RP,arcLL(L2[0],L2[1]).map(function(q){return ll2v(q[1],q[0])}))});if(hs9){g.strokeStyle=c(A,dk?0.86:0.74);g.lineWidth=1.4;g.setLineDash([]);g.stroke(RS9)}/* v327-p：我的行迹走实线 */g.strokeStyle=c(A,dk?0.78:0.68);g.lineWidth=1.25;g.setLineDash([3.5,4.5]);g.lineDashOffset=-((t*8)%16);g.stroke(RP);/* v327-p：航线调细调淡（原 1.8 宽、5 / 6 虚线、不透明） */g.setLineDash([]);g.lineDashOffset=0;
   }
@@ -26235,10 +26245,10 @@ function jLazy(box,all,byId,shown,card){try{if(JIO)JIO.disconnect();if(JMO)JMO.d
   if(!hasIO){while(shown<all.length)add();return}mo=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting}))add()},{rootMargin:'1200px 0px'});JMO=mo;mo.observe(more)}
 function drawNotes(all){var box=$i('mp-notes');if(!box)return;var c=SEL==='all'?null:cfgOf(SEL),nm=c?cfgName(c):'大家',cn={};all.forEach(function(t){if(t.place.country)cn[t.place.country]=1});
   var plane='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-7-7 18-2.5-7.5z"/><path d="M11.5 14.5L21 4"/></svg>';
-  var h='<header class="mp-jh mp-jh2"><div class="mp-jrow"><div class="mp-jk">Travel notes — 游记</div><div class="mp-jst"><span><b>'+all.length+'</b>篇</span><span><b>'+Object.keys(cn).length+'</b>个国家与地区</span>'+(all.length?('<span>最近 <b>'+esc(fmtDay(all[0].at).slice(5))+'</b></span>'):'')+'</div></div>'
+  var h='<header class="atlas-tab-title"><div class="atlas-kicker">◆ CHAMBRE VII ◆</div><h2>Travel Notes</h2><p>游记 · 未寄出的明信片</p></header><header class="mp-jh mp-jh2"><div class="mp-jrow"><div class="mp-jk">Travel notes — 游记</div><div class="mp-jst"><span><b>'+all.length+'</b>篇</span><span><b>'+Object.keys(cn).length+'</b>个国家与地区</span>'+(all.length?('<span>最近 <b>'+esc(fmtDay(all[0].at).slice(5))+'</b></span>'):'')+'</div></div>'
     +'<button type="button" class="mp-jw" id="mp-nw"><i>'+plane+'</i><span><b>'+(c?esc('让'+wrapN(nm)+'再去一处'):'让 TA 去一处')+'</b><em>写成一篇新的游记，只放在这里，不进聊天</em></span><span class="mp-jwm">'+STAMP+'</span></button>'+sailHtml(c)+'</header>';
-  var nShow=(JN.sel===SEL)?Math.max(JB,Math.min(JN.n,all.length)):JB;JN.sel=SEL;JN.n=nShow;var _jyr=function(){return ''/* 手机端 v836（用户 12-05）：游记列表的年份线也撤掉，卡上日期本来就带年 */};var _jc=function(t,i){var cc=cfgOf(t.fid),nP=photosOf(t).length,d=new Date(t.at),ll=Math.abs(t.place.lat).toFixed(2)+'°'+(t.place.lat>=0?'N':'S')+' '+Math.abs(t.place.lon).toFixed(2)+'°'+(t.place.lon>=0?'E':'W');
-      return _jyr(t,i)+'<article class="mp-jc mp-jcard mp-jcard2" data-trip="'+esc(t.id)+'" data-fid="'+esc(t.fid)+'"><div class="mp-jimg'+(nP?'':' none')+'" data-pho="'+esc(t.id)+'">'+(nP?('<div class="mp-jsw">'+'<i></i>'.repeat(nP)+'</div>'):'')+(nP>1?('<div class="mp-dots">'+'<b></b>'.repeat(nP)+'</div>'):'')+'<span class="mp-jno">'+('0'+(all.length-i)).slice(-2)+'</span><div class="mp-jstamp"><b>'+p2(d.getDate())+'</b><span>'+(d.getMonth()+1)+' 月</span></div><div class="mp-jt"><h4>'+esc(t.title)+'</h4><p>'+esc(t.place.name+(t.place.country?(' · '+t.place.country):''))+'</p></div><div class="mp-jmeta">'+(t.era?('<span>'+esc(eraTxt(t.era))+'</span>'):'')+(t.wx?('<span>'+esc(t.wx)+'</span>'):'')+'<span>'+esc(ll)+'</span><span>'+esc((cc?(cfgName(cc)+((t.with&&t.withName)?(' & '+t.withName):'')+' · '):'')+fmtDay(t.at)+' '+p2(d.getHours())+':'+p2(d.getMinutes()))+'</span></div></div></article>'};h+=all.length?('<div class="mp-jl">'+all.slice(0,nShow).map(_jc).join('')+'</div>'+(all.length>nShow?'<div class="mp-jmore" style="height:1px"></div>':''))
+  var nShow=(JN.sel===SEL)?Math.max(JB,Math.min(JN.n,all.length)):JB;JN.sel=SEL;JN.n=nShow;var _jyr=function(){return ''/* 手机端 v836（用户 12-05）：游记列表的年份线也撤掉，卡上日期本来就带年 */};var _jc=function(t,i){var atlas=atlasMode(),cc=cfgOf(t.fid),nP=photosOf(t).length,d=new Date(t.at),ll=Math.abs(t.place.lat).toFixed(2)+'°'+(t.place.lat>=0?'N':'S')+' '+Math.abs(t.place.lon).toFixed(2)+'°'+(t.place.lon>=0?'E':'W');
+      return _jyr(t,i)+'<article class="mp-jc mp-jcard mp-jcard2'+(atlas?' mp-atlas-card':'')+'" data-trip="'+esc(t.id)+'" data-fid="'+esc(t.fid)+'"><div class="mp-jimg'+(nP?'':' none')+'" data-pho="'+esc(t.id)+'">'+(nP?('<div class="mp-jsw">'+'<i></i>'.repeat(nP)+'</div>'):'')+(nP>1?('<div class="mp-dots">'+'<b></b>'.repeat(nP)+'</div>'):'')+'<span class="mp-jno">'+('0'+(all.length-i)).slice(-2)+'</span>'+(atlas?'</div><div class="mp-atlas-caption">':'')+'<div class="mp-jstamp"><b>'+p2(d.getDate())+'</b><span>'+(d.getMonth()+1)+' 月</span></div><div class="mp-jt"><h4>'+esc(t.title)+'</h4><p>'+esc(t.place.name+(t.place.country?(' · '+t.place.country):''))+'</p></div><div class="mp-jmeta">'+(t.era?('<span>'+esc(eraTxt(t.era))+'</span>'):'')+(t.wx?('<span>'+esc(t.wx)+'</span>'):'')+'<span>'+esc(ll)+'</span><span>'+esc((cc?(cfgName(cc)+((t.with&&t.withName)?(' & '+t.withName):'')+' · '):'')+fmtDay(t.at)+' '+p2(d.getHours())+':'+p2(d.getMinutes()))+'</span></div></div></article>'};h+=all.length?('<div class="mp-jl">'+all.slice(0,nShow).map(_jc).join('')+'</div>'+(all.length>nShow?'<div class="mp-jmore" style="height:1px"></div>':''))
     :('<div class="mp-je"><svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="64" r="38"/><path d="M62 64h76M100 26c15 13 15 63 0 76M100 26c-15 13-15 63 0 76"/><path class="r" d="M18 98 Q70 6 176 34"/><path class="p" d="M168 27l13 7-12 6 3-7z"/></svg><b>这里还是一张白纸</b><span>'+esc('等'+(c?wrapN(nm):' TA ')+'去过第一处，这里会多一张带照片的卡片。')+'</span></div>');
   box.innerHTML=h;var byId={};all.forEach(function(t){byId[t.id]=t});jLazy(box,all,byId,Math.min(nShow,all.length),_jc)}/* v327-p：没有照片的卡铺地球仪 */
 function writeHere(){if(SEL==='all'||SEL==='me'){toast('先在顶栏选一位 TA');var b=$i('mp-tw');if(b)b.click();return}play('map')}
@@ -26255,13 +26265,13 @@ async function toBlog(t){if(t.post){toast('这篇已经存进 Blog 了');return}
   var post={id:'post_'+Date.now()+'_ai',title:String(t.title).slice(0,40),subtitle:'',category:nm,format:'md',locked:false,content:body,created:Date.now(),updated:Date.now(),aiWritten:true,author:cfg.id,authorName:nm,mapTrip:t.id};
   try{await dbPut('posts',post);t.post=post.id;await saveTrips(t.fid,TC[t.fid]);$i('mp-n-blogt').textContent='已在 Blog';toast('存进 Blog 的「'+nm+'」分类了')}catch(e){toast('没存成')}}
 function openSet(){$i('mps-len').value=CFG.len||'m';$i('mps-phn').value=String([1,3,6].indexOf(+CFG.phn)>=0?+CFG.phn:6);$i('mps-gs').value=GSTY[CFG.gstyle]?CFG.gstyle:'frost';$i('mps-geo').value=CFG.geocoder||'osm';$i('mps-key').value=CFG.amapKey||'';geoStat();$i('mps-url').value=CFG.customUrl||'';$i('mps-share').value=CFG.share||'block';openSheet('sheet-map-set')}
-function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
+function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();document.body.classList.toggle('mp-atlas-tabs',TAB!=='map'&&!ROOT.hidden);ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
 function gotoTab(k){try{if(typeof _sec!=='undefined'&&_sec&&typeof showSec==='function'){_sec.map=k;showSec();if(typeof renderDock==='function')renderDock();return}}catch(e){}setTab(k)}
 async function enter(){await loadCfg();try{if(typeof loadCfgs==='function')await loadCfgs()}catch(e){}regTabs();build();mountWho();ROOT.hidden=false;document.body.classList.add('on-map');applySrc();GLOBE.style=GSTY[CFG.gstyle]?CFG.gstyle:'frost';if(!GLOBE.touched){GLOBE.spin=true;GLOBE.spinT0=Date.now()}
   if(!GLOBE._init){GLOBE._init=1;var all=[];for(var i=0;i<(_cfgs||[]).length;i++){var T=await loadTrips(_cfgs[i].id);all=all.concat(T.trips)}all.sort(function(a,b){return a.at-b.at});var l=all[all.length-1];
     if(l)GLOBE.rot={lon:l.place.lon,lat:Math.max(-60,Math.min(60,l.place.lat))};else if(CFG.home)GLOBE.rot={lon:CFG.home.lon,lat:Math.max(-60,Math.min(60,CFG.home.lat))};else if(atlasMode())GLOBE.rot.lon=37}
   setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');setMode(MODE)}
-function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map','mp-orbit')}
+function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map','mp-orbit','mp-atlas-tabs')}
 
 /* ── 聊天里：发送位置 ── */
 function drawLoc(){if(!PEND)return;var L=locText(PEND.R,PEND.lv),g=roundGeo(PEND.p.lat,PEND.p.lon,PEND.lv);$i('mpl-n').textContent=L.name||(g.lat+', '+g.lon);$i('mpl-a').textContent=(L.addr?(L.addr+'　'):'')+'约 '+g.lat+', '+g.lon+(PEND.p.acc?('　误差约 '+Math.round(PEND.p.acc)+' 米'):'');$i('mpl-lv').querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.dataset.v===PEND.lv)})}
@@ -26595,7 +26605,7 @@ function rng(items){var a=items[items.length-1].t,b=items[0].t,A=new Date(a),B=n
   return yy+(A.getMonth()+1)+' 月 '+A.getDate()+' 日 – '+(B.getMonth()+1)+' 月 '+B.getDate()+' 日'}
 
 /* ── 行迹页 ── */
-var SKEL='<div class="trc-gw"><div class="trc-gl" id="trc-gl"><canvas></canvas><div class="mp-marks"></div></div><button type="button" class="trc-gtap" data-a="map" aria-label="在地图上看我的行迹"></button><button type="button" class="trc-gopen mp-g glass" data-a="map">'+IC9.globe+'在地图上看</button><div class="trc-now" id="trc-now"></div></div>'
+var SKEL='<header class="atlas-tab-title"><div class="atlas-kicker">◆ CHAMBRE VII ◆</div><h2>Traces</h2><p>行迹 · 我的航线</p></header><div class="trc-gw"><div class="trc-gl" id="trc-gl"><canvas></canvas><div class="mp-marks"></div></div><button type="button" class="trc-gtap" data-a="map" aria-label="在地图上看我的行迹"></button><button type="button" class="trc-gopen mp-g glass" data-a="map">'+IC9.globe+'在地图上看</button><div class="trc-now" id="trc-now"></div></div>'
   +'<div class="trc-pair" id="trc-pair"></div>'
   +'<div class="trc-acts"><div class="trc-st" id="trc-st"></div><div class="trc-btns"><button type="button" class="trc-pill mp-g glass" data-a="add" aria-label="补一个去过的地方">'+IC9.plus+'<span class="l">补一个去过的地方</span><span class="s">补记</span></button><button type="button" class="trc-pill mp-g glass" data-a="set" aria-label="设置">'+IC9.set+'<span class="t">设置</span></button></div></div>'
   +'<div class="trc-list" id="trc-list"></div>';

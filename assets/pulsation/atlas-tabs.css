@@ -1,0 +1,71 @@
+/* Ward VII · Atlas — Traces and Travel Notes. The map and reader keep their own layouts. */
+.atlas-tab-title{display:none}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading){
+  --at-ink:#40202c;--at-sub:#734651;--at-ac:#8b1939;--at-line:#af738492;
+  --at-paper:#f9e7e0;--at-ground:#faebe4;--at-room:url(atlas/room0.webp);
+  --at-serif:'IB P7 Latin','IB P7 Song','Noto Serif SC',serif;
+}
+body[data-appearance=pulsation].theme-infernal.on-map.mp-atlas-tabs:not(.mp-reading){
+  --at-ink:#fff0e7;--at-sub:#dbc1d0;--at-ac:#f1a5b5;--at-line:#b28ba773;
+  --at-paper:#232239;--at-ground:#121a2e;--at-room:url(atlas/room1.webp);
+}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading) :is(#topbar,#theme-drop){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--at-ac)}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading) #tb-title{visibility:hidden}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading) #top-veil{display:none}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading):not(.ca-dock) #dock{background:var(--at-ground)!important;border-top:3px double var(--at-line)!important;box-shadow:none!important;color:var(--at-sub)}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading):not(.ca-dock) #dock .dock-i.on{color:var(--at-ac)}
+body[data-appearance=pulsation].on-map:not(.mp-reading) #ib-map:is(.tab-traces,.tab-notes){background:linear-gradient(transparent,var(--at-ground) 95%),var(--at-room) center/cover no-repeat;color:var(--at-ink)}
+body[data-appearance=pulsation].on-map:not(.mp-reading) #ib-map :is(#mp-traces,#mp-notes){--tx:var(--at-ink);--tx2:var(--at-sub);--tx3:var(--at-sub);--acc:var(--at-ac);--line:var(--at-line);--glass-line:var(--at-line);padding-inline:clamp(16px,5vw,24px);font-family:var(--at-serif)}
+body[data-appearance=pulsation].on-map:not(.mp-reading) #ib-map .atlas-tab-title{display:block;max-width:640px;text-align:center;margin:0 auto 17px;color:var(--at-ink)}
+.atlas-tab-title .atlas-kicker{display:flex;align-items:center;justify-content:center;gap:10px;font:500 .68rem var(--at-serif);letter-spacing:.22em;color:var(--at-ac)}
+.atlas-kicker::before,.atlas-kicker::after{content:'';height:1px;width:30px;background:var(--at-line)}
+.atlas-tab-title h2{margin:0;font:italic 500 clamp(2.7rem,12vw,4rem)/1.04 var(--at-serif);letter-spacing:-.035em}
+.atlas-tab-title p{margin:5px 0 0;color:var(--at-ac);font-size:.85rem;letter-spacing:.12em}
+/* Traces: a compass around the live miniature globe and an unbroken timeline. */
+body[data-appearance=pulsation] #mp-traces .trc-gw{--at-globe:min(45vw,195px);min-height:var(--at-globe);height:auto;margin-top:0;display:grid;grid-template-columns:var(--at-globe) minmax(0,1fr);grid-template-rows:1fr auto;gap:0 13px;align-items:center;margin-bottom:15px}
+body[data-appearance=pulsation] #mp-traces .trc-gl{position:relative;grid-area:1/1/3/2;inset:auto;aspect-ratio:1;overflow:visible;mask:none;-webkit-mask:none}
+body[data-appearance=pulsation] #mp-traces .trc-gl::after{content:'';position:absolute;inset:2%;border:4px double var(--at-line);border-radius:50%;outline:1px solid var(--at-ac);outline-offset:-8px;pointer-events:none}
+body[data-appearance=pulsation] #mp-traces .trc-gtap{inset:0 auto 0 0;width:var(--at-globe);border-radius:50%;z-index:1}
+body[data-appearance=pulsation] #mp-traces .trc-now{grid-area:1/2;position:relative;inset:auto;display:block;padding:4px 0}
+body[data-appearance=pulsation] #mp-traces .trc-now :is(h2,.cap,.r b){font-family:var(--at-serif);color:var(--at-ink)}
+body[data-appearance=pulsation] #mp-traces .trc-now :is(h2,.pl,.cap,.r span){white-space:normal;overflow:visible;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #mp-traces .trc-now h2{font-size:clamp(1.15rem,5vw,1.65rem)}
+body[data-appearance=pulsation] #mp-traces .trc-now .r{text-align:left;margin-top:8px;color:var(--at-sub)}
+body[data-appearance=pulsation] #mp-traces .trc-now .r b{font-size:1.35rem;color:var(--at-ac)}
+body[data-appearance=pulsation] #mp-traces .trc-now .r span{margin-top:3px}
+body[data-appearance=pulsation] #mp-traces .trc-gopen{grid-area:2/2;position:relative;inset:auto;justify-self:start;min-height:40px;padding:4px 0;background:none;border:0;box-shadow:none;color:var(--at-ac);backdrop-filter:none}
+body[data-appearance=pulsation] #mp-traces .trc-pair{background:transparent;border:0;box-shadow:none;backdrop-filter:none;overflow:visible}
+body[data-appearance=pulsation] #mp-traces .trc-ck{border:4px double var(--at-line);border-radius:5px;background:var(--at-paper);color:var(--at-ink)}
+body[data-appearance=pulsation] #mp-traces .trc-hm{border-bottom:1px solid var(--at-line);padding-inline:3px}
+body[data-appearance=pulsation] #mp-traces :is(.trc-pill,.trc-ib){color:var(--at-ac);border-color:var(--at-line)}
+body[data-appearance=pulsation] #mp-traces .trc-gh{border-bottom:1px solid var(--at-line)}
+body[data-appearance=pulsation] #mp-traces .trc-tl::before{content:'';position:absolute;inset:10px auto 8px 68px;width:1px;background:var(--at-line);pointer-events:none}
+body[data-appearance=pulsation] #mp-traces .trc-dot{background:radial-gradient(circle at 33% 29%,#fff0e7,#ae294d 32%,#62132f 76%);border:1px solid var(--at-ac);box-shadow:0 0 0 2px var(--at-ground)}
+body[data-appearance=pulsation] #mp-traces .trc-ent.me .trc-dot{background:var(--at-ground)}
+body[data-appearance=pulsation] #mp-traces :is(.trc-dd b,.trc-tag){color:var(--at-ac)}
+/* Notes: original photographs on the front; the date, stamp and captions sit on paper. */
+body[data-appearance=pulsation] #mp-notes .mp-jk{display:none}
+body[data-appearance=pulsation] #mp-notes .mp-jrow{margin-bottom:12px;padding:0 0 9px;border-bottom:1px solid var(--at-line)}
+body[data-appearance=pulsation] #mp-notes .mp-jst{color:var(--at-sub)}
+body[data-appearance=pulsation] #mp-notes .mp-jw{border:4px double var(--at-line);border-radius:5px;background:var(--at-paper);color:var(--at-ink);box-shadow:none}
+body[data-appearance=pulsation] #mp-notes .mp-jl{gap:14px}
+body[data-appearance=pulsation] #mp-notes .mp-atlas-card{padding:4px;border:4px double var(--at-line);border-radius:6px;background:var(--at-paper);box-shadow:none;backdrop-filter:none;font-family:var(--at-serif)}
+body[data-appearance=pulsation] #mp-notes .mp-atlas-card .mp-jimg{aspect-ratio:3/1;min-height:100px;border-radius:1px;overflow:hidden}
+body[data-appearance=pulsation] #mp-notes .mp-atlas-card .mp-jimg::after{background:linear-gradient(135deg,#230f2260,transparent 34%);pointer-events:none}
+body[data-appearance=pulsation].theme-infernal #mp-notes .mp-atlas-card .mp-jimg::after{background:radial-gradient(circle at 76% 77%,#fa667ad0 0 1px,#ad15365e 2px,transparent 7px),linear-gradient(165deg,#150d2747,transparent 70%)}
+#mp-notes .mp-atlas-card .mp-dots{top:auto;bottom:8px}
+#mp-notes .mp-atlas-card .mp-jno{top:6px;left:9px;font-size:.9rem;text-shadow:0 1px 4px #2a1227}
+#mp-notes .mp-atlas-caption{position:relative;padding:11px 44px 8px 56px;min-height:65px;border-top:1px solid var(--at-line)}
+#mp-notes .mp-atlas-caption::before{content:'VII';position:absolute;top:12px;right:8px;display:grid;place-items:center;width:26px;height:28px;outline:1px dotted var(--at-ac);outline-offset:2px;border:1px solid var(--at-line);font:.7rem var(--at-serif);color:var(--at-ac)}
+#mp-notes .mp-atlas-caption .mp-jstamp{top:11px;left:0;right:auto;width:48px;height:auto;padding:1px 0 6px;gap:2px;transform:none;border:0;border-radius:0;border-right:1px solid var(--at-line);background:none;color:var(--at-ac)}
+#mp-notes .mp-atlas-caption .mp-jstamp b{font:500 1.4rem/1 var(--at-serif)}
+#mp-notes .mp-atlas-caption .mp-jt{position:static;color:var(--at-ink);max-width:none;overflow-wrap:anywhere}
+#mp-notes .mp-atlas-caption .mp-jt h4{font-family:var(--at-serif);letter-spacing:.015em}
+#mp-notes .mp-atlas-caption .mp-jt p{color:var(--at-sub);opacity:1;margin-top:3px}
+#mp-notes .mp-atlas-caption .mp-jmeta{position:static;max-width:none;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px;text-align:left;margin:7px -36px 0 0}
+#mp-notes .mp-atlas-caption .mp-jmeta span{color:var(--at-sub);text-shadow:none;white-space:normal;overflow-wrap:anywhere}
+body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading) :is(#menu-btn,#mp-tw){color:var(--at-ac)}
+body[data-appearance=pulsation] #mp-traces .trc-pill .t{display:inline}
+body[data-appearance=pulsation] #mp-traces .trc-tl::before{opacity:1}
+body[data-appearance=pulsation] #mp-notes .mp-jw b{font-size:1rem;color:var(--at-ink)}
+body[data-appearance=pulsation] #mp-notes .mp-jw em{color:var(--at-sub)}

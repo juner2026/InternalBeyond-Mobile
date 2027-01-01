@@ -3,9 +3,19 @@
 @@ -44,3 +44,3 @@
  </style>
 -<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=cc92f01a6da9">
- <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=89acfb4c7ab0">
-@@ -10365,6 +10365,5 @@
++<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=ba825d7c9234">
+ <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=788caa807ea4">
+@@ -10270,3 +10270,3 @@
+       var _fail=function(e){try{p.body.innerHTML='<div class="ibap-err">这个 APP 启动失败：'+_e((e&&e.message)||e)+'</div>'}catch(e2){}};
+-      try{var pr=def.mount(p.body,_ctx(def));if(pr&&typeof pr.then==='function')pr.catch(_fail)}catch(e){_fail(e)}
++      try{var pr=def.mount(p.body,_ctx(def));if(id==='cinema')window.IBPulsation?.openingOverlay('cinema',p.root,pr);if(pr&&typeof pr.then==='function')pr.catch(_fail)}catch(e){_fail(e)}
+       return true;
+@@ -10315,3 +10315,3 @@
+   function _storeRefresh(){try{if(_store&&_store.body)_storeBody(_store.body)}catch(e){}}
+-  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);p.root.classList.add('ibap-store');_store={root:p.root,body:p.body};_storeBody(p.body)}catch(e){}}
++  function openStore(){try{if(_store)return;if(_open)close(_open.id);var p=_panel('应用','桌面 APP · 选择性安装，不装即静默',closeStore);p.root.classList.add('ibap-store');_store={root:p.root,body:p.body};var ready=_storeBody(p.body);window.IBPulsation?.openingOverlay('apps',p.root,ready)}catch(e){}}
+   function closeStore(){try{if(_store){_store.root.remove();_store=null}}catch(e){}}
+@@ -10367,6 +10367,5 @@
    const fn=SEC_RENDER[currentPage+':'+k];
 -  if(fn){
 -    const rendered=fn();
@@ -15,26 +25,26 @@
 +  if(currentPage==='memory')window.IBPulsation?.memoryRendered(rendered);
 +  else if(currentPage!=='gallery'&&currentPage!=='map')window.IBPulsation?.waitFor(currentPage,rendered);
    try{bxSearchSync()}catch(e){}/* v76-m r4：搜索胶囊随分区显隐 */
-@@ -10484,2 +10483,3 @@
+@@ -10486,2 +10485,3 @@
    _dkRenderSet();/* v77-m r7：区四 Desk 项目清单 */
 +  window.IBPulsation?.openingOverlay('settings');
    openSub('sub-set');
-@@ -21758,3 +21758,3 @@
+@@ -21760,3 +21760,3 @@
  }
 -(function(){const og=SEC_RENDER['api:global'];SEC_RENDER['api:global']=function(){if(og)og();ahRefresh()}})();
 +(function(){const og=SEC_RENDER['api:global'];SEC_RENDER['api:global']=function(){const rendered=og?.();ahRefresh();return rendered}})();
  $('ah-clear').addEventListener('click',async()=>{
-@@ -25106,3 +25106,3 @@
+@@ -25108,3 +25108,3 @@
  Object.assign(SEC_RENDER,{
 -  'data:io':function(){ahRefresh();renderChatMgr()},
 +  'data:io':function(){return Promise.all([ahRefresh(),renderChatMgr()])},
    'data:tk':renderTkM
-@@ -27386,3 +27386,3 @@
+@@ -27388,3 +27388,3 @@
  function atlasLayout(){document.body.classList.toggle('mp-orbit',atlasMode()&&MODE==='globe'&&TAB==='map'&&!!ROOT&&!ROOT.hidden)}
 -function setMode(m){MODE=m==='flat'?'flat':'globe';atlasLayout();$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}refresh()}
 +function setMode(m){MODE=m==='flat'?'flat':'globe';atlasLayout();$i('mp-view').hidden=MODE!=='flat';$i('mp-globe').hidden=MODE!=='globe';$i('mp-src').hidden=MODE!=='flat';$i('mp-attr').hidden=MODE!=='flat';$i('mp-vt').innerHTML=MODE==='globe'?ICO.flat:ICO.globe;hidePop();if(MODE==='flat'){try{GLOBE.release()}catch(e){}VIEW.render()}else{GLOBE.draw();GLOBE.kick()}return refresh()}
  function goTo(lat,lon,z,k){if(z&&z>=3){if(MODE!=='flat')setMode('flat');VIEW.flyTo(lat,lon,z)}else{GLOBE.rot={lon:lon,lat:Math.max(-80,Math.min(80,lat))};GLOBE.k=Math.max(KMIN,Math.min(KMAX,k!=null?k:GLOBE.k));GLOBE.spin=false;if(MODE!=='globe')setMode('globe');else GLOBE.draw()}}
-@@ -27475,8 +27475,8 @@
+@@ -27477,8 +27477,8 @@
  function openSet(){$i('mps-len').value=CFG.len||'m';$i('mps-phn').value=String([1,3,6].indexOf(+CFG.phn)>=0?+CFG.phn:6);$i('mps-gs').value=GSTY[CFG.gstyle]?CFG.gstyle:'frost';$i('mps-geo').value=CFG.geocoder||'osm';$i('mps-key').value=CFG.amapKey||'';geoStat();$i('mps-url').value=CFG.customUrl||'';$i('mps-share').value=CFG.share||'block';openSheet('sheet-map-set')}
 -function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();document.body.classList.toggle('mp-atlas-tabs',TAB!=='map'&&!ROOT.hidden);ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}try{if(window._ibTrc){if(TAB==='traces')_ibTrc.show();else _ibTrc.hide()}}catch(e){}refresh()}}
 +function setTab(k){if(NOTE)try{closeNote()}catch(e){}TAB=(k==='notes'||k==='traces')?k:'map';if(!ROOT)return;atlasLayout();document.body.classList.toggle('mp-atlas-tabs',TAB!=='map'&&!ROOT.hidden);ROOT.classList.toggle('tab-notes',TAB==='notes');ROOT.classList.toggle('tab-traces',TAB==='traces');document.body.classList.toggle('mp-trc',TAB==='traces'&&!ROOT.hidden);$i('mp-notes').hidden=TAB!=='notes';var _tp9=$i('mp-traces');if(_tp9)_tp9.hidden=TAB!=='traces';hidePop();if(!ROOT.hidden){if(TAB==='map'){if(MODE==='flat')VIEW.render();else{GLOBE.draw();GLOBE.kick()}}else{try{GLOBE.release()}catch(e){}}var traces;try{if(window._ibTrc){if(TAB==='traces')traces=_ibTrc.show();else _ibTrc.hide()}}catch(e){}return Promise.all([traces,refresh()])}}
@@ -46,26 +56,26 @@
 -  setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');setMode(MODE)}
 +  if(ROOT.hidden)return;var rendered=setTab((typeof _sec!=='undefined'&&_sec&&_sec.map)||'map');return Promise.all([rendered,setMode(MODE)])}
  function leave(){if(!ROOT||ROOT.hidden)return;ROOT.hidden=true;try{window._ibTrc&&_ibTrc.hide()}catch(e){}document.body.classList.remove('mp-trc');try{GLOBE&&GLOBE.release()}catch(e){}closeNote();hidePop();$i('mp-twl').hidden=true;$i('mp-pick').hidden=true;PICK=null;document.body.classList.remove('on-map','mp-orbit','mp-atlas-tabs')}
-@@ -27541,3 +27541,3 @@
+@@ -27543,3 +27543,3 @@
  /* ── 接进页面跳转、底栏分区、发送、附件条、社交圈定位 ── */
 -try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='map')enter().catch(function(e){try{console.error('[IBMap]',e)}catch(x){}});else leave()}catch(e){}return r}}}catch(e){}
 +try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='map'){var ready=enter();window.IBPulsation?.waitFor('map',ready);ready.catch(function(e){try{console.error('[IBMap]',e)}catch(x){}})}else leave()}catch(e){}return r}}}catch(e){}
  function regTabs(){try{IC.mapg='<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>';IC.mapn='<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6"/>';IC.mapt='<path d="M3.5 19.5c2.6-.6 4.2-2.7 6.6-3.6 2.2-.8 4.3.4 6.4-1.4" stroke-dasharray="1.4 2.6"/><path d="M17.2 3.6a3.3 3.3 0 0 1 3.3 3.3c0 2.5-3.3 5.5-3.3 5.5s-3.3-3-3.3-5.5a3.3 3.3 0 0 1 3.3-3.3z"/><circle cx="17.2" cy="6.9" r="1"/><circle cx="3.6" cy="19.4" r="1.3"/>'}catch(e){}try{DOCKS.map=[{k:'map',t:'地图',i:'mapg'},{k:'traces',t:'行迹',i:'mapt'},{k:'notes',t:'游记',i:'mapn'}]}catch(e){}try{SEC_RENDER['map:map']=function(){setTab('map')};SEC_RENDER['map:traces']=function(){setTab('traces')};SEC_RENDER['map:notes']=function(){setTab('notes')}}catch(e){}
-@@ -27853,3 +27853,3 @@
+@@ -27855,3 +27855,3 @@
  function toMap(){try{M().setSel('me');M().gotoTab('map')}catch(e){}}
 -function show(){SHOWN=true;render().catch(function(e){try{console.error('[IBTrc]',e)}catch(x){}})}
 +function show(){SHOWN=true;return render().catch(function(e){try{console.error('[IBTrc]',e)}catch(x){}})}
  function hide(){SHOWN=false;if(HERO){try{HERO.release()}catch(e){}}}
-@@ -40666,2 +40666,3 @@
+@@ -40668,2 +40668,3 @@
    var PV2=PV.split('</div></div>').slice(2,4).join('</div></div>')+'</div></div>';/* 方案库小样只用后两句：我方一条、TA 一条 */
 +  window.IBPulsation?.openingOverlay('bubblelab');
    var ov=document.createElement('div');ov.id='ib-bl-ov';
-@@ -43851,3 +43852,3 @@
+@@ -43853,3 +43854,3 @@
      var u=URL.createObjectURL(b);S.full.push({id:it.id,u:u});while(S.full.length>5){var x=S.full.shift();try{URL.revokeObjectURL(x.u)}catch(e){}}
 -    var sw=function(){var el=slides.get(it.id);if(el){var im=el.querySelector('img');if(im&&im.getAttribute('src')!==u)im.src=u}};var pre=new Image();pre.src=u;(pre.decode?pre.decode():Promise.resolve()).then(sw,sw)},function(){delete fullP[it.id]})}
 +    var sw=function(){var el=slides.get(it.id);if(el){var im=el.querySelector('img');if(im&&im.getAttribute('src')!==u)im.src=u}};var pre=new Image();pre.src=u;return (pre.decode?pre.decode():Promise.resolve()).then(sw,sw)},function(){delete fullP[it.id]})}
  function dropUrls(){Object.keys(S.th).forEach(function(k){try{URL.revokeObjectURL(S.th[k])}catch(e){}});S.th={};S.full.forEach(function(x){try{URL.revokeObjectURL(x.u)}catch(e){}});S.full=[]}
-@@ -43953,3 +43954,7 @@
+@@ -43955,3 +43956,7 @@
    if(S.items.length){try{relist();renderAll();setTab(S.tab,true,true)}catch(e){}}
 -  var pm9=memMap();await who();await load();try{S.memMap=await pm9}catch(e){}if(!OPEN)return;renderAll();setTab(S.tab,true,true);syncIdx()}/* v589：三样并行读 */
 +  var pm9=memMap();await who();await load();try{S.memMap=await pm9}catch(e){}if(!OPEN)return;renderAll();setTab(S.tab,true,true);syncIdx();
@@ -74,25 +84,27 @@
 +    if(OPEN&&S.tab==='pv')await Promise.all(Object.values(fullP));
 +  }}/* v589：三样并行读 */
  function leave(){if(!OPEN)return;commitUndo();OPEN=false;if(cmS)closeCM(true);var ul=L('gl-twl');if(ul)ul.hidden=true;if(S.selMode)setSel(false);
-@@ -44249,3 +44254,3 @@
+@@ -44251,3 +44256,3 @@
  try{var _pg=document.getElementById('page-gallery');if(_pg&&!_pg.firstElementChild)_pg.innerHTML='<div class="psec on" id="sec-gallery-pv"></div><div class="psec" id="sec-gallery-tl"></div><div class="psec" id="sec-gallery-al"></div>'}catch(e){}
 -try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='gallery')enter().catch(function(e){try{console.error('[Gallery]',e)}catch(x){}});else leave()}catch(e){}return r}}}catch(e){}
 +try{if(typeof navTo==='function'){var _nav0=navTo;navTo=function(p){var r=_nav0.apply(this,arguments);try{if(p==='gallery'){var ready=enter();window.IBPulsation?.waitFor('gallery',ready);ready.catch(function(e){try{console.error('[Gallery]',e)}catch(x){}})}else leave()}catch(e){}return r}}}catch(e){}
  
-@@ -44913,3 +44918,3 @@
+@@ -44915,3 +44920,3 @@
    try{if(typeof _uiApply==='function'){var _o=_uiApply;_uiApply=async function(){var r=await _o.apply(this,arguments);try{apply()}catch(e){}return r}}}catch(e){}
 -  try{if(typeof SEC_RENDER!=='undefined'&&SEC_RENDER){var o9=SEC_RENDER['visual:main'];SEC_RENDER['visual:main']=function(){try{if(o9)o9.apply(this,arguments)}catch(e){}apply()}}}catch(e){}
 +  try{if(typeof SEC_RENDER!=='undefined'&&SEC_RENDER){var o9=SEC_RENDER['visual:main'];SEC_RENDER['visual:main']=function(){var rendered;try{if(o9)rendered=o9.apply(this,arguments)}catch(e){}apply();return rendered}}}catch(e){}
    var sw=document.getElementById('ui-reduce');if(sw)sw.addEventListener('click',function(){setTimeout(apply,60)})})()}
 --- a/assets/pulsation/desk.js
 +++ b/assets/pulsation/desk.js
-@@ -29,3 +29,21 @@
+@@ -29,3 +29,23 @@
    }
 +  // Load the matching originals for the whole module, including its tabs.
 +  const moduleNames = {gallery:'雨后显影室', map:'远行观测室', api:'模型配置', data:'档案室', guide:'压花手册',
 +    visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
 +  const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
    const pageArt = {
++    apps: [0,1].map(n => [`loge/cabinet${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
++    cinema: [0,1].map(n => [`loge/cinema${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
 +    gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
 +    map: plates('atlas','room','heading','frame','post','rail','surface'),
 +    settings: plates('reglages','calendar','space','desk'),
@@ -108,31 +120,37 @@
 +      ...['plus','script','rounds','lens','board','branch'].map(name => `workbench/${name}.webp`)
 +    ]),
      chat: [
-@@ -194,3 +212,7 @@
+@@ -194,3 +214,7 @@
    };
 -  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
 +  for(const page of ['api','settings','visual','diy','icode','bubblelab']){
 +    pageArt[page].forEach((paths,n) => paths.push(`linen${n}.webp`));
 +  }
-+  const pageNames = {...moduleNames, settings:'设置', bubblelab:'气泡实验室',
++  const pageNames = {...moduleNames, apps:'应用柜', cinema:'观影室', settings:'设置', bubblelab:'气泡实验室',
 +    blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
    let entry;
-@@ -205,3 +227,5 @@
+@@ -205,3 +229,7 @@
      closeEntry();
 -    if(load.page === 'treasures') byId('fav-back')?.click();
-+    if(load.page === 'bubblelab') byId('bl-close')?.click();
++    if(load.page === 'apps') IBApps.closeStore();
++    else if(load.page === 'cinema') IBApps.close('cinema');
++    else if(load.page === 'bubblelab') byId('bl-close')?.click();
 +    else if(load.page === 'settings') closeSub('sub-set');
 +    else if(load.page === 'treasures') byId('fav-back')?.click();
      else if(load.page === 'music') byId('music-app').classList.remove('open');
-@@ -222,2 +246,15 @@
+@@ -222,2 +250,19 @@
    }
-+  function openingOverlay(page){
++  function openingOverlay(page, panel, rendered){
 +    if(!host) return;
 +    closeEntry();
 +    startEntry(page);
++    if(panel){
++      entry.panel = panel;
++      waitFor(page, rendered);
++    }
 +  }
 +  function waitFor(page, rendered){
-+    if(entry?.page !== page || !moduleNames[page]) return;
++    if(entry?.page !== page || !(entry.panel || moduleNames[page])) return;
 +    const task = entry.render = Promise.resolve(rendered);
 +    task.catch(error => {
 +      console.error('[Pulsation]', page, error);
@@ -140,25 +158,26 @@
 +    });
 +  }
    function startEntry(page){
-@@ -225,2 +262,3 @@
+@@ -225,2 +270,3 @@
      veil.id = 'ib-p7-wait';
-+    if(page === 'bubblelab') veil.style.zIndex = '4601';
++    if(['bubblelab','apps','cinema'].includes(page)) veil.style.zIndex = '4601';
      veil.setAttribute('role','status');
-@@ -351,2 +389,5 @@
+@@ -351,2 +397,6 @@
    function contentReady(load){
++    if(load.panel) return load.panel.isConnected;
 +    if(moduleNames[load.page]) return !!load.render;
 +    if(load.page === 'settings') return byId('sub-set').classList.contains('open');
 +    if(load.page === 'bubblelab') return byId('blx-lab')?.firstElementChild;
      if(load.page === 'chat') return chatList().firstElementChild || (_sec.chat === 'list' && byId('group-list').querySelector('.li'));
-@@ -369,2 +410,15 @@
+@@ -369,2 +419,15 @@
      const media = [];
 +    if(load.render){
 +      try{await load.render;}catch{return;} // waitFor handles the failure
 +      if(entry !== load) return;
 +    }
-+    if(moduleNames[load.page] || load.page === 'settings' || load.page === 'bubblelab'){
-+      const view = load.page === 'gallery' ? byId('ib-gal').shadowRoot :
-+        byId(({map:'ib-map',settings:'sub-set',bubblelab:'ib-bl-ov'})[load.page] || 'page-'+load.page);
++    if(load.panel || moduleNames[load.page] || load.page === 'settings' || load.page === 'bubblelab'){
++      const view = load.panel || (load.page === 'gallery' ? byId('ib-gal').shadowRoot :
++        byId(({map:'ib-map',settings:'sub-set',bubblelab:'ib-bl-ov'})[load.page] || 'page-'+load.page));
 +      body.getBoundingClientRect();
 +      for(const img of view.querySelectorAll('img[src]')){
 +        const box = img.getBoundingClientRect();
@@ -166,29 +185,31 @@
 +      }
 +    }
      if(load.page === 'music'){
-@@ -426,3 +480,6 @@
+@@ -426,3 +489,6 @@
    let mailbox;
 +  let previousPage;
    function pageChanged(){
 +    const entering = previousPage !== currentPage;
 +    previousPage = currentPage;
      const themed = body.dataset.appearance === 'pulsation';
-@@ -452,3 +509,4 @@
+@@ -452,3 +518,4 @@
      }
 -    if(enteringChat || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
 +    if(themed && entering && moduleNames[currentPage]) startEntry(currentPage);
 +    else if(enteringChat || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
      if(show && !mailbox) renderLetters();
-@@ -496,2 +554,3 @@
+@@ -496,2 +563,4 @@
        startEntry(load.page);
++      entry.panel = load.panel;
 +      entry.render = load.render;
        entry.shelf = load.shelf;
-@@ -587,2 +646,4 @@
+@@ -587,2 +656,5 @@
      if(entry?.page === 'treasures' && !byId('fav-ov')) closeEntry();
++    if(entry?.panel && !entry.panel.isConnected) closeEntry();
 +    if(entry?.page === 'bubblelab' && !byId('ib-bl-ov')) closeEntry();
 +    if(entry?.page === 'settings' && !byId('sub-set').classList.contains('open')) closeEntry();
      if(entry) revealEntry(entry);
-@@ -836,3 +897,3 @@
+@@ -836,3 +908,3 @@
    byId('memoirs-theme').onclick = () => byId('theme-drop').click();
 -  window.IBPulsation={boot,openingTreasures,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
 +  window.IBPulsation={boot,openingOverlay,waitFor,openingTreasures,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};

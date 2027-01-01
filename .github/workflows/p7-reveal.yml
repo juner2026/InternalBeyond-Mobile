@@ -10,17 +10,22 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
       - run: |
           set -eu
-          test "$(git rev-parse HEAD^)" = b1ce00cee92dbb1b6cdfa5573d0d21b954a41eb2
           cp p7-entry.diff "$RUNNER_TEMP/entry.diff"
-          git checkout --detach HEAD^
+          base=860b1ae5d0db2f1839b3fd06d63af6b03ea6764d
+          task=4b25c826d1cf2f8f032f39df282a126978875c27
+          git fetch --depth=3 origin refs/heads/main refs/heads/fix/p7-more-entries
+          git checkout --detach "$task"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-commit "$base" || test "$(git diff --name-only --diff-filter=U)" = index.html
+          git restore --source="$base" --staged --worktree index.html assets/pulsation/desk.js
+          git diff --exit-code --cached "$base"
           git apply "$RUNNER_TEMP/entry.diff"
-          echo '288aad6d4f711011a9f138c4c237c248e199f58b7f3453f83cbf0569ee66dcdd  index.html' | sha256sum -c -
-          echo 'cc92f01a6da9523c9c3157cde8543f47f021ed710339637b8188624cf84cab52  assets/pulsation/desk.js' | sha256sum -c -
+          echo 'da771fadbb0025190271c8d6e4428bb45f1cc3d42f85ef299546b7ee07d7a75b  index.html' | sha256sum -c -
+          echo 'ba825d7c9234591d5b21ebf4b00f41a3410b4a9250f502adf95a3741e15d4c32  assets/pulsation/desk.js' | sha256sum -c -
           node --check assets/pulsation/desk.js
           git add index.html assets/pulsation/desk.js
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '第七病房：十个新装帧入口等原图和首屏就绪后整体揭开'
+          git commit -m '合入主线应用柜与观影室装帧，保留样式版本并接入首屏加载'
           git push origin HEAD:refs/heads/fix/p7-more-entries

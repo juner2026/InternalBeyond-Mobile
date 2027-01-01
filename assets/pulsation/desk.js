@@ -32,6 +32,8 @@
     visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
   const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
   const pageArt = {
+    apps: [0,1].map(n => [`loge/cabinet${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
+    cinema: [0,1].map(n => [`loge/cinema${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
     map: plates('atlas','room','heading','frame','post','rail','surface'),
     settings: plates('reglages','calendar','space','desk'),
@@ -213,7 +215,7 @@
   for(const page of ['api','settings','visual','diy','icode','bubblelab']){
     pageArt[page].forEach((paths,n) => paths.push(`linen${n}.webp`));
   }
-  const pageNames = {...moduleNames, settings:'设置', bubblelab:'气泡实验室',
+  const pageNames = {...moduleNames, apps:'应用柜', cinema:'观影室', settings:'设置', bubblelab:'气泡实验室',
     blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
   let entry;
   function closeEntry(){
@@ -225,7 +227,9 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    if(load.page === 'bubblelab') byId('bl-close')?.click();
+    if(load.page === 'apps') IBApps.closeStore();
+    else if(load.page === 'cinema') IBApps.close('cinema');
+    else if(load.page === 'bubblelab') byId('bl-close')?.click();
     else if(load.page === 'settings') closeSub('sub-set');
     else if(load.page === 'treasures') byId('fav-back')?.click();
     else if(load.page === 'music') byId('music-app').classList.remove('open');
@@ -244,13 +248,17 @@
       body.style.setProperty('--j-' + layer, `url("${url}")`);
     }
   }
-  function openingOverlay(page){
+  function openingOverlay(page, panel, rendered){
     if(!host) return;
     closeEntry();
     startEntry(page);
+    if(panel){
+      entry.panel = panel;
+      waitFor(page, rendered);
+    }
   }
   function waitFor(page, rendered){
-    if(entry?.page !== page || !moduleNames[page]) return;
+    if(entry?.page !== page || !(entry.panel || moduleNames[page])) return;
     const task = entry.render = Promise.resolve(rendered);
     task.catch(error => {
       console.error('[Pulsation]', page, error);
@@ -260,7 +268,7 @@
   function startEntry(page){
     const veil = d.createElement('div');
     veil.id = 'ib-p7-wait';
-    if(page === 'bubblelab') veil.style.zIndex = '4601';
+    if(['bubblelab','apps','cinema'].includes(page)) veil.style.zIndex = '4601';
     veil.setAttribute('role','status');
     veil.innerHTML = `<span>CHAMBRE VII</span>
       <svg aria-hidden="true" viewBox="0 0 160 30"><path d="M1 15H54L61 10L68 21L74 15H79L84 2L90 28L96 15H159"/></svg>
@@ -387,6 +395,7 @@
     return byId({list:'friend-list', grp:'group-list', arch:'arch-list'}[_sec.chat]);
   }
   function contentReady(load){
+    if(load.panel) return load.panel.isConnected;
     if(moduleNames[load.page]) return !!load.render;
     if(load.page === 'settings') return byId('sub-set').classList.contains('open');
     if(load.page === 'bubblelab') return byId('blx-lab')?.firstElementChild;
@@ -412,9 +421,9 @@
       try{await load.render;}catch{return;} // waitFor handles the failure
       if(entry !== load) return;
     }
-    if(moduleNames[load.page] || load.page === 'settings' || load.page === 'bubblelab'){
-      const view = load.page === 'gallery' ? byId('ib-gal').shadowRoot :
-        byId(({map:'ib-map',settings:'sub-set',bubblelab:'ib-bl-ov'})[load.page] || 'page-'+load.page);
+    if(load.panel || moduleNames[load.page] || load.page === 'settings' || load.page === 'bubblelab'){
+      const view = load.panel || (load.page === 'gallery' ? byId('ib-gal').shadowRoot :
+        byId(({map:'ib-map',settings:'sub-set',bubblelab:'ib-bl-ov'})[load.page] || 'page-'+load.page));
       body.getBoundingClientRect();
       for(const img of view.querySelectorAll('img[src]')){
         const box = img.getBoundingClientRect();
@@ -552,6 +561,7 @@
       const load = entry;
       closeEntry();
       startEntry(load.page);
+      entry.panel = load.panel;
       entry.render = load.render;
       entry.shelf = load.shelf;
       entry.posts = load.posts;
@@ -644,6 +654,7 @@
       if(entry?.page === 'music') closeEntry();
     }
     if(entry?.page === 'treasures' && !byId('fav-ov')) closeEntry();
+    if(entry?.panel && !entry.panel.isConnected) closeEntry();
     if(entry?.page === 'bubblelab' && !byId('ib-bl-ov')) closeEntry();
     if(entry?.page === 'settings' && !byId('sub-set').classList.contains('open')) closeEntry();
     if(entry) revealEntry(entry);

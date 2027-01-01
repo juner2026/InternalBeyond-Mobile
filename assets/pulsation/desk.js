@@ -27,7 +27,25 @@
     for(const key of ['ink','letter','dim']) shell.style.setProperty('--'+key,ui.txColor?'var(--tx)':'');
     shell.style.setProperty('--rose',ui.accColor||ui.tone?'var(--acc)':'');
   }
+  // Load the matching originals for the whole module, including its tabs.
+  const moduleNames = {gallery:'雨后显影室', map:'远行观测室', api:'模型配置', data:'档案室', guide:'压花手册',
+    visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
+  const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
   const pageArt = {
+    gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
+    map: plates('atlas','room','heading','frame','post','rail','surface'),
+    settings: plates('reglages','calendar','space','desk'),
+    visual: plates('prisme','main','text','chat','desk'),
+    diy: plates('prisme','mcp','pay','tool'),
+    data: [['linen0.webp'],['linen1.webp']],
+    guide: [0,1].map(n => [`codex/folio${n}.webp`,`guide${n}.webp`,`linen${n}.webp`]),
+    api: plates('cor','dial','heart').map(paths => [...paths,'cor/seals.svg']),
+    bubblelab: [0,1].map(n => [`bubble/elixir${n}.webp`,`flask${n}.webp`,`ampoules${n}.webp`]),
+    icode: plates('workbench','hero','chip','letter','archive','ruby').map((paths,n) => [
+      ...paths, n ? 'workbench/sun.webp' : 'workbench/moon.webp',
+      n ? 'workbench/blue1.webp' : 'workbench/pearl0.webp',
+      ...['plus','script','rounds','lens','board','branch'].map(name => `workbench/${name}.webp`)
+    ]),
     chat: [
       [
         "whispers/wall0.webp?v=e80970a0249c",
@@ -192,7 +210,11 @@
       ]
     ]
   };
-  const pageNames = {blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
+  for(const page of ['api','settings','visual','diy','icode','bubblelab']){
+    pageArt[page].forEach((paths,n) => paths.push(`linen${n}.webp`));
+  }
+  const pageNames = {...moduleNames, settings:'设置', bubblelab:'气泡实验室',
+    blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
   let entry;
   function closeEntry(){
     if(!entry) return;
@@ -203,7 +225,9 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    if(load.page === 'treasures') byId('fav-back')?.click();
+    if(load.page === 'bubblelab') byId('bl-close')?.click();
+    else if(load.page === 'settings') closeSub('sub-set');
+    else if(load.page === 'treasures') byId('fav-back')?.click();
     else if(load.page === 'music') byId('music-app').classList.remove('open');
     else if(load.page === 'calendar') byId('ca-back').click();
     else {
@@ -220,9 +244,23 @@
       body.style.setProperty('--j-' + layer, `url("${url}")`);
     }
   }
+  function openingOverlay(page){
+    if(!host) return;
+    closeEntry();
+    startEntry(page);
+  }
+  function waitFor(page, rendered){
+    if(entry?.page !== page || !moduleNames[page]) return;
+    const task = entry.render = Promise.resolve(rendered);
+    task.catch(error => {
+      console.error('[Pulsation]', page, error);
+      if(entry?.render === task) failEntry(entry);
+    });
+  }
   function startEntry(page){
     const veil = d.createElement('div');
     veil.id = 'ib-p7-wait';
+    if(page === 'bubblelab') veil.style.zIndex = '4601';
     veil.setAttribute('role','status');
     veil.innerHTML = `<span>CHAMBRE VII</span>
       <svg aria-hidden="true" viewBox="0 0 160 30"><path d="M1 15H54L61 10L68 21L74 15H79L84 2L90 28L96 15H159"/></svg>
@@ -349,6 +387,9 @@
     return byId({list:'friend-list', grp:'group-list', arch:'arch-list'}[_sec.chat]);
   }
   function contentReady(load){
+    if(moduleNames[load.page]) return !!load.render;
+    if(load.page === 'settings') return byId('sub-set').classList.contains('open');
+    if(load.page === 'bubblelab') return byId('blx-lab')?.firstElementChild;
     if(load.page === 'chat') return chatList().firstElementChild || (_sec.chat === 'list' && byId('group-list').querySelector('.li'));
     if(load.page === 'treasures') return byId('fav-card')?.firstElementChild;
     if(load.page === 'music') return musicRender?.duo;
@@ -367,6 +408,19 @@
     if(!load.decoded || load.painting || !contentReady(load)) return;
     load.painting = true;
     const media = [];
+    if(load.render){
+      try{await load.render;}catch{return;} // waitFor handles the failure
+      if(entry !== load) return;
+    }
+    if(moduleNames[load.page] || load.page === 'settings' || load.page === 'bubblelab'){
+      const view = load.page === 'gallery' ? byId('ib-gal').shadowRoot :
+        byId(({map:'ib-map',settings:'sub-set',bubblelab:'ib-bl-ov'})[load.page] || 'page-'+load.page);
+      body.getBoundingClientRect();
+      for(const img of view.querySelectorAll('img[src]')){
+        const box = img.getBoundingClientRect();
+        if(box.width && box.height && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth) media.push(img);
+      }
+    }
     if(load.page === 'music'){
       try{await musicRender.duo;}catch(error){console.warn('[Pulsation] Together', error);}
       if(entry !== load) return;
@@ -424,7 +478,10 @@
   }
   const loadMailbox = () => import('./lettres/mailbox.js?v=a4030eb165f3');
   let mailbox;
+  let previousPage;
   function pageChanged(){
+    const entering = previousPage !== currentPage;
+    previousPage = currentPage;
     const themed = body.dataset.appearance === 'pulsation';
     const feed = themed && currentPage === 'beyond' && !!window.IBVisavis;
     body.classList.toggle('on-visavis',feed);
@@ -450,7 +507,8 @@
       d.querySelector('#p7-whispers-end span').textContent = signoff;
       if(enteringChat) chatList().replaceChildren();
     }
-    if(enteringChat || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
+    if(themed && entering && moduleNames[currentPage]) startEntry(currentPage);
+    else if(enteringChat || memoirs || show || feed || (themed && currentPage === 'blog' && _sec.blog === 'list')) startEntry(currentPage);
     if(show && !mailbox) renderLetters();
     if(!show && mailbox){mailbox.destroy(); mailbox=null;}
   }
@@ -494,6 +552,7 @@
       const load = entry;
       closeEntry();
       startEntry(load.page);
+      entry.render = load.render;
       entry.shelf = load.shelf;
       entry.posts = load.posts;
     }else if(currentPage === 'blog') journalArt();
@@ -585,6 +644,8 @@
       if(entry?.page === 'music') closeEntry();
     }
     if(entry?.page === 'treasures' && !byId('fav-ov')) closeEntry();
+    if(entry?.page === 'bubblelab' && !byId('ib-bl-ov')) closeEntry();
+    if(entry?.page === 'settings' && !byId('sub-set').classList.contains('open')) closeEntry();
     if(entry) revealEntry(entry);
     host.inert = !desk || d.hidden || !!d.querySelector(covers);
     shell.classList.toggle('paused',!active());
@@ -834,7 +895,7 @@ img:not([src]){visibility:hidden}
   }
   byId('memoirs-home').onclick = () => {_sec.profile='cal';navTo('profile');};
   byId('memoirs-theme').onclick = () => byId('theme-drop').click();
-  window.IBPulsation={boot,openingTreasures,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
+  window.IBPulsation={boot,openingOverlay,waitFor,openingTreasures,openingMusic,openPlanner,closePlanner,themeChanged,pageChanged,memoryRendered,renderLetters,backOverlay,backToDesk};
   boot();
   if(!booted && window._ibBootDone){delete root.dataset.appearance;restoreStatus();status.textContent='IB 未完成启动，暂不能启用第七病房。';}
 })();

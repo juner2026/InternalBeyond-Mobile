@@ -13,7 +13,7 @@
   const axes = [[[422,89],[380,186],[226,120],[217,246],[208,372],[336,353],[306,475],[276,597],[52,563],[88,715],[105,774],[236,759],[234,911]],[[422,89],[372,159],[240,103],[134,141],[-3,176],[-10,345],[110,379],[207,409],[300,362],[270,486],[241,604],[77,530],[94,673],[105,763],[236,759],[234,911]],[[422,89],[393,195],[306,208],[207,259],[96,316],[103,449],[228,493],[309,522],[270,599],[175,622],[69,648],[63,713],[79,739],[161,759],[236,759],[234,911]]];
   const covers = '#lockscr:not(.lk-out),#lk-preveil:not(.off),#ib-splash:not(.leaving):not(.done),#drawer.open,#conv.open,.sub.open,.sheet.open,#dlg-scrim.show,#music-app.open,#cal-app.open,#mu-stack.open,#fav-ov:not([hidden]),.ibap-ov,#ib-bl-ov,#ib-sx-ov,dialog[open]';
   const pages = {guide:'guide',memory:'memory',blog:'blog',chat:'chat',letters:'letters',gallery:'gallery',voice:'chat',circle:'beyond',map:'map',visual:'visual',api:'api',icode:'icode',data:'data',plugins:'diy'};
-  const icons = {calendar:'calendar',favorites:'fav',music:'player',bubblelab:'x:bubblelab',sbxlab:'x:sbxlab',see:'see'};
+  const icons = {calendar:'calendar',favorites:'fav',music:'player',bubblelab:'x:bubblelab',sbxlab:'x:sbxlab'};
   let host, shadow, shell, scene, tables, fields, tab, ports, paths, page = 0;
   let clockId, frame, resize, observation, paintFrame, press, hold, suppressClick, origin, ownedOverlay, panelAnchor;
   let enabling = false, booted = false, engaged = false;
@@ -683,6 +683,7 @@
     let targetPage = pages[key], node = icons[key]&&icon(icons[key]);
     if(key==='voice' || key==='chat') _sec.chat='list';
     if(key==='voice') toast('请先选会话，再从会话菜单打开语音通话');
+    if(key==='mirror'){openMirror(button);return;}
     if(key==='reverie'){openDreams(button);return;}
     if(key==='cinema'){
       if(!IBApps.known().ok){toast('应用目录尚未就绪，请稍后重试');return;}
@@ -698,6 +699,19 @@
       origin = {button}; ownedOverlay=key; node.click();
     } else {toast(`${chinese(button)}暂不可用`);}
     update();
+  }
+  let phone, loadingPhone = false;
+  async function openMirror(button){
+    if(phone || loadingPhone) return;
+    loadingPhone = true;
+    try{
+      const {mount} = await import('./mirror/phone.js?v=9975fb2d9bd2');
+      if(!button.isConnected || !onDesk()) return;
+      origin = {button};
+      phone = mount(()=>{phone=null;queue();});
+      update();
+    }catch(e){toast('镜中世界加载失败，请联网后重试');}
+    finally{loadingPhone=false;}
   }
   // One-way: read this character's main chat, never write a dream to chat or memory.
   let dreaming = false;
@@ -922,6 +936,7 @@ img:not([src]){visibility:hidden}
     bindGestures();switchPage(0);
   }
   function detach(){
+    phone?.close();
     if(calendar) byId('ca-back').click();
     closeEntry();
     artwork=null;ready=false;
@@ -976,6 +991,7 @@ img:not([src]){visibility:hidden}
     catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
   };
   function backOverlay(){
+    if(phone){phone.back();return true;}
     if(calendar){byId('ca-back').click();return true;}
     if(mailbox) return mailbox.back();
     if(!host || !origin) return false;

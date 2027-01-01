@@ -32,7 +32,10 @@
     visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
   const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
   const pageArt = {
-    reverie: plates('reverie','folio','moon'),
+    reverie: [0,1].map(n => [
+      n ? 'reverie/folio1.webp?v=77fe35617740' : 'reverie/folio0.webp?v=4bb42f746a87',
+      `reverie/moon${n}.webp`, `linen${n}.webp`, 'reverie0.webp', 'reverie1.webp'
+    ]),
     apps: [0,1].map(n => [`loge/cabinet${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     cinema: [0,1].map(n => [`loge/cinema${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
@@ -749,6 +752,7 @@
   }
   function dreamPage(dream){
     const page = d.createElement('details');
+    if(dream.kind === '噩梦') page.className = 'nightmare';
     page.innerHTML = `<summary><span><b></b><em></em></span><time></time><small></small></summary>
       <article></article><button type="button">转发梦境</button>`;
     page.querySelector('b').textContent = dream.from;
@@ -806,11 +810,13 @@
     origin = {button:anchor};
     const book = d.createElement('div');
     book.id = 'p7-dreams';
-    book.innerHTML = `<header><button type="button" aria-label="返回桌面">‹</button><h1>梦境手记</h1></header>
+    book.innerHTML = `<header><button type="button" aria-label="返回桌面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8M7 12h14"/></svg></button></header>
       <div class="dream-scroll"><div class="dream-folio">
-        <div class="dream-cover" aria-hidden="true"></div>
-        <div class="dream-controls"><select aria-label="做梦的角色" disabled></select><button class="dream-go" type="button" disabled>入梦</button></div>
-        <p>美梦与噩梦各占一半，取材于人设和最近的聊天。<br>梦境自动保存在本机，转发也不会进入 AI 上下文。</p>
+        <div class="dream-cover"><span>CHAMBRE VII</span><h1>Reverie</h1><div>梦境手记</div></div>
+        <div class="dream-leaf">
+          <div class="dream-controls"><select aria-label="做梦的角色" disabled></select><button class="dream-go" type="button" disabled>入梦</button></div>
+          <p>美梦与噩梦各半，取材于人设和近期聊天。<br>自动保存在本机，转发不进入 AI 上下文。</p>
+        </div>
         <h2>历次梦境<output></output></h2><section></section>
       </div></div>`;
     book.querySelector('header button').onclick = closeDreams;

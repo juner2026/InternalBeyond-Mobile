@@ -1,0 +1,55 @@
+name: Psyche
+on:
+  push:
+    branches: [build/psyche-0101]
+    paths: [.github/workflows/psyche-glass.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/psyche.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/psyche.pem" -pubout > psyche.pub
+          git add psyche.pub
+          git commit -m 'Psyche delivery public key'
+          git push origin HEAD:build/psyche-0101
+      - name: Verify and publish mirror phone
+        run: |
+          set -eu
+          route=$(sha256sum psyche.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('psyche.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('psyche.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '2603ebf2d8ba04b19ff23f859f5f7345706392d15a20cffbe22c200f95df9f5d  psyche.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git fetch --depth=1 origin cfb95bdc8a229e3260b3ee8a40fe9be76c9b22e3
+          git switch -c feat/psyche-0101 FETCH_HEAD
+          tar xzf "$RUNNER_TEMP/psyche.tar.gz"
+          git apply psyche.patch
+          sha256sum -c <<'CHECK'
+          5dc7f5f7ac51346350434517719f57135d76a94fbfddddfffde9ccd943612ae6  index.html
+          fbd5f742e641c456756e507d494e57283663a0eb72aea56437e1b8748ab88d4a  assets/pulsation/desk.js
+          e1bc9da85a275247e9b1acb08aadc0195a15d08a05658956923259676828fb3f  assets/pulsation/mirror/phone.js
+          6d69ce98bb8661906bdd2b6e7bd077eda5d841817218550aed3c58d9f2477897  assets/pulsation/mirror/phone.css
+          63fdb0c29faa2a177a299c3304096849ae7c63d94ecb182224f53133a9f9266a  assets/pulsation/mirror/locket0.webp
+          15e5a8a3ab0139f77727e593b3c4000784582b6663e47fd0a268e5a1e1d5717a  assets/pulsation/mirror/locket1.webp
+          6d5545c68d6c998553bf7c6529f340953a03f0b64bbbb428cb705de971c1bed9  assets/pulsation/mirror/silk0.webp
+          c7fc359cb7907ee753e82cc1d96717bd3fe9e654c2629e811dc754d57628dffa  assets/pulsation/mirror/silk1.webp
+          CHECK
+          git add index.html assets/pulsation/desk.js assets/pulsation/mirror/{phone.js,phone.css,locket0.webp,locket1.webp,silk0.webp,silk1.webp}
+          git commit -m '镜中世界 · 修复手机内容解析与错误提示，重绘昼夜怀表镜匣和七个应用'
+          git push origin HEAD:feat/psyche-0101

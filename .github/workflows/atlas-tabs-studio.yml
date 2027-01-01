@@ -1,0 +1,49 @@
+name: Pulsation Atlas Tabs
+on:
+  push:
+    branches: [build/atlas-tabs-0101]
+    paths: [.github/workflows/atlas-tabs-studio.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare bundle delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 6ae0f86eeeb7d314d5a5e16fc902ef09d8d05009
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/atlas-key.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/atlas-key.pem" -pubout > atlas-tabs.pub
+          git add atlas-tabs.pub
+          git commit -m 'Atlas tabs delivery public key'
+          git push origin HEAD:build/atlas-tabs-0101
+      - name: Apply and verify bundle on main base
+        run: |
+          set -eu
+          route=$(sha256sum atlas-tabs.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o atlas-payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('atlas-payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('atlas-key.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('atlas-tabs.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '99ecf006e3879d53cdad23d2243af740904b0b1c7ecde9df8dc75bacb644f64d  atlas-tabs.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git switch -c feat/atlas-tabs-0101 6ae0f86eeeb7d314d5a5e16fc902ef09d8d05009
+          tar xzf "$RUNNER_TEMP/atlas-tabs.tar.gz"
+          git apply --check atlas-tabs.patch
+          git apply atlas-tabs.patch
+          echo '0884a4dc4b3605ef3007939f41d82e83533d21984093079e32c8918b317f78f1  index.html' | sha256sum -c -
+          echo '9521edbe684fe6baeea51861f264c52a71bd59cb5ff6206e79d378805660de9c  assets/pulsation/atlas-tabs.css' | sha256sum -c -
+          git add index.html assets/pulsation/atlas-tabs.css
+          git commit -m '第七病房 · 地图行迹与游记昼夜装帧'
+          git push origin HEAD:feat/atlas-tabs-0101

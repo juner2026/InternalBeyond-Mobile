@@ -1,0 +1,53 @@
+name: Sync IB 4023
+on:
+  push:
+    branches: [build/sync-4023-0101]
+    paths: [.github/workflows/sync-4023.yml]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 95da7e5c2f9fba1338fb755bd7e359ae198bfbf8
+          git switch -c feat/sync-4023-0101
+          for f in index.html README.md; do
+            curl -fsSL --retry 3 --max-time 30 "https://raw.githubusercontent.com/Sui-IB/InternalBeyond-Mobile/9696ca2bfbc66f94005cf5c18f8913e370baf902/$f" -o "base$f"
+            curl -fsSL --retry 3 --max-time 30 "https://raw.githubusercontent.com/Sui-IB/InternalBeyond-Mobile/1237e6155f719ee5567e436cfe18ee2b7d715a1f/$f" -o "up$f"
+          done
+          git merge-file -p README.md baseREADME.md upREADME.md > mergeREADME.md
+          mv mergeREADME.md README.md
+          git merge-file -p index.html baseindex.html upindex.html > mergeindex.html || test $? = 6
+          python3 - <<'PY'
+          import re,pathlib
+          s=pathlib.Path('mergeindex.html').read_text()
+          def fix(m):
+           a,b=m.groups(); x=a.splitlines(True);y=b.splitlines(True)
+           if a.startswith('function _uvGzCss'):return y[0]+x[1]
+           if 'reliquary.paper' in a:return x[0]+b.replace('_fvSkin(c,f);','if(!reliquary)_fvSkin(c,f);')
+           if a.startswith('var IB_VER='):return b
+           if 'function _ltrCardHtmlM' in a:return a
+           if 'id="ib-journal-pack"' in a:return a+b
+           if 'IBJournal.shelf' in a:return x[0]+b
+           raise ValueError(a[:60])
+          s,n=re.subn('^<<<<<<< .*?\n(.*?)^=======\n(.*?)^>>>>>>> .*?\n',fix,s,flags=re.M|re.S)
+          assert n==6 and s.count("filterLettersM($('m-letter-search').value);\n}")==1
+          s=s.replace("filterLettersM($('m-letter-search').value);\n}","filterLettersM($('m-letter-search').value);_LP.mount(c);\n}")
+          pathlib.Path('index.html').write_text(s)
+          PY
+          sha256sum -c <<'SUM'
+          783466b76ee6a6577beecf4542a61262a7e7b196bde086e2ccd269d30d8d68cf  index.html
+          c512f2a193c7dd0cab673bba65c3d8d041cdf0ff68dce175432104721bc40ec4  README.md
+          SUM
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html README.md
+          git commit -m '同步 Sui-IB V4.0.23，原版启用新信纸，保留第七病房与信件转发'
+          git push origin HEAD:refs/heads/feat/sync-4023-0101

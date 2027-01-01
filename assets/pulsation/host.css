@@ -1333,45 +1333,56 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-
 /* 梦境手记 · 第七病房 */
 :is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
   --cn:"Noto Serif SC","Songti SC",serif;
-  --moon:url(reverie/moon0.webp);--folio:url(reverie/folio0.webp);--silk:url(linen0.webp);
-  --vellum:#fff8f3;--wash:#f8dcdf;--wine:#681f36;--gilt:#a12d47;--edge:#b6777966;--faint:#865260;
+  --moon:url(reverie/moon0.webp);--folio:url(reverie/folio0.webp?v=4bb42f746a87);--silk:url(linen0.webp);
+  --paper:#fff9f1d9;--rail:#af7277;--shade:#793e5133;--vellum:#fff8f3;--wash:#f8dcdf;--wine:#681f36;--gilt:#a12d47;--edge:#b6777966;--faint:#865260;
   font-family:'IB P7 Song',var(--cn);color:var(--wine)
 }
 .theme-infernal :is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
-  --moon:url(reverie/moon1.webp);--folio:url(reverie/folio1.webp);--silk:url(linen1.webp);
-  --vellum:#11182f;--wash:#232c4a;--wine:#fff1dc;--gilt:#f1c589;--edge:#dfaf755e;--faint:#d0c6cd;color-scheme:dark
+  --moon:url(reverie/moon1.webp);--folio:url(reverie/folio1.webp?v=77fe35617740);--silk:url(linen1.webp);
+  --paper:#0c132be0;--rail:#bf9264;--shade:#00041788;--vellum:#11182f;--wash:#232c4a;--wine:#fff1dc;--gilt:#f1c589;--edge:#dfaf755e;--faint:#d0c6cd;color-scheme:dark
 }
 #p7-dreams{position:fixed;inset:0;z-index:34;display:flex;flex-direction:column;background:var(--wash) var(--silk) center top/cover;padding:var(--satR) var(--sar) 0 var(--sal)}
-#p7-dreams header{position:relative;display:grid;place-items:center;min-height:54px;width:min(100%,520px);margin:0 auto}
-#p7-dreams h1{font:600 19px/1.5 'IB P7 Song',var(--cn);letter-spacing:.24em;text-indent:.24em;margin:0}
-#p7-dreams h1:before,#p7-dreams h1:after{content:'✦';color:var(--gilt);margin:0 12px;font:11px serif;vertical-align:middle}
 #p7-dreams button{appearance:none;font:inherit;cursor:pointer;border:1px solid var(--edge);border-radius:26px;min-height:42px;padding:0 20px;color:var(--wine);background:var(--vellum)}
-#p7-dreams header button{position:absolute;left:6px;top:3px;width:48px;height:48px;border:0;background:none;padding:0;font:34px/1 Georgia,serif}
+#p7-dreams header{position:relative;width:min(100%,500px);height:0;margin:0 auto;z-index:1}
+#p7-dreams header button{position:absolute;left:13px;top:12px;width:44px;height:44px;display:grid;place-items:center;background:var(--paper);box-shadow:0 2px 9px var(--shade);padding:0}
+#p7-dreams header svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #p7-dreams .dream-scroll{overflow:auto;overscroll-behavior:contain;flex:1}
-#p7-dreams .dream-folio{max-width:520px;margin:auto;padding:0 16px calc(32px + var(--sab))}
-#p7-dreams .dream-cover{aspect-ratio:9/4;background:var(--folio) center/cover;border-radius:20px 5px;box-shadow:0 6px 16px #3b16231c}
-#p7-dreams .dream-controls{display:flex;gap:10px;margin:18px 2px 10px}
-#p7-dreams select{min-width:0;flex:1;height:46px;font:inherit;color:var(--wine);background:var(--vellum);border:1px solid var(--edge);border-radius:24px;padding:0 15px}
+#p7-dreams .dream-folio{max-width:500px;margin:auto;padding-bottom:calc(32px + var(--sab))}
+#p7-dreams .dream-cover{aspect-ratio:420/352;background:var(--folio) center top/100% auto no-repeat;text-align:center;padding-top:4.2%;box-sizing:border-box}
+#p7-dreams .dream-cover span{display:block;font:600 min(2.85vw,14px)/1.25 'IB P7 Latin',serif;letter-spacing:.26em}
+#p7-dreams h1{font:italic 600 min(13vw,65px)/.98 'IB P7 Latin',serif;letter-spacing:-.025em;margin:-.05em 0 .06em;text-shadow:0 2px 9px var(--shade)}
+#p7-dreams .dream-cover div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:min(3.3vw,16px);letter-spacing:.32em;color:var(--gilt)}
+#p7-dreams .dream-cover div:before,#p7-dreams .dream-cover div:after{content:'';width:10%;height:1px;background:linear-gradient(90deg,transparent,var(--rail))}
+#p7-dreams .dream-cover div:after{transform:rotate(180deg)}
+#p7-dreams :is(.dream-leaf,section){margin:0 5%;background:linear-gradient(120deg,#fff3e612,transparent 50%,#dd6f8510),var(--paper);border:1px solid var(--rail);outline:1px solid var(--edge);outline-offset:-6px;border-radius:18px;box-shadow:inset 0 0 17px var(--shade),0 6px 14px var(--shade)}
+#p7-dreams .dream-leaf{padding:19px 5% 16px;margin-top:-4%;border-radius:8px 25px}
+#p7-dreams .dream-controls{display:flex;gap:10px;margin-bottom:10px;position:relative}
+#p7-dreams .dream-controls:before{content:'';position:absolute;left:16px;top:18px;width:8px;height:8px;transform:rotate(45deg);background:radial-gradient(circle at 25% 30%,#ffe6de,#d11542 33%,#61051c 80%);box-shadow:0 0 0 1px var(--rail);pointer-events:none}
+#p7-dreams select{min-width:0;flex:1;height:46px;font:600 17px 'IB P7 Latin',var(--cn);color:var(--wine);background:var(--vellum);border:1px solid var(--edge);border-radius:24px;padding:0 12px 0 36px}
 #p7-dreams .dream-go,#sheet-ltr.dream-reading .btn{color:#fff3e7;background:linear-gradient(115deg,#68132c,#af2b4c 49%,#710f2b);border:1px solid #db9e88;box-shadow:inset 0 0 0 3px #5b1227,inset 0 0 0 4px #e9c5a576,0 3px 9px #570e2426;letter-spacing:.12em}
-#p7-dreams .dream-go{min-width:32%}
+#p7-dreams .dream-go{min-width:34%;padding:0 10px;font-size:16px}
 #p7-dreams button:disabled{opacity:.6}
-#p7-dreams p{font:12px/1.85 var(--cn);text-align:center;color:var(--faint);margin:0}
-#p7-dreams h2{display:flex;align-items:center;gap:12px;letter-spacing:.15em;font-size:16px;margin:24px 4px 12px}
-#p7-dreams h2:after{content:'';flex:1;border-top:1px solid var(--edge)}
-#p7-dreams output{order:1;color:var(--gilt);font:14px/1.5 Georgia,var(--cn)}
-#p7-dreams section:empty:before{content:'还没有梦境，选好角色后轻触「入梦」';display:block;text-align:center;padding:86px 0 18px;color:var(--faint);font:13px/1.8 var(--cn);background:var(--moon) center 4px/78px no-repeat}
-#p7-dreams details{padding:0 19px;margin:0 0 14px;background:linear-gradient(122deg,var(--vellum) 60%,var(--wash));border:1px solid var(--edge);border-radius:4px 20px;outline:1px solid var(--edge);outline-offset:-6px;box-shadow:0 5px 12px #260c2512;overflow-wrap:anywhere}
-#p7-dreams summary{display:block;position:relative;list-style:none;cursor:pointer;padding:19px 0 16px}
+#p7-dreams p{font:clamp(11px,3.08vw,14px)/1.85 var(--cn);text-align:center;color:var(--faint);margin:0}
+#p7-dreams h2{display:flex;align-items:center;gap:12px;letter-spacing:.17em;font-size:17px;margin:23px 7% 14px}
+#p7-dreams h2:after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--rail),transparent)}
+#p7-dreams output{order:1;color:var(--gilt);font:15px/1.5 Georgia,var(--cn)}
+#p7-dreams section{padding:5px 5%;scroll-margin-top:60px}
+#p7-dreams section:empty:before{content:'还没有梦境，选好角色后轻触「入梦」';display:block;text-align:center;padding:98px 0 24px;color:var(--faint);font:13px/1.8 var(--cn);background:var(--moon) center 10px/80px no-repeat}
+#p7-dreams details{overflow-wrap:anywhere}
+#p7-dreams details+details{border-top:1px solid var(--edge)}
+#p7-dreams summary{display:grid;grid-template-columns:18% minmax(0,1fr);column-gap:4%;position:relative;list-style:none;cursor:pointer;padding:17px 0}
 #p7-dreams summary::-webkit-details-marker{display:none}
-#p7-dreams summary:before{content:'';float:left;width:54px;height:54px;margin:-4px 9px 0 -6px;background:var(--moon) center/contain no-repeat}
-#p7-dreams summary:after{content:'⌄';position:absolute;right:0;top:22px;color:var(--gilt);font:18px/1 serif}
-#p7-dreams summary span{display:flex;align-items:center;gap:10px;margin-right:23px}
+#p7-dreams summary:before{content:'';grid-row:1/4;background:url(reverie0.webp) center/contain no-repeat;transform:rotate(-8deg);filter:drop-shadow(1px 4px 3px var(--shade))}
+#p7-dreams .nightmare summary:before{background-image:url(reverie1.webp)}
+#p7-dreams summary:after{content:'';position:absolute;right:4px;top:25px;width:7px;height:7px;color:var(--gilt);border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#p7-dreams summary span{display:flex;align-items:center;gap:10px;margin-right:20px}
 #p7-dreams b,#p7-dreams small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p7-dreams b{font:600 19px/1.3 'IB P7 Latin',var(--cn)}
 #p7-dreams em{font:12px/1.6 var(--cn);color:var(--gilt);border:1px solid var(--edge);padding:0 7px;border-radius:12px;flex:none}
-#p7-dreams time{display:block;font:12px/1.9 Georgia,serif;letter-spacing:.08em;color:var(--faint)}
-#p7-dreams small{clear:both;display:block;font:14px/1.7 var(--cn);padding-top:8px}
+#p7-dreams time{font:12px/1.8 Georgia,serif;letter-spacing:.08em;color:var(--faint)}
+#p7-dreams small{font:14px/1.7 var(--cn);padding-top:3px}
 #p7-dreams details[open] small{display:none}
-#p7-dreams details[open] summary:after{transform:rotate(180deg)}
+#p7-dreams details[open] summary:after{transform:rotate(225deg)}
 #p7-dreams article,#sheet-ltr.dream-reading .fw-ex{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/2.1 var(--cn);color:var(--wine);background:repeating-linear-gradient(transparent 0 calc(2.1em - 1px),var(--edge) calc(2.1em - 1px) 2.1em)}
 #p7-dreams details button{display:block;margin:15px 0 18px auto;color:var(--gilt);font-size:14px}
 /* The illustrated leaf replaces only the dream message's outer bubble. */

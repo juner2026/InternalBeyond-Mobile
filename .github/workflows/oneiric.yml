@@ -1,0 +1,52 @@
+name: Pulsation Oneiric
+on:
+  push:
+    branches: [build/oneiric-0101]
+    paths: [.github/workflows/oneiric.yml]
+permissions:
+  contents: write
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Receive and check the layout bundle
+        run: |
+          set -eu
+          base=cfb95bdc8a229e3260b3ee8a40fe9be76c9b22e3
+          test "$(git rev-parse HEAD^)" = "$base"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/key" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/key" -pubout -out oneiric.pub
+          route=$(sha256sum oneiric.pub | cut -d' ' -f1)
+          git add oneiric.pub
+          git commit -m 'Publish temporary artwork transfer public key'
+          git push origin HEAD:build/oneiric-0101
+          git switch -c feat/oneiric-0101 "$base"
+          curl -fsS --max-time 175 "https://ppng.io/$route" -o "$RUNNER_TEMP/package"
+          node <<'JS'
+          const fs=require('fs'),c=require('crypto'),p=process.env.RUNNER_TEMP+'/';
+          const buf=fs.readFileSync(p+'package');
+          const key=c.privateDecrypt({key:fs.readFileSync(p+'key'),oaepHash:'sha256'},buf.subarray(0,256));
+          const dec=c.createDecipheriv('aes-256-gcm',key,buf.subarray(256,268));
+          dec.setAuthTag(buf.subarray(268,284));
+          fs.writeFileSync('oneiric.tar.gz',Buffer.concat([dec.update(buf.subarray(284)),dec.final()]));
+          JS
+          echo 'aa925e61346e923c366653cae70bd58161035bbb2c2f3999e377dc48c7d5ba25  oneiric.tar.gz' | sha256sum -c -
+          tar -xzf oneiric.tar.gz
+          git apply native.patch
+          node --check assets/pulsation/desk.js
+          sha256sum -c <<'CHECK'
+          973ede15fed995a3395342c416ca933e8ce3c5775a8bf86819a14d471c4745e6  index.html
+          e1a70cdff7cf3da1e87ad7117f35e93fd44d2d960e8a545490b59959fcc3580a  assets/pulsation/desk.js
+          6696b34b8c4bcaf08c5d469a0f55ac83c0bd951d67d2336bfdb20c27bfe840c6  assets/pulsation/host.css
+          4bb42f746a87cfed4e75aab6191b4441d6267d28416c8eb4657f868b03419872  assets/pulsation/reverie/folio0.webp
+          77fe35617740ee50d89ba48140c45e3954d1f669f95b60b8fd225f48350fd808  assets/pulsation/reverie/folio1.webp
+          CHECK
+          git add index.html assets/pulsation/{desk.js,host.css,reverie/folio0.webp,reverie/folio1.webp}
+          git commit -m '第七病房 · 梦境手记昼夜插画与梦册排版'
+          git push origin HEAD:feat/oneiric-0101

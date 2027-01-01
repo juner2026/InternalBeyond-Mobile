@@ -1,0 +1,68 @@
+/* Ward VII · Vault. Only the four data panes use this binding. */
+.vault-plate{display:none}
+body[data-appearance=pulsation].p7-vault{
+ --v-edge:#ae707c9e;--v-metal:#9d5367;--v-title:#701936;--v-sheen:var(--cor-silver);
+ --v-pale:#f8ded8;--v-haze:#fff9ed;--v-shade:#b46b86;--v-glint:#fff6e6;--v-silver:#deb3ba;
+ --v-danger:#8c203f;--v-danger-paper:#f7e1e0;--v-dborder:#b4677a;
+}
+body[data-appearance=pulsation].p7-vault.theme-infernal{
+ --v-edge:#ad8fa8a0;--v-metal:#c3a5b9;--v-title:#ffccd7;
+ --v-sheen:linear-gradient(115deg,#16172a,#3e334a 23%,#222538 55%,#312741 80%,#16182a);
+ --v-pale:#211a31;--v-haze:#49445d;--v-shade:#90465e;--v-glint:#ffccdf;--v-silver:#7e6b89;
+ --v-danger:#ffd0dc;--v-danger-paper:#3b2033;--v-dborder:#ca7793;
+}
+body[data-appearance=pulsation].p7-vault::before{inset:0;height:auto;background:var(--p7-bg) var(--cor-wall) center/cover no-repeat!important;filter:none!important;transform:none!important}
+body[data-appearance=pulsation].p7-vault :is(#page-data,#topbar,#dock){--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--cor-rule);--soft:var(--p7-control);color:var(--tx)}
+body[data-appearance=pulsation].p7-vault #topbar,body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock{background:var(--v-sheen);border:1px solid var(--v-edge);border-radius:22px;box-shadow:var(--cor-rim),inset 0 0 0 3px var(--cor-leaf),inset 0 0 0 4px var(--v-edge)}
+body[data-appearance=pulsation].p7-vault #tb-title{font-family:var(--cor-face);color:var(--v-title)}
+body[data-appearance=pulsation].p7-vault #topbar .icon-btn{color:var(--v-title)}
+body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock{max-width:640px;margin:auto}
+body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock .dock-i{font-family:var(--cor-face);color:var(--tx2);gap:3px}
+body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock .dock-i svg{filter:none;stroke-width:1.7}
+body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock .dock-i.on{color:var(--v-title);background:radial-gradient(ellipse,var(--cor-leaf),transparent 76%)}
+body[data-appearance=pulsation].p7-vault:not(.ca-dock) #dock .dock-i.on::before{content:'';position:absolute;top:0;width:7px;height:7px;border-radius:50%;background:var(--cor-ruby);box-shadow:0 0 0 1px var(--v-metal)}
+body[data-appearance=pulsation] #page-data #sec-data-io>.pg-hero{display:none}
+body[data-appearance=pulsation] #page-data .vault-plate{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,43%);align-items:center;min-height:122px;margin:0 0 16px;padding:9px 14px 9px 17px;color:var(--v-title);border:1px solid var(--v-edge);border-radius:16px 5px;box-shadow:var(--cor-rim);background:radial-gradient(ellipse at 76% 44%,var(--v-glint),transparent 54%),radial-gradient(ellipse at 96% 82%,var(--v-shade),transparent 70%),linear-gradient(112deg,var(--v-haze),var(--v-pale))}
+body[data-appearance=pulsation].theme-infernal #page-data .vault-plate{background:radial-gradient(ellipse at 74% 40%,#73658198,transparent 52%),radial-gradient(ellipse at 99% 95%,#831d4055,transparent 63%),linear-gradient(110deg,#18182d,var(--v-pale) 60%,#30223d)}
+body[data-appearance=pulsation] #page-data .vault-plate::before{content:'';position:absolute;inset:4px;z-index:-1;pointer-events:none;border:1px solid var(--v-edge);border-radius:12px 3px;background:repeating-linear-gradient(115deg,transparent 0 18px,var(--cor-rule) 19px,transparent 20px);opacity:.65}
+body[data-appearance=pulsation] #page-data .vault-label{min-width:0}
+body[data-appearance=pulsation] #page-data .vault-label span{display:block;font:600 .65rem/1.35 var(--cor-face);letter-spacing:.14em;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #page-data .vault-label h2{font:italic 500 clamp(2.25rem,9.6vw,3.8rem)/.98 var(--cor-face);margin:6px 0;color:var(--v-title);overflow-wrap:anywhere}
+body[data-appearance=pulsation] #page-data .vault-label p{font:500 .87rem/1.3 var(--cor-face);letter-spacing:.16em;margin:0;color:var(--v-title)}
+body[data-appearance=pulsation] #page-data .vault-plate>i{position:absolute;right:9px;bottom:8px;font:600 .58rem var(--cor-face);letter-spacing:.16em}
+body[data-appearance=pulsation] #page-data .vault-object{display:block;width:100%;max-height:126px;overflow:visible;fill:none;stroke:var(--v-metal);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 4px 5px var(--cor-shadow))}
+.vault-object .v-shell{fill:var(--v-silver);stroke:var(--v-metal)}
+.vault-object .v-lid{fill:var(--v-haze)}
+.vault-object .v-orbit{stroke-dasharray:1 4;opacity:.75}
+.vault-object .v-light{stroke:var(--v-glint)}
+.vault-object .v-gem{fill:#a11643;stroke:var(--v-glint)}
+.vault-object .v-night,body.theme-infernal .vault-object .v-day{display:none}
+body.theme-infernal .vault-object .v-night{display:inline}
+body[data-appearance=pulsation] #page-data .sec-label{display:flex;align-items:center;gap:9px;margin:18px 4px 9px;font:600 .93rem/1.4 var(--cor-face);letter-spacing:.07em;color:var(--v-title);text-transform:none}
+body[data-appearance=pulsation] #page-data .sec-label::before{content:'';flex:0 0 8px;width:8px;height:8px;border:0;border-radius:50%;opacity:1;background:var(--cor-ruby);box-shadow:0 0 0 1px var(--v-metal)}
+body[data-appearance=pulsation] #page-data .sec-label::after{content:'';flex:1;height:4px;background:linear-gradient(90deg,var(--v-edge),transparent) top/100% 1px no-repeat,linear-gradient(90deg,var(--v-edge),transparent) bottom left/45% 1px no-repeat}
+body[data-appearance=pulsation] #page-data .card{position:relative;padding:16px 17px;background:linear-gradient(135deg,var(--cor-light),transparent 34%) top/100% 76px no-repeat,var(--cor-leaf);border:1px solid var(--v-edge);border-radius:17px 5px;box-shadow:var(--cor-rim);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-appearance=pulsation] #page-data .card::before{content:'';position:absolute;inset:4px;height:auto;background:none;border:1px solid var(--line);border-radius:13px 3px;pointer-events:none}
+body[data-appearance=pulsation] #page-data .fx-ico{color:var(--v-metal);opacity:.1}
+body[data-appearance=pulsation] #page-data .hint{font-size:.81rem;line-height:1.75;color:var(--tx2);letter-spacing:normal}
+body[data-appearance=pulsation] #page-data :is(.cm-sub-t,#app-ver){font-family:var(--cor-face);color:var(--v-title)}
+body[data-appearance=pulsation] #page-data .btn{min-height:40px;border:1px solid var(--v-edge);border-radius:8px;background:var(--v-sheen);box-shadow:inset 0 0 0 2px var(--cor-leaf);color:var(--tx);line-height:1.35}
+body[data-appearance=pulsation] #page-data :is(.btn.primary,.tk-sb.on){background:var(--cor-velvet);color:#fff7ed;border-color:var(--v-metal);box-shadow:inset 0 0 0 2px #7c173d,inset 0 0 0 3px #efadbd69}
+body[data-appearance=pulsation] #page-data .vault-danger-label{color:var(--v-danger)}
+body[data-appearance=pulsation] #page-data .vault-danger-card,body[data-appearance=pulsation] #page-data .btn.danger{border-color:var(--v-dborder);background:var(--v-danger-paper);color:var(--v-danger)}
+body[data-appearance=pulsation] #page-data #btn-wipe{font-weight:700;border-style:double;border-width:3px}
+body[data-appearance=pulsation] #page-data :is(button,input):focus-visible{outline:2px solid var(--p7-focus);outline-offset:2px}
+body[data-appearance=pulsation] #page-data :is(.tk-seg,.tk-day){gap:4px;flex-wrap:wrap}
+body[data-appearance=pulsation] #page-data .tk-sb{background:var(--v-sheen);border-color:var(--v-edge);border-radius:6px;color:var(--tx2);padding:5px 8px;min-height:34px}
+body[data-appearance=pulsation] #page-data .tk-sb.on{background:var(--cor-velvet);color:#fff7ed}
+body[data-appearance=pulsation] #page-data .tk-chart{padding-bottom:18px;border-color:var(--v-edge);background:repeating-linear-gradient(0deg,transparent 0 11px,var(--line) 11px 12px)}
+body[data-appearance=pulsation] #page-data .tk-chart i{background:linear-gradient(var(--v-title),var(--v-shade));min-width:0}
+body[data-appearance=pulsation] #page-data .tk-ch-lab{bottom:0;background:var(--cor-leaf);padding:2px;color:var(--tx2)}
+body[data-appearance=pulsation] #page-data .tkb-price input{border:1px solid var(--v-edge);border-radius:5px;background:var(--cor-field);font-size:.83rem;min-height:29px}
+body[data-appearance=pulsation] #page-data :is(.tks,.dc){background:var(--cor-leaf);border:1px solid var(--v-edge);border-radius:11px 4px;box-shadow:inset 0 0 0 3px var(--line);padding:11px 6px;min-width:0;overflow-wrap:anywhere}
+body[data-appearance=pulsation] #page-data .dc{position:relative;padding:18px 8px 13px}
+body[data-appearance=pulsation] #page-data .dc::before{content:'';position:absolute;top:6px;left:50%;width:5px;height:5px;transform:translateX(-50%) rotate(45deg);background:var(--cor-ruby);border:1px solid var(--v-metal)}
+body[data-appearance=pulsation] #page-data :is(.tks b,.dc-num){font:600 1.45rem/1.05 var(--cor-face);color:var(--v-title);font-variant-numeric:tabular-nums}
+body[data-appearance=pulsation] #page-data :is(.tks span,.dc-label){font-size:.74rem;letter-spacing:.06em}
+body[data-appearance=pulsation] #page-data #sec-data-note .card>.hint+.hint{padding-top:9px;border-top:1px solid var(--line)}
+body[data-appearance=pulsation] #page-data #sec-data-note .card strong{font-weight:650}

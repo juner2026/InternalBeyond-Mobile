@@ -45,6 +45,7 @@ html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){back
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f2a028fc9d85">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
+<link rel="stylesheet" href="./assets/pulsation/vault.css?v=71e4544a4fa8">
 <style id="ib-journal-css">
 /* Journal · 纸上心音. Keep Blog's window scrolling, selection and sticky tools. */
 @font-face{font-family:'IB Journal';font-weight:500;font-display:swap;src:url(./assets/pulsation/journal/zh.ttf)}
@@ -6816,10 +6817,12 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   </section>
 <section id="page-data" class="page">
     <div class="psec" id="sec-data-sum">
+      <header class="vault-plate"><div class="vault-label"><span>CHAMBRE VII · INVENTAIRE</span><h2>Index</h2><p>总览</p></div><svg class="vault-object" viewBox="0 0 180 110" aria-hidden="true"><path class="v-orbit" d="M10 56c0-25 35-46 79-46s80 21 80 46-36 46-80 46S10 81 10 56Z"/><path class="v-light" d="M13 28v14m-7-7h14m146 39v12m-6-6h12M47 12v8m-4-4h8"/><path class="v-lid" d="M36 43h28l9-14h43l11 14h16v53H36z"/><rect class="v-shell" x="27" y="47" width="124" height="50" rx="5"/><rect x="32" y="52" width="114" height="40" rx="3"/><path d="M32 72h114m-85-20v40m29-40v40m28-40v40M41 61h11m17 0h11m18 0h11m17 0h11M41 82h11m17 0h11m18 0h11m17 0h11"/><path class="v-day" d="m77 25 6-8 8 6 9-8 9 11"/><g class="v-night"><path class="v-shell" d="M113 73h35l8 11-5 15h-36Z"/><path d="M118 83h31m-26 8h20"/><circle class="v-gem" cx="138" cy="82" r="3"/></g><path class="v-gem" d="m165 27 4 5-4 5-4-5zM17 77l3 4-3 4-3-4z"/></svg><i aria-hidden="true">03</i></header>
       <div class="data-counts" id="data-counts"></div>
       <p class="hint">以上为本机 IndexedDB（InternalBeyondDB v15）中手机端读写的八类数据。完全离线，不上传任何服务器。</p>
     </div>
     <div class="psec on" id="sec-data-io">
+      <header class="vault-plate"><div class="vault-label"><span>CHAMBRE VII · SAUVEGARDE</span><h2>Backup</h2><p>备份</p></div><svg class="vault-object" viewBox="0 0 180 110" aria-hidden="true"><path class="v-orbit" d="M10 56c0-25 35-46 79-46s80 21 80 46-36 46-80 46S10 81 10 56Z"/><path class="v-light" d="M13 28v14m-7-7h14m146 39v12m-6-6h12M47 12v8m-4-4h8"/><path class="v-lid" d="M29 59 48 32h81l21 27Z"/><rect class="v-shell" x="29" y="58" width="121" height="40" rx="7"/><path d="M34 65h110M34 90h110M65 72h49v17H65zM74 77h31m-26 6h20"/><path class="v-light" d="M46 45h88M39 51h102"/><path class="v-day" d="M63 29c6-13 19-19 35-19s29 7 35 17c-8-2-15-3-21-1-7-6-18-8-29-2Z"/><g class="v-night"><path d="M53 63q36-16 73 0-37 12-73 0Z"/><path class="v-gem" d="m89 56 4 7-4 7-4-7z"/></g><path class="v-gem" d="m165 27 4 5-4 5-4-5zM17 77l3 4-3 4-3-4z"/></svg><i aria-hidden="true">01</i></header>
       <div class="pg-hero"><div class="ph-title">Data<span class="ph-cn">数据</span></div></div>
       <div class="card">
         <button class="btn wide primary" id="btn-import">导入备份文件</button>
@@ -6858,8 +6861,8 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
 
         <p class="hint" style="margin-bottom:0">仅列出有记录的日期；删除会包含该日的话题频道消息，不影响已生成的摘要；单日导出为备份片段（JSON），可直接用上方「导入备份文件」导回。</p>
       </div>
-      <div class="sec-label">危险操作</div>
-      <div class="card">
+      <div class="sec-label vault-danger-label">危险操作</div>
+      <div class="card vault-danger-card">
         <p class="hint" style="margin-top:0">以下操作不可撤回，请谨慎使用。</p>
         <div class="dgr-grid">
           <button class="btn danger" id="dg-keys">清除所有 API 密钥</button>
@@ -6877,6 +6880,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       </div>
     </div>
     <div class="psec" id="sec-data-tk">
+      <header class="vault-plate"><div class="vault-label"><span>CHAMBRE VII · REGISTRE</span><h2>Token</h2><p>用量记录</p></div><svg class="vault-object" viewBox="0 0 180 110" aria-hidden="true"><path class="v-orbit" d="M10 56c0-25 35-46 79-46s80 21 80 46-36 46-80 46S10 81 10 56Z"/><path class="v-light" d="M13 28v14m-7-7h14m146 39v12m-6-6h12M47 12v8m-4-4h8"/><circle class="v-shell" cx="89" cy="55" r="42"/><circle class="v-lid" cx="89" cy="55" r="35"/><path d="M61 70a32 32 0 1 1 56 0M63 53h6m42 0h6M89 28v6M69 36l4 5m36-5-4 5M65 65l4-2m45 2-5-2"/><path class="v-day" d="M69 77h40M82 83h14m-7-28 15-15"/><g class="v-night"><path d="M65 77h10l5-7 5 12 7-16 5 11h16M89 55l-15-16"/><circle cx="89" cy="55" r="13" stroke-dasharray="2 3"/></g><circle class="v-gem" cx="89" cy="55" r="4"/><path class="v-gem" d="m165 27 4 5-4 5-4-5zM17 77l3 4-3 4-3-4z"/></svg><i aria-hidden="true">02</i></header>
       <div class="sec-label">Token 仪表盘</div>
       <div class="card fx-card">
         <div class="fx-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V5.2A6.8 6.8 0 0 1 18.4 12z"/></svg></div>
@@ -6895,6 +6899,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       </div>
     </div>
     <div class="psec" id="sec-data-note">
+      <header class="vault-plate"><div class="vault-label"><span>CHAMBRE VII · ANNOTATIONS</span><h2>Notes</h2><p>说明</p></div><svg class="vault-object" viewBox="0 0 180 110" aria-hidden="true"><path class="v-orbit" d="M10 56c0-25 35-46 79-46s80 21 80 46-36 46-80 46S10 81 10 56Z"/><path class="v-light" d="M13 28v14m-7-7h14m146 39v12m-6-6h12M47 12v8m-4-4h8"/><path class="v-shell" d="M29 32q32-9 60 12 27-21 60-12v56q-33-10-60 9-28-19-60-9z"/><path d="M89 45v48M35 41q27-6 49 10m11 0q22-16 48-10M36 77q26-7 46 7m14 0q21-14 46-7"/><path class="v-light" d="M44 51q17-2 31 7m-31 4q17-2 31 7m28-11q16-9 32-7m-32 18q16-9 32-7"/><path class="v-day" d="M62 29q15-8 27 5 12-13 27-5"/><g class="v-night"><path class="v-gem" d="M99 44v45l6-6 6 6V38Z"/><path d="M58 57q7-14 23 4-15 10-23-4Z"/><circle class="v-gem" cx="70" cy="58" r="3"/></g><path class="v-gem" d="m165 27 4 5-4 5-4-5zM17 77l3 4-3 4-3-4z"/></svg><i aria-hidden="true">04</i></header>
       <div class="sec-label">版本</div><!-- v154-p：#8 版本号与说明自 API 页 → 工具 → PWA 卡迁入 -->
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5l3 1.8"/></svg></div>
         <div class="lb-note" id="app-ver" style="display:block;padding:2px 0;font-size:0.82rem;color:var(--tx)">—</div>
@@ -10377,6 +10382,7 @@ function navTo(p){
   document.querySelectorAll('.dw-item').forEach(el=>el.classList.toggle('active',el.dataset.page===hlPage));
   document.body.classList.toggle('on-blog',p==='blog');
   document.body.classList.toggle('on-api',p==='api');
+  document.body.classList.toggle('p7-vault',p==='data');
   document.body.classList.toggle('p7-prisme',p==='visual'||p==='diy');
   document.body.classList.toggle('p7-workbench',p==='icode');
   

@@ -11,7 +11,7 @@
   const reduced = () => motion.matches || body.classList.contains('ib-reduce');
   const onDesk = () => currentPage === 'profile' && _sec.profile === 'cal' && body.classList.contains('on-desk');
   const axes = [[[422,89],[380,186],[226,120],[217,246],[208,372],[336,353],[306,475],[276,597],[52,563],[88,715],[105,774],[236,759],[234,911]],[[422,89],[372,159],[240,103],[134,141],[-3,176],[-10,345],[110,379],[207,409],[300,362],[270,486],[241,604],[77,530],[94,673],[105,763],[236,759],[234,911]],[[422,89],[393,195],[306,208],[207,259],[96,316],[103,449],[228,493],[309,522],[270,599],[175,622],[69,648],[63,713],[79,739],[161,759],[236,759],[234,911]]];
-  const covers = '#lockscr:not(.lk-out),#lk-preveil:not(.off),#ib-splash:not(.leaving):not(.done),#drawer.open,#conv.open,.sub.open,.sheet.open,#dlg-scrim.show,#music-app.open,#cal-app.open,#mu-stack.open,#fav-ov:not([hidden]),.ibap-ov,#ib-bl-ov,#ib-sx-ov,dialog[open]';
+  const covers = '#lockscr:not(.lk-out),#lk-preveil:not(.off),#ib-splash:not(.leaving):not(.done),#drawer.open,#conv.open,#p7-dreams,.sub.open,.sheet.open,#dlg-scrim.show,#music-app.open,#cal-app.open,#mu-stack.open,#fav-ov:not([hidden]),.ibap-ov,#ib-bl-ov,#ib-sx-ov,dialog[open]';
   const pages = {guide:'guide',memory:'memory',blog:'blog',chat:'chat',letters:'letters',gallery:'gallery',voice:'chat',circle:'beyond',map:'map',visual:'visual',api:'api',icode:'icode',data:'data',plugins:'diy'};
   const icons = {calendar:'calendar',favorites:'fav',music:'player',bubblelab:'x:bubblelab',sbxlab:'x:sbxlab'};
   let host, shadow, shell, scene, tables, fields, tab, ports, paths, page = 0;
@@ -32,6 +32,7 @@
     visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
   const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
   const pageArt = {
+    reverie: plates('reverie','folio','moon'),
     apps: [0,1].map(n => [`loge/cabinet${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     cinema: [0,1].map(n => [`loge/cinema${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
@@ -215,7 +216,7 @@
   for(const page of ['api','settings','visual','diy','icode','bubblelab']){
     pageArt[page].forEach((paths,n) => paths.push(`linen${n}.webp`));
   }
-  const pageNames = {...moduleNames, apps:'应用柜', cinema:'观影室', settings:'设置', bubblelab:'气泡实验室',
+  const pageNames = {...moduleNames, reverie:'梦境手记', apps:'应用柜', cinema:'观影室', settings:'设置', bubblelab:'气泡实验室',
     blog:'纸上心音', letters:'缄封花园', beyond:'友人近况', calendar:'约定簿', memory:'回忆录', music:'心音听诊室', chat:'私语接线室', treasures:'缀珠圣物匣'};
   let entry;
   function closeEntry(){
@@ -227,7 +228,8 @@
   function failEntry(load){
     if(entry !== load) return;
     closeEntry();
-    if(load.page === 'apps') IBApps.closeStore();
+    if(load.page === 'reverie') closeDreams();
+    else if(load.page === 'apps') IBApps.closeStore();
     else if(load.page === 'cinema') IBApps.close('cinema');
     else if(load.page === 'bubblelab') byId('bl-close')?.click();
     else if(load.page === 'settings') closeSub('sub-set');
@@ -647,6 +649,7 @@
   function update(){
     if(!host || !ready) return;
     const desk = onDesk();
+    if(!desk && byId('p7-dreams')) closeDreams();
     if(body.classList.contains('ib-pulsation-desk')!==desk) body.classList.toggle('ib-pulsation-desk',desk);
     host.hidden = !desk;
     if(musicRender && !player.classList.contains('open')){
@@ -746,55 +749,75 @@
   }
   function dreamPage(dream){
     const page = d.createElement('details');
-    page.innerHTML = '<summary></summary><article></article><button type="button">转发梦境</button>';
-    const title = page.querySelector('summary'), time = d.createElement('time');
-    title.textContent = `${dream.kind} · ${dream.from}`;
-    time.textContent = _fwYmdM(dream.created);
-    title.append(time);
+    page.innerHTML = `<summary><span><b></b><em></em></span><time></time><small></small></summary>
+      <article></article><button type="button">转发梦境</button>`;
+    page.querySelector('b').textContent = dream.from;
+    page.querySelector('em').textContent = dream.kind;
+    page.querySelector('time').textContent = _fwYmdM(dream.created);
+    page.querySelector('small').textContent = dream.content.slice(0,100);
     page.querySelector('article').textContent = dream.content;
     page.querySelector('button').onclick = ()=>_ltrPickM({dreamId:dream.id,from:dream.from,created:dream.created});
     return page;
   }
   function dreamState(){
-    const book = panelBody.querySelector('.p7-dreams');
+    const book = byId('p7-dreams');
     if(!book) return;
-    const select = book.querySelector('select'), button = book.querySelector('button');
+    const select = book.querySelector('select'), button = book.querySelector('.dream-go');
     button.disabled = select.disabled = dreaming || !select.options.length;
     button.textContent = dreaming ? '入梦中…' : '入梦';
   }
-  async function openDreams(anchor){
-    panelTitle('Reverie · 梦境手记',anchor);
-    const book = d.createElement('div');
-    book.className = 'p7-dreams';
-    book.innerHTML = `<header><select aria-label="做梦的角色" disabled></select><button type="button" disabled>入梦</button></header>
-      <p>美梦与噩梦各有一半机会。<br>梦取材于角色人设和最近的聊天，转发后也不会进入 AI 上下文。</p><section></section>`;
-    panelBody.append(book);
-    panelBody.scrollTop = 0;
-    const select = book.querySelector('select'), list = book.querySelector('section');
-    try{
-      const [cfgs,dreams] = await Promise.all([loadCfgs(),dbGetRange('apiSettings','p7dream_','p7dream_\uffff')]);
-      cfgs.forEach(c=>select.add(new Option(cfgName(c),c.id)));
-      if(!cfgs.length) book.querySelector('p').textContent = '请先在模型配置中添加角色。';
-      list.append(...dreams.reverse().map(dreamPage));
+  function closeDreams(){
+    if(entry?.page === 'reverie') closeEntry();
+    byId('p7-dreams')?.remove();
+  }
+  async function readDreams(book, latest){
+    const dreams = await dbGetRange('apiSettings','p7dream_','p7dream_\uffff');
+    if(!book.isConnected) return;
+    const list = book.querySelector('section');
+    list.replaceChildren(...dreams.reverse().map(dreamPage));
+    book.querySelector('output').textContent = `${dreams.length} 篇`;
+    if(latest && list.firstChild){
+      list.firstChild.open = true;
+      list.scrollIntoView({block:'start'});
+    }
+  }
+  async function dreamControls(book){
+    const select = book.querySelector('select'), note = book.querySelector('p');
+    let cfgs;
+    try{cfgs = await loadCfgs();}
+    catch{note.textContent = '角色读取失败，已保存的梦境仍可阅读。';return;}
+    if(!cfgs.length){note.textContent = '请先在模型配置中添加角色。';return;}
+    cfgs.forEach(c=>select.add(new Option(cfgName(c),c.id)));
+    dreamState();
+    book.querySelector('.dream-go').onclick = async ()=>{
+      if(dreaming) return;
+      dreaming = true;
       dreamState();
-      book.querySelector('button').onclick = async ()=>{
-        if(dreaming) return;
-        dreaming = true;
-        dreamState();
-        try{
-          const dream = await makeDream(cfgs[select.selectedIndex]);
-          const current = panelBody.querySelector('.p7-dreams section');
-          if(current){
-            const page = dreamPage(dream);
-            page.open = true;
-            current.prepend(page);
-            panelBody.scrollTop = 0;
-          }
-          if(!current || !panel.classList.contains('open')) toast(`${dream.from}的梦已写入手记`);
-        }catch(e){toast(e.name==='AbortError'?'入梦超时，请重试':e.message || '入梦失败，请重试');}
-        finally{dreaming = false;dreamState();}
-      };
-    }catch(e){toast('梦境手记读取失败');}
+      try{
+        const dream = await makeDream(cfgs[select.selectedIndex]);
+        const current = byId('p7-dreams');
+        if(current) await readDreams(current,true).catch(()=>toast('梦境已保存，请重新打开手记查看'));
+        else toast(`${dream.from}的梦已写入手记`);
+      }catch(e){toast(e.name==='AbortError'?'入梦超时，请重试':e.message || '入梦失败，请重试');}
+      finally{dreaming = false;dreamState();}
+    };
+  }
+  function openDreams(anchor){
+    origin = {button:anchor};
+    const book = d.createElement('div');
+    book.id = 'p7-dreams';
+    book.innerHTML = `<header><button type="button" aria-label="返回桌面">‹</button><h1>梦境手记</h1></header>
+      <div class="dream-scroll"><div class="dream-folio">
+        <div class="dream-cover" aria-hidden="true"></div>
+        <div class="dream-controls"><select aria-label="做梦的角色" disabled></select><button class="dream-go" type="button" disabled>入梦</button></div>
+        <p>美梦与噩梦各占一半，取材于人设和最近的聊天。<br>梦境自动保存在本机，转发也不会进入 AI 上下文。</p>
+        <h2>历次梦境<output></output></h2><section></section>
+      </div></div>`;
+    book.querySelector('header button').onclick = closeDreams;
+    body.append(book);
+    openingOverlay('reverie',book,readDreams(book));
+    dreamControls(book);
+    update();
   }
   function panelTitle(title,anchor){
     panelAnchor = anchor;
@@ -936,6 +959,7 @@ img:not([src]){visibility:hidden}
     bindGestures();switchPage(0);
   }
   function detach(){
+    closeDreams();
     phone?.close();
     if(calendar) byId('ca-back').click();
     closeEntry();
@@ -991,6 +1015,7 @@ img:not([src]){visibility:hidden}
     catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
   };
   function backOverlay(){
+    if(byId('p7-dreams')){closeDreams();return true;}
     if(phone){phone.back();return true;}
     if(calendar){byId('ca-back').click();return true;}
     if(mailbox) return mailbox.back();

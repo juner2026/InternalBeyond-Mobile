@@ -1,0 +1,29 @@
+name: Apply tested Vault bundle
+on:
+  push:
+    branches: [build/vault-0101]
+    paths: [.github/workflows/vault-apply.yml, vault-bundle.b64]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          base64 -d vault-bundle.b64 > "$RUNNER_TEMP/vault.tar.gz"
+          echo '071f6057be4f15f0e908d6cae357b5c3e2583ea869ba0485b5af4ef1da8f06d8  vault.tar.gz' | (cd "$RUNNER_TEMP" && sha256sum -c -)
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = 5239d91bbbbfc2ca536a5d1050fd779c6a9853a2
+          git switch -c feat/vault-0101 FETCH_HEAD
+          tar xzf "$RUNNER_TEMP/vault.tar.gz"
+          git apply --check vault.patch
+          git apply vault.patch
+          echo '9280dcce49f63a945a11be5273c867120d55107f4a86f5c16cdce070104d8f56  index.html' | sha256sum -c -
+          echo '71e4544a4fa88ba055582bb1087e35a254c2a19e138a1854304fb00b56170261  assets/pulsation/vault.css' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/vault.css
+          git commit -m '第七病房 · 档案室四页昼夜装帧'
+          git push origin HEAD:feat/vault-0101

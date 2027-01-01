@@ -1,0 +1,32 @@
+name: Reconcile Mirror with Reverie
+on:
+  push:
+    branches: [build/psyche-0101]
+    paths: [.github/workflows/psyche-merge.yml]
+permissions:
+  contents: write
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/psyche-0101
+          fetch-depth: 0
+      - name: Merge main and refresh the shared desktop script URL
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          test "$(git rev-parse HEAD)" = aa1d1cf10b7878794701a5bcd6b6f0f3434c58ac
+          test "$(git rev-parse origin/main)" = b841f53b56467e9f9430b909015ec4cb03208a7a
+          git merge --no-commit origin/main || test "$(git diff --name-only --diff-filter=U)" = index.html
+          git show origin/main:index.html | sed 's/desk\.js?v=e1a70cdff7cf/desk.js?v=306b1c242d26/' > index.html
+          sha256sum -c <<'CHECK'
+          306b1c242d26459e05774607c435676f6f17e8a0db7d134f26094db5afb1e121  assets/pulsation/desk.js
+          d875a27e5105ad96985776a27aa5daba738e5922f5dd511acf10463182c3e6a5  index.html
+          CHECK
+          git add index.html
+          git commit -m 'Merge Reverie from main and use the combined desktop script hash'
+          git push origin HEAD:feat/psyche-0101

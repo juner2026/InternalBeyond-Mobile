@@ -43,7 +43,7 @@ html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
 <link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=9344bc45e8c9">
-<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=f2a028fc9d85">
+<link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=89acfb4c7ab0">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=9521edbe684f">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=71e4544a4fa8">
 <style id="ib-journal-css">
@@ -10385,6 +10385,7 @@ function navTo(p){
   document.body.classList.toggle('p7-vault',p==='data');
   document.body.classList.toggle('p7-prisme',p==='visual'||p==='diy');
   document.body.classList.toggle('p7-workbench',p==='icode');
+  document.body.classList.toggle('p7-codex',p==='guide');
   
   if(p!=='blog')document.body.classList.remove('blog-reading');
   const _tt=$('tb-title');if(_tt)_tt.textContent=TITLES[p]||'';/* v60-m：顶栏恢复页面名；用户区按要求移入抽屉顶部 */

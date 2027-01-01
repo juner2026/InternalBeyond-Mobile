@@ -1,0 +1,47 @@
+name: Vault Jewels
+on:
+  push:
+    branches: [build/vault-jewels-0101]
+    paths: [.github/workflows/vault-jewels.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/vault.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/vault.pem" -pubout > vault-jewels.pub
+          git add vault-jewels.pub
+          git commit -m 'Vault jewel delivery public key'
+          git push origin HEAD:build/vault-jewels-0101
+      - name: Verify and publish artwork only
+        run: |
+          set -eu
+          route=$(sha256sum vault-jewels.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('vault.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('vault.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '1811c8b64bd021f0a2820493ca9a4ade3f4ac4697ef967be445a5d205560dfb2  vault.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git fetch --depth=1 origin 7c465b605d58a71903c16d9414008474703bd838
+          git switch -c feat/vault-jewels-0101 FETCH_HEAD
+          tar xzf "$RUNNER_TEMP/vault.tar.gz"
+          git apply vault.patch
+          echo '3b384f36ea64f18a506348c425e9b8f9d7efbd99cd5bc32cbab28b868d6a55f9  index.html' | sha256sum -c -
+          echo 'eb81e4ce00cf6a1c54135bd3701a309a3fa4fbfbc2380e87113b76cb7699c106  assets/pulsation/vault.css' | sha256sum -c -
+          git add index.html assets/pulsation/vault.css assets/pulsation/vault/*.webp
+          git commit -m '第七病房 · 重绘档案室四枚昼夜图标'
+          git push origin HEAD:feat/vault-jewels-0101

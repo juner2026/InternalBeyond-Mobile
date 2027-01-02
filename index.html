@@ -6544,7 +6544,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <!-- ── 对话摘要 ── -->
       <div class="sec-label">对话摘要</div>
       <div class="card fx-card"><div class="fx-ico"><svg viewBox="0 0 24 24"><path d="M6 3.5h9L19 8v12.5H6z"/><path d="M14 3.5V8h5M9 12h7M9 15.5h7M9 19h4"/></svg></div>
-        <div class="tog"><div class="tog-m"><div class="tog-t">启用对话摘要</div><div class="tog-s">开启后旧消息自动压缩为摘要注入上下文，保持长对话的连贯性。与电脑版共用同一套设置与摘要数据。</div></div><div class="sw2" id="sum-en"></div></div>
+        <div class="tog"><div class="tog-m"><div class="tog-t">启用对话摘要</div><div class="tog-s">原话窗口前移且待整理消息满一拍时自动生成摘要，会额外调用 API。未指定管家模型时使用当前好友的 API。与电脑版共用同一套设置与摘要数据。</div></div><div class="sw2" id="sum-en"></div></div>
         <div class="f-group"><label>摘要覆盖范围</label>
           <div class="sel"><select id="sum-scope"><option value="keep">只保留近期 N 条，其余交给摘要</option><option value="ctx">上下文条数之外的旧消息</option></select></div></div>
         <div class="f-row">
@@ -15261,7 +15261,7 @@ async function saveChatSummaryM(cfg,threadId,summary,coveredUpTo,authorInfo,seal
   const rec={id:'sum_'+(threadId||cfg.id),friendId:cfg.id,threadId:threadId||'',
     summary:summary,coveredUpTo:coveredUpTo,authorInfo:authorInfo||'',
     sealTimestamp:Number(sealTs||0),updated:Date.now()};if(extra&&typeof extra==='object')Object.assign(rec,extra);/* v322-p：startedAt（这份摘要从哪一刻开始盖）、chapters（已封几章） */
-  try{await dbPut('chatSummaries',rec)}catch(e){}
+  try{await dbPut('chatSummaries',rec)}catch(e){return null}
   return rec;
 }
 const SUMMARY_WINDOW_LIMITS_M={60:700,100:1000,200:1500};
@@ -15347,13 +15347,15 @@ async function maybeSummarizeM(cfg,threadId,opts){
     const keep=_sumKeepM(ss,cfg);const win=ss.summaryWindow||60;const charLimit=SUMMARY_WINDOW_LIMITS_M[win]||600;
     const cdK=cfg.id+'|'+(threadId||'');
     if(force)_sumFailNM[cdK]=0;
+    else if(Date.now()<_sumFailCdM[cdK])return null;
     if(!force&&(_sumFailNM[cdK]|0)>=3){_sumWhyM='连续 3 次没整理成，自动摘要已暂停；点「立即更新」重试';return null}
     const existing=await getChatSummaryM(cfg,threadId);
     const B=(cfg&&(cfg._grp||cfg._group))?_grpBeatM(cfg._grp||cfg._group,keep):_winBeatM(keep,cfg.id);/* v322-p 33 */
     let tail=[];try{tail=await _sumTailM(cfg.id,threadId,seal,keep+3*B+win)}catch(e){_sumWhyM='读取聊天记录失败';return null}
     const plan=_sumPlanM(tail,_winGetM(cfg.id,threadId||null),keep,B,win,Number((existing&&existing.coveredUpTo)||0));
     const toSum=plan.before.concat(plan.leaving);
-    if(!force&&!plan.leaving.length&&plan.before.length<2)return null;
+    /* 自动整理跟随窗口前移，旧缺口随下一拍一起补，不单独发请求。 */
+    if(!force&&(!plan.cut||toSum.length<B))return null;
     if(!toSum.length){_sumWhyM='原话窗口之外的消息都已经在摘要里了';return null}
     let sumCfg=cfg;
     if(ss.summaryApiId){const sc=_cfgs.find(a=>a.id===ss.summaryApiId);if(sc&&sc.apiKey)sumCfg=sc}
@@ -15369,16 +15371,22 @@ async function maybeSummarizeM(cfg,threadId,opts){
     }
     _sumWhyM='';
     const text=await generateSummaryM(sumCfg,prev,toSum,charLimit,{user:uName,ai:aName,grp:_gNames9}).catch(e=>{if(!_sumWhyM)_sumWhyM='请求失败：'+String((e&&e.message)||e).replace(/\s+/g,' ').slice(0,140);return null});
-    if(!text){_sumFailNM[cdK]=(_sumFailNM[cdK]|0)+1;if(!_sumWhyM)_sumWhyM='API 返回了空内容';if((_sumFailNM[cdK]|0)>=3)_sumWhyM+='（已连续 '+_sumFailNM[cdK]+' 次，自动摘要暂停，点「立即更新」重试）';return null}
+    if(!text){_sumFailCdM[cdK]=Date.now()+600000;_sumFailNM[cdK]=(_sumFailNM[cdK]|0)+1;if(!_sumWhyM)_sumWhyM='API 返回了空内容';if((_sumFailNM[cdK]|0)>=3)_sumWhyM+='（已连续 '+_sumFailNM[cdK]+' 次，自动摘要暂停，点「立即更新」重试）';return null}
     {let latest=cfg.sealTimestamp;
       if(threadId){let thr1=null;try{thr1=await dbGet('chatThreads',threadId)}catch(e){}if(!thr1){_sumWhyM='找不到这个频道';return null}latest=thr1.sealTimestamp}
       else{try{const fresh=await dbGet('apiConfigs',cfg.id);latest=fresh?fresh.sealTimestamp:latest}catch(e){}}
       if(Number(latest||0)!==seal){_sumWhyM='整理期间封档线变了，这次结果没有保存，再点一次即可';return null}
     }
-    _sumFailNM[cdK]=0;
     const author=cfgName(sumCfg)+(sumCfg.id!==cfg.id?' (管家)':'');
     if(existing)await _sumHistPushM(cfg,threadId,existing,'更新前');
     const rec=await saveChatSummaryM(cfg,threadId,text,(toSum[toSum.length-1].timestamp||Date.now()),author,seal,{startedAt:startedAt||((prev&&String(prev).trim())?0:(toSum[0].timestamp||0)),chapters:chapters});
+    if(!rec){
+      _sumWhyM='摘要保存失败';
+      _sumFailCdM[cdK]=Date.now()+600000;
+      _sumFailNM[cdK]=(_sumFailNM[cdK]|0)+1;
+      return null;
+    }
+    _sumFailNM[cdK]=0;delete _sumFailCdM[cdK];
     return rec;
   }finally{_summarizingM=false}
 }

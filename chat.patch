@@ -1,0 +1,10 @@
+--- a/index.html
++++ b/index.html
+@@ -13329,2 +13329,7 @@
+ const ta=document.getElementById('cv-ta');
++// A tap can land on the composer padding or arrive without native focus.
++ta.parentElement.addEventListener('click',function(e){
++  if(e.target!==ta && e.target!==this)return;
++  if(!ta.matches(':focus'))ta.focus();
++});
+ ta.addEventListener('input',autoGrow);

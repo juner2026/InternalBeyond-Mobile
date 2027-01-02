@@ -1,0 +1,31 @@
+name: ChatInput
+on:
+  push:
+    branches: [build/chat-focus-0102]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          cp chat.patch /tmp/chat.patch
+          git switch -c fix/chat-focus-0102 561aaf6b9e2b867e1c45705fb6a5479c6593dbf1
+          git apply /tmp/chat.patch
+          echo 'ef4ee32116f40b4c434a0e09cdadb21a3aeeb2dbe1f1154876bf8dd45084b828  index.html' | sha256sum -c
+          python - <<'PY'
+          import subprocess
+          s=open('index.html').read()
+          i=s.index('// A tap can land on the composer padding')
+          script=s[s.index('>',s.rindex('<script',0,i))+1:s.index('</script>',i)]
+          subprocess.run(['node','--check'],input=script.encode(),check=True)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Focus the chat textarea for taps missed by native focus handling'
+          git push origin HEAD:fix/chat-focus-0102

@@ -30,13 +30,41 @@ function _ibP7Load(night){
     return res.json();
   })().catch(()=>{_ibP7Packs[id]=null;return null;});
 }
-try{if(localStorage.getItem('ib_m_appearance_v1')==='1'){
-  var p7night=/^(infernal|aurora)$/.test(localStorage.getItem('ib_m_theme'));
-  _ibP7Load(p7night);
-  document.documentElement.dataset.appearance='pulsation';
-  document.documentElement.classList.toggle('sp-dark',p7night);
-  document.getElementById('meta-theme-color').content=p7night?'#0c1126':'#f9dfdf';
-}}catch(e){}
+const DB_NAME='InternalBeyondDB',DB_VER=16;/* v315-p：+memVec（记忆向量指纹表，意思榜用；不在 SYNC_STORES、不进备份），15→16 *//* v72-m：+feed（Internet Beyond 动态流），两端同轮 14→15 */
+const IB_STORES=['posts','categories','about','music','apiSettings','chatMessages','letters','apiConfigs','groups','blogComments','memories','chatThreads','chatSummaries','uploadedFiles','blogAnnotations','projects','projectFiles','autoMemory','calEvents','calNotes','calLedger','feed','memVec'];
+function openDB(){return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,DB_VER);
+  var _t9=setTimeout(function(){try{reject(new Error('本地数据库 15 秒未响应，可能被另一个 IB 窗口占用'))}catch(e){}},15000);req.onblocked=function(){try{toast('数据库被另一个 IB 页面占用，请关闭其它 IB 窗口')}catch(e){}};/* v246-p */
+  req.onupgradeneeded=e=>{
+    try{clearTimeout(_t9)}catch(x){}
+    const d=e.target.result;
+    IB_STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='categories'?'name':'id'})});
+    try{const st=e.target.transaction.objectStore('chatMessages');if(!st.indexNames.contains('byFriend'))st.createIndex('byFriend','friendId',{unique:false})}catch(ex){}
+    try{const pf=e.target.transaction.objectStore('projectFiles');if(!pf.indexNames.contains('byProject'))pf.createIndex('byProject','projectId',{unique:false})}catch(ex){}
+    try{const am=e.target.transaction.objectStore('autoMemory');if(!am.indexNames.contains('byFriend'))am.createIndex('byFriend','friendId',{unique:false})}catch(ex){}
+  };
+  req.onsuccess=()=>{clearTimeout(_t9);const db=req.result;try{db.onversionchange=function(){try{db.close()}catch(e){}}}catch(e){}resolve(db)};/* v246-p */
+  req.onerror=()=>{clearTimeout(_t9);reject(req.error)};
+})}
+// Resolve appearance before either splash. Share the connection with init.
+const _ibDbReady=openDB().catch(()=>null);
+let p7night=false;
+try{p7night=/^(infernal|aurora)$/.test(localStorage.getItem('ib_m_theme'));}catch{}
+const _ibAppearanceReady=_ibDbReady.then(conn=>new Promise((resolve,reject)=>{
+  const req=conn.transaction('apiSettings').objectStore('apiSettings').get('ib_m_appearance_v1');
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+})).catch(()=>null).then(fallback=>{
+  let value=fallback?.value;
+  try{value??=localStorage.getItem('ib_m_appearance_v1');}catch{}
+  if(value==='1'){
+    _ibP7Load(p7night);
+    document.documentElement.dataset.appearance='pulsation';
+    document.documentElement.classList.toggle('sp-dark',p7night);
+    document.getElementById('meta-theme-color').content=p7night?'#0c1126':'#f9dfdf';
+  }
+  return fallback;
+});
 </script>
 <style>
 html[data-appearance=pulsation]{--p7-first:#f9dfdf}
@@ -2607,7 +2635,7 @@ html.sp-dark #ib-splash,body.theme-infernal #ib-splash{
   --sp-fill-c:rgba(180,194,210,.72);
   --sp-fill-glow:rgba(105,129,157,.12)
 }
-html[data-appearance=pulsation] #ib-splash[aria-hidden] #ibs-ui{display:none}
+#ib-splash[data-pending] #ibs-ui,html[data-appearance=pulsation] #ib-splash[aria-hidden] #ibs-ui{display:none}
 #ibs-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 /* 静态退路：同样的构图，一团冷光在灭点 */
 html.ibs-nogl #ibs-cv{display:none}
@@ -2764,7 +2792,7 @@ body.ib-gd-show.ib-reduce #topbar,body.ib-gd-show.ib-reduce #dock{-webkit-backdr
 try{if(localStorage.getItem('ib_m_theme')==='infernal')document.body.classList.add('theme-infernal')}catch(e){}
 try{if(localStorage.getItem('ib_reduce')==='1')document.body.classList.add('ib-reduce')}catch(e){}try{if(localStorage.getItem('ib_fx')==='mid')document.body.classList.add('ib-fx-mid')}catch(e){}/* v223-p：特效质量「中」也从第一帧起生效 */
 </script>
-<div id="ib-splash" aria-hidden="true">
+<div id="ib-splash" aria-hidden="true" data-pending>
   <canvas id="ibs-cv"></canvas>
   <div id="ibs-ui">
     <div class="ibs-box">
@@ -2777,15 +2805,6 @@ try{if(localStorage.getItem('ib_reduce')==='1')document.body.classList.add('ib-r
     </div>
   </div>
 </div>
-<script>
-// Keep SHRINE's light DOM intact for GUIDE replay, but never paint it on the ward desk.
-if(document.documentElement.dataset.appearance==='pulsation'){
-  const sp=document.getElementById('ib-splash');
-  sp.attachShadow({mode:'open'}).innerHTML=`<div id="ma-wait" role="status" style="position:absolute;inset:0;z-index:21;display:grid;place-items:center;background:var(--p7-first);color:${p7night?'#fff6e9':'#561228'};font:14px/1.8 var(--ib-song);letter-spacing:.2em">潮声渐近，请稍候。</div>`;
-  sp.removeAttribute('aria-hidden');
-  sp.style.height='100dvh';
-}
-</script>
 <noscript><style>#ib-splash{display:none}</style></noscript>
 <template id="ib-onb-tpl"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -3372,6 +3391,15 @@ input.pr{padding-right:42px!important}
 </template>
 <script>
 
+_ibAppearanceReady.then(()=>{
+document.getElementById('ib-splash').removeAttribute('data-pending');
+// Keep SHRINE's light DOM intact for GUIDE replay, but never paint it on the ward desk.
+if(document.documentElement.dataset.appearance==='pulsation'){
+  const sp=document.getElementById('ib-splash');
+  sp.attachShadow({mode:'open'}).innerHTML=`<div id="ma-wait" role="status" style="position:absolute;inset:0;z-index:21;display:grid;place-items:center;background:var(--p7-first);color:${p7night?'#fff6e9':'#561228'};font:14px/1.8 var(--ib-song);letter-spacing:.2em">潮声渐近，请稍候。</div>`;
+  sp.removeAttribute('aria-hidden');
+  sp.style.height='100dvh';
+}
 (function(){try{if(document.documentElement.dataset.appearance==='pulsation'||localStorage.getItem('ib_shrine')!=='0')return;var sp=document.getElementById('ib-splash'),st=document.getElementById('ib-splash-style');if(!sp||!st)return;
 window._ibSpNew={css:st.textContent,html:sp.innerHTML};/* 手机端 v698：新开屏的样式和结构留一份，GUIDE 再走一遍新手教程要用 */
 st.textContent="\n\n#ib-splash{\n  position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:6000;overflow:hidden;background:#dfe9f6;\n  isolation:isolate;contain:layout paint;transform:translateZ(0);backface-visibility:hidden;will-change:opacity;\n  --sp-line-w:min(300px,72vw);\n  --sp-gap:14px;\n  --sp-title:rgba(31,53,82,.92);\n  --sp-sub:rgba(43,66,96,.76);\n  --sp-track-top:rgba(247,251,255,.52);\n  --sp-track-bottom:rgba(201,220,242,.23);\n  --sp-track-line:rgba(241,247,255,.78);\n  --sp-track-inner:rgba(62,98,143,.13);\n  --sp-fill-a:rgba(105,153,202,.74);\n  --sp-fill-b:rgba(139,182,222,.80);\n  --sp-fill-c:rgba(190,217,243,.85);\n  --sp-fill-glow:rgba(101,154,207,.22);\n  --sp-breath:rgba(111,163,217,.27)\n}\nhtml.sp-dark #ib-splash,body.theme-infernal #ib-splash{\n  background:#141a2e;\n  --sp-title:rgba(255,255,255,.96);\n  --sp-sub:rgba(232,238,247,.84);\n  --sp-track-top:rgba(214,226,243,.13);\n  --sp-track-bottom:rgba(70,86,111,.09);\n  --sp-track-line:rgba(202,216,236,.23);\n  --sp-track-inner:rgba(0,0,0,.26);\n  --sp-fill-a:rgba(109,129,153,.62);\n  --sp-fill-b:rgba(139,157,179,.68);\n  --sp-fill-c:rgba(180,194,210,.72);\n  --sp-fill-glow:rgba(105,129,157,.12);\n  --sp-breath:rgba(149,167,190,.18)\n}\n#ib-splash .sp-bg{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--bgimg) center/cover no-repeat;\n  transform:translateZ(0);backface-visibility:hidden}\n#ib-splash .sp-veil{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--scrim);\n  transform:translateZ(0);backface-visibility:hidden}\n\n/* 中央信息：所有主体共用同一宽度、同一 50vw 中轴。 */\n#ib-splash .sp-center{position:absolute;left:50%;top:47%;width:100%;transform:translate(-50%,-50%);\n  display:flex;flex-direction:column;align-items:center;gap:var(--sp-gap);padding:0 26px;\n  opacity:0;animation:spIn .72s cubic-bezier(.2,.75,.25,1) .42s forwards}\n@keyframes spIn{from{opacity:0;transform:translate(-50%,-50%)}to{opacity:1;transform:translate(-50%,-50%)}}\n\n\n.sp-loading{position:relative;width:var(--sp-line-w);margin:0;text-align:center;\n  font-family:var(--sys);font-style:italic;font-weight:600;font-synthesis:style;\n  font-size:clamp(.88rem,3.55vw,.98rem);line-height:1.08;letter-spacing:.01em;\n  color:var(--sp-title);text-shadow:0 1px 4px rgba(255,255,255,.40);white-space:nowrap}\nhtml.sp-dark .sp-loading,body.theme-infernal .sp-loading{\n  text-shadow:0 1px 3px rgba(8,16,34,.24),0 3px 12px rgba(8,16,34,.18)}\n.sp-loading-word{position:relative;display:inline-block}\n.sp-dots{position:static;display:inline-block;vertical-align:baseline;margin-left:.08em;width:1.15em;\n  text-align:left;letter-spacing:.02em;white-space:nowrap}/* v219-p ：省略点占位参与居中，整行视觉重心回到中轴 */\n.sp-dots.sp-dots6{width:2.3em}/* v130：Welcome 尾部 6 点循环专用宽度档 */\n\n/* 进度条：轨道本体就是 --sp-line-w，百分比绝对挂右侧，绝不参与居中计算。无滑头。 */\n.sp-prog{position:relative;display:flex;align-items:center;gap:10px;width:auto;margin:0;isolation:isolate}/* v219-p ：轨道＋百分比作为一组居中（原来百分比绝对挂右侧，整组偏右） */\n.sp-prog::before{content:\"\";position:absolute;z-index:0;left:-3%;right:-3%;top:50%;height:16px;transform:translateY(-50%) scaleX(.965);border-radius:999px;\n  background:radial-gradient(ellipse at center,var(--sp-breath) 0%,rgba(112,145,181,.075) 42%,transparent 74%);\n  opacity:.14;pointer-events:none;animation:spBreathGlow 2.45s ease-in-out .55s infinite}/* v219-p ：去掉 filter:blur(6px)，渐变本身已是软边 */\n@keyframes spBreathGlow{0%,100%{opacity:.10;transform:translateY(-50%) scaleX(.965)}50%{opacity:.48;transform:translateY(-50%) scaleX(1.015)}}\n.sp-track{position:relative;z-index:1;flex:none;width:var(--sp-line-w);height:6px;border-radius:999px;overflow:hidden;isolation:isolate;\n  background:linear-gradient(180deg,var(--sp-track-top),var(--sp-track-bottom));\n  border:1px solid var(--sp-track-line);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 var(--sp-track-inner),0 5px 18px rgba(31,61,96,.12);\n  transform:translateZ(0);backface-visibility:hidden}\nhtml.sp-dark .sp-track,body.theme-infernal .sp-track{\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 var(--sp-track-inner),0 5px 18px rgba(0,0,0,.22)}\n.sp-track::before{content:\"\";position:absolute;z-index:3;left:7px;right:7px;top:1px;height:1px;border-radius:999px;\n  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72) 26%,rgba(255,255,255,.32) 70%,transparent);\n  opacity:.7;pointer-events:none}\n.sp-fill{position:absolute;z-index:1;left:0;top:0;bottom:0;width:100%;border-radius:inherit;overflow:hidden;\n  background:linear-gradient(90deg,var(--sp-fill-a) 0%,var(--sp-fill-b) 58%,var(--sp-fill-c) 100%);\n  box-shadow:inset 0 1px 0 rgba(255,255,255,.54),inset 0 -1px 0 rgba(26,83,139,.16),0 0 14px var(--sp-fill-glow);\n  transform-origin:left center;transform:translateZ(0) scaleX(0);will-change:transform;backface-visibility:hidden}\n.sp-fill::before{content:\"\";position:absolute;inset:0;width:62%;\n  background:linear-gradient(105deg,transparent 0 28%,rgba(255,255,255,.26) 45%,transparent 63%);\n  transform:translateX(-135%);animation:spLiquidSheen 3.2s cubic-bezier(.45,0,.3,1) .8s infinite;opacity:.38;pointer-events:none}\n@keyframes spLiquidSheen{0%,18%{transform:translateX(-135%)}68%,100%{transform:translateX(235%)}}\n.sp-pct{position:relative;z-index:2;flex:none;width:2.6em;display:block;text-align:left;\n  font-family:var(--sys);font-style:normal;font-weight:500;font-size:10.5px;line-height:1;letter-spacing:0;\n  color:var(--sp-sub);text-shadow:0 1px 4px rgba(255,255,255,.40);\n  font-variant-numeric:tabular-nums;white-space:nowrap}\nhtml.sp-dark .sp-pct,body.theme-infernal .sp-pct{\n  text-shadow:0 1px 2px rgba(8,14,28,.50),0 3px 10px rgba(8,14,28,.32)}\n\n/* Welcome：与轨道同宽、同中轴；排版参数按锁屏顶部欢迎语口径。 */\n.sp-welcome{width:var(--sp-line-w);min-height:1.08em;text-align:center;\n  font-family:var(--sys);font-weight:600;font-size:clamp(.88rem,3.55vw,.98rem);line-height:1.08;\n  letter-spacing:.01em;color:var(--sp-sub);text-shadow:0 1px 4px rgba(255,255,255,.40);white-space:nowrap;\n  opacity:1;transform:none}\nhtml.sp-dark .sp-welcome,body.theme-infernal .sp-welcome{\n  text-shadow:0 1px 2px rgba(8,14,28,.50),0 3px 10px rgba(8,14,28,.32)}\n\n/* 状态控制 */\n#ib-splash.paused *,#ib-splash.suspended *{animation-play-state:paused!important}\n#ib-splash.paused .sp-prog::before,#ib-splash.paused .sp-fill::before,\n#ib-splash.suspended .sp-prog::before,#ib-splash.suspended .sp-fill::before{animation-play-state:paused!important}\n#ib-splash.done{opacity:0;transition:opacity .72s ease}\n@media (prefers-reduced-motion:reduce){\n  #ib-splash .sp-center{animation-duration:.2s;animation-delay:0s}\n  .sp-fill::before{animation:none;opacity:.2}\n  .sp-prog::before{animation:none;opacity:.14}}\n";
@@ -4797,6 +4825,7 @@ if(document.hidden)onVis();                                                     
 }catch(e){try{var bad=document.getElementById('ib-splash');if(bad)bad.remove();var fp=document.getElementById('ib-splash-firstpaint');if(fp)fp.remove();document.documentElement.classList.remove('sp-dark');document.documentElement.classList.remove('ibs-nogl');document.documentElement.classList.remove('ibo-hide');document.body.classList.remove('ibo-live')}catch(x){}}
 };
 window._ibSplashRun();
+});
 </script>
 
 <div id="top-veil" aria-hidden="true"></div><!-- v69-m t4：顶栏上方渐变帘，盖住滚动透出的文字 -->
@@ -8108,23 +8137,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
 const SEC_RENDER={};
 var _gwFeedQ=[];function _gwCkM(m){return _keyOf(m&&m.friendId||'',m&&m.threadId||'')}
 /* ═══════════ 与电脑版一致的数据层 ═══════════ */
-const DB_NAME='InternalBeyondDB',DB_VER=16;/* v315-p：+memVec（记忆向量指纹表，意思榜用；不在 SYNC_STORES、不进备份），15→16 *//* v72-m：+feed（Internet Beyond 动态流），两端同轮 14→15 */
-const IB_STORES=['posts','categories','about','music','apiSettings','chatMessages','letters','apiConfigs','groups','blogComments','memories','chatThreads','chatSummaries','uploadedFiles','blogAnnotations','projects','projectFiles','autoMemory','calEvents','calNotes','calLedger','feed','memVec'];
 let db=null;
-function openDB(){return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(DB_NAME,DB_VER);
-  var _t9=setTimeout(function(){try{reject(new Error('本地数据库 15 秒未响应，可能被另一个 IB 窗口占用'))}catch(e){}},15000);req.onblocked=function(){try{toast('数据库被另一个 IB 页面占用，请关闭其它 IB 窗口')}catch(e){}};/* v246-p */
-  req.onupgradeneeded=e=>{
-    try{clearTimeout(_t9)}catch(x){}
-    const d=e.target.result;
-    IB_STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='categories'?'name':'id'})});
-    try{const st=e.target.transaction.objectStore('chatMessages');if(!st.indexNames.contains('byFriend'))st.createIndex('byFriend','friendId',{unique:false})}catch(ex){}
-    try{const pf=e.target.transaction.objectStore('projectFiles');if(!pf.indexNames.contains('byProject'))pf.createIndex('byProject','projectId',{unique:false})}catch(ex){}
-    try{const am=e.target.transaction.objectStore('autoMemory');if(!am.indexNames.contains('byFriend'))am.createIndex('byFriend','friendId',{unique:false})}catch(ex){}
-  };
-  req.onsuccess=()=>{clearTimeout(_t9);db=req.result;try{db.onversionchange=function(){try{db.close()}catch(e){}}}catch(e){}resolve(db)};/* v246-p */
-  req.onerror=()=>{clearTimeout(_t9);reject(req.error)};
-})}
 function dbGet(s,k){return new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function dbGetAll(s){return new Promise((res,rej)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
 function _amAkaM(entries){const out=[];try{(entries||[]).forEach(function(e){const c=String((e&&e.content)||'');const re=/([^\s，。；：:,.;、（）()「」\[\]【】《》]{1,12})[（(]\s*(?:代称|也叫|又称|别称)[：:]?\s*([^）)]{1,80})[）)]/g;/* v350-p：界面与说明叫「代称」，也认「也叫」「又称」「别称」 */let m;while((m=re.exec(c))){const n=m[1].trim();m[2].split(/[、，,/／\s]+/).map(function(x){return x.trim()}).filter(function(x){return x.length>=2&&x!==n}).forEach(function(x){out.push({a:x,n:n})})}})}catch(e){}return out.slice(0,60)}
@@ -13691,7 +13704,7 @@ function _amRcLineM(rs){var T=_IBT754,its=[];(rs||[]).forEach(function(r){if(!r)
   if(s&&r.cut&&r.ok!==false)s+=_ibFillM(T.am_cut,{N:r.cut});
   if(s)its.push(s)});
   return its.length?_ibFillM(T.am_frame,{ITEMS:its.join('；')}):''}
-function _fileCapM(){try{var v=parseInt(localStorage.getItem('ib_fileCap')||'',10);if(v===15000)return v;if(v===30000||v===60000||v===100000)return 100000;if(v===120000||v===300000||v===1000000)return 1000000}catch(e){}return 100000}/* 手机端 v869：均衡 60000 → 100000（默认）、全读 300000 → 1000000；原来存的旧值认作新的同一档 */
+function _fileCapM(){try{var v=parseInt(_wsPref('ib_fileCap')||'',10);if(v===15000)return v;if(v===30000||v===60000||v===100000)return 100000;if(v===120000||v===300000||v===1000000)return 1000000}catch(e){}return 100000}/* 手机端 v869：均衡 60000 → 100000（默认）、全读 300000 → 1000000；原来存的旧值认作新的同一档 */
 function _fileOutlineM(t,maxN,maxC){
   maxN=maxN||60;maxC=maxC||1600;var lines=String(t||'').split('\n'),out=[],last=-99,gap=Math.max(6,Math.ceil(lines.length/maxN));
   var head=/^\s*(#{1,6}\s|第[一二三四五六七八九十百千零〇0-9]+[章节回卷部篇集]|chapter\s+\d+|part\s+\d+|[一二三四五六七八九十]+[、.．]|\d+[.、．]\s*\S)/i;
@@ -18289,7 +18302,7 @@ try{var _otg=$('out-trig');if(_otg){loadOUT().then(_outTrigPaint);_otg.addEventL
 try{var _ot=$('out-tools');if(_ot){loadOUT().then(function(){_ot.value=String(_out.toolRounds!=null?_out.toolRounds:2)});_ot.addEventListener('change',async e=>{await loadOUT();_out.toolRounds=Math.max(0,Math.min(5,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v84-m r1：工具连续调用轮数（任务 1） */
 try{var _obc=$('out-btcap');if(_obc){loadOUT().then(function(){_obc.value=String(_out.btCap!=null?_out.btCap:4)});_obc.addEventListener('change',async e=>{await loadOUT();_out.btCap=Math.max(0,Math.min(10,parseInt(e.target.value)||0));try{await dbPut('apiSettings',_out)}catch(err){console.warn('[IB] outputSettings 保存失败：',err)}})}}catch(e){}/* v135-p：#5 蓝牙每回复上限 */
 function _wbRoundLabel(el){el.parentElement.dataset.rounds=el.value.padStart(2,'0')}
-try{var _iwr=$('ic-ai-rounds');if(_iwr){loadOUT().then(function(){_iwr.value=String(_out.wsRounds!=null?_out.wsRounds:3);_wbRoundLabel(_iwr)});_iwr.addEventListener('change',async function(){_wbRoundLabel(_iwr);await loadOUT();_out.wsRounds=Math.max(0,Math.min(6,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数，HELP 不计 */
+try{var _iwr=$('ic-ai-rounds');if(_iwr){_iwr.addEventListener('change',async function(){_wbRoundLabel(_iwr);await loadOUT();_out.wsRounds=Math.max(0,Math.min(6,parseInt(_iwr.value)||0));try{await dbPut('apiSettings',_out);toast('ICode 连续操作已设为 '+_out.wsRounds+' 次')}catch(e){toast('保存失败')}})}}catch(e){}/* ICode Skill：工作区独立连续轮数，HELP 不计 */
 (async function(){try{await loadMP();var _pw=_mp.pwa||{};
   [['pwa-name','name'],['pwa-short','short']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||'';el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value.trim().slice(0,24);await saveMP();_pwaApply()})}});
   [['pwa-c1','c1','#eef3fb'],['pwa-c2','c2','#0d1524']].forEach(function(pp){var el=$(pp[0]);if(el){el.value=_pw[pp[1]]||pp[2];el.addEventListener('change',async()=>{await loadMP();_mp.pwa=_mp.pwa||{};_mp.pwa[pp[1]]=el.value;await saveMP();_pwaApply()})}});
@@ -19050,7 +19063,7 @@ async function _ibXkAll(strict){var r=[];try{r=await dbGetRange('apiSettings',_I
 async function _ibXkCount(){var n=0;(await _ibXkAll()).forEach(function(x){n+=x.rows.length});return n}
 function _ibXkMerge(old,rows){var out=[],ix={};function key(r){return (typeof r.id==='string'||typeof r.id==='number')?('i:'+r.id):('j:'+JSON.stringify(r))}function add(r,ow){if(!r||typeof r!=='object')return;var k=key(r);if(ix[k]==null){ix[k]=out.length;out.push(r)}else if(ow)out[ix[k]]=r}(Array.isArray(old)?old:[]).forEach(function(r){add(r,false)});(Array.isArray(rows)?rows:[]).forEach(function(r){add(r,true)});return out}
 async function _ibXkPut(data,keys){var n=0;for(var i=0;i<keys.length;i++){var k=keys[i],rows=(Array.isArray(data[k])?data[k]:[]).filter(function(x){return x&&typeof x==='object'});if(!rows.length)continue;var old=null;try{old=await dbGet('apiSettings',_IBXK+k)}catch(e){}await dbPut('apiSettings',{id:_IBXK+k,k:k,rows:_ibXkMerge(old&&old.rows,rows),at:Date.now()});n+=rows.length}return n}
-async function _ibXkOut(data){var ks=await _ibXkAll(),n=0;ks.forEach(function(x){var k=x.k;if(SYNC_STORES.indexOf(k)>=0||k==='media'||data[k]!==undefined||!x.rows.length)return;data[k]=x.rows;n+=x.rows.length});if(Array.isArray(data.apiSettings))data.apiSettings=data.apiSettings.filter(function(r){return !(r&&typeof r.id==='string'&&r.id.indexOf(_IBXK)===0)});return n}
+async function _ibXkOut(data){var ks=await _ibXkAll(),n=0;ks.forEach(function(x){var k=x.k;if(SYNC_STORES.indexOf(k)>=0||k==='media'||data[k]!==undefined||!x.rows.length)return;data[k]=x.rows;n+=x.rows.length});if(Array.isArray(data.apiSettings))data.apiSettings=data.apiSettings.filter(function(r){return !(r&&typeof r.id==='string'&&(r.id.indexOf(_IBXK)===0||r.id==='ib_wsLocal'))});return n}
 async function renderDataSum(){
   const box=$('data-counts');box.innerHTML='';
   for(const s of SYNC_STORES){
@@ -19187,7 +19200,7 @@ async function _mioRunExport(){
         var _ce=null;
         await dbEach(s,function(v){try{
           if(!v)return;
-          if(s==='apiSettings'&&v.id==='ib_fsSyncDir')return;if(s==='apiSettings'&&typeof v.id==='string'&&v.id.indexOf(_IBXK)===0)return;/* v376-p：原样保留的那几条下面还原成分段，设置表里不带 */if(s==='apiSettings'&&v.id==='ibCtxLedger')return;if(s==='apiSettings'&&v.id==='memLines'&&!_mioLines)return;/* 同电脑版：目录句柄不进备份；v315-p：不勾就不带脉络目录 */
+          if(s==='apiSettings'&&(v.id==='ib_fsSyncDir'||v.id==='ib_wsLocal'))return;if(s==='apiSettings'&&typeof v.id==='string'&&v.id.indexOf(_IBXK)===0)return;/* v376-p：原样保留的那几条下面还原成分段，设置表里不带 */if(s==='apiSettings'&&v.id==='ibCtxLedger')return;if(s==='apiSettings'&&v.id==='memLines'&&!_mioLines)return;/* 同电脑版：目录句柄不进备份；v315-p：不勾就不带脉络目录 */
           if(s==='chatMessages'){v=Object.assign({},v);delete v.upstreamRaw;delete v.thinkingSources;delete v.ctxSnap}/* v353-p：上下文账本的快照与登记表都不进备份 */
           if(_mioNoKey&&(s==='apiConfigs'||s==='apiSettings'))v=_ibNoKeyM(v);
           var j1=JSON.stringify(v);parts.push((n1?',':'')+j1);n1++;psz+=j1.length;
@@ -19567,12 +19580,14 @@ function _lkPatternSheet(){
   let dark=false;
   try{var _tm0=localStorage.getItem('ib_m_theme')||'internal';if(_tm0==='aurora')_tm0='infernal';window._ibThemeMode=_tm0;dark=(_tm0==='infernal')}catch(e){}/* v86-m r5：aurora 存值降级为 infernal（本轮任务 1） */
   applyTheme(dark);/* v85-m：启动恢复三态（任务 4） */
-  try{await openDB()}catch(e){
+  db=await _ibDbReady;
+  if(!db){
     try{if(typeof _lkVeilOff==='function')_lkVeilOff()}catch(e2){}/* fix-r4：数据库打不开时也撤预遮罩，露出提示（任务 8） */
     window._ibBootDone=true;/* v246-p */document.querySelector('main').innerHTML='<div class="empty">本地数据库无法打开。<br>请换用 Chrome / Edge / Safari 直接打开本文件。</div>';
     return;
   }
   try{
+  await _wsRestorePrefs();
   await loadMP();
   try{await IBAmx.load()}catch(e){}/* 手机端 v949：记忆档案的分类表先读进内存 */
   try{if(navigator.storage&&navigator.storage.persist&&navigator.storage.persisted){navigator.storage.persisted().then(function(p){if(!p)return navigator.storage.persist()}).catch(function(){})}}catch(e){}
@@ -19608,7 +19623,7 @@ function _lkPatternSheet(){
   window._ibPulsationHostReady=true;
   const choice=$('ib-p7-choice'), hint=$('ib-p7-status');
   try{
-    const fallback=await dbGet('apiSettings','ib_m_appearance_v1');
+    const fallback=await _ibAppearanceReady;
     if(fallback) choice.dataset.fallback=fallback.value;
   }catch{}
   let loading=false, pending;
@@ -21735,14 +21750,40 @@ try{(function(){var sh=$('sheet-icrun');if(!sh||typeof MutationObserver!=='funct
 try{$('icf-run').addEventListener('click',function(){if(_icFile)_icRunOpenM(_icFile)});$('icr-again').addEventListener('click',function(){_icRunGoM()});$('icr-send').addEventListener('click',_icRunSendM)}catch(e){}
 $('ic-back').addEventListener('click',()=>{_icView='projs';renderIcode()});
 
-function _wsRunMode(){try{return localStorage.getItem('ib_wsRunMode')==='auto'?'auto':'ask'}catch(e){return 'ask'}}
-function _wsFineOn(){try{return localStorage.getItem('ib_wsFineTools')==='1'}catch(e){return false}}/* v88-m 任务④：精细文件工具总开关（默认关） */
-function _wsToggleRunMode(){try{localStorage.setItem('ib_wsRunMode',_wsRunMode()==='auto'?'ask':'auto')}catch(e){}_wsSyncRunSwitch();toast('ICode 已切换为「'+(_wsRunMode()==='auto'?'自动执行':'逐步确认')+'」')}
+// Device-only overrides when localStorage rejects a workspace preference.
+const _wsLocal={id:'ib_wsLocal'};
+function _wsPref(key){
+  if(key in _wsLocal)return _wsLocal[key];
+  try{return localStorage.getItem(key)}catch{return null}
+}
+async function _wsSavePref(key,value){
+  let saved=false;
+  try{localStorage.setItem(key,value);saved=true}catch{}
+  if(saved && !(key in _wsLocal))return;
+  if(saved)delete _wsLocal[key];
+  else _wsLocal[key]=value;
+  try{await dbPut('apiSettings',_wsLocal)}catch{
+    toast('工作区设置已更改，但未能保存，重新打开后可能恢复原设置。');
+  }
+}
+async function _wsRestorePrefs(){
+  const prefs=await dbGet('apiSettings',_wsLocal.id).catch(()=>null);
+  for(const key of ['ib_wsRunMode','ib_wsFineTools','ib_fileCap']){
+    if(typeof prefs?.[key]==='string')_wsLocal[key]=prefs[key];
+  }
+  _wsSyncRunSwitch();_wsFineSync();
+  $('icf-cap').value=String(_fileCapM());
+  const out=await loadOUT(), rounds=$('ic-ai-rounds');
+  rounds.value=String(out.wsRounds??3);_wbRoundLabel(rounds);
+}
+function _wsRunMode(){return _wsPref('ib_wsRunMode')==='auto'?'auto':'ask'}
+function _wsFineOn(){return _wsPref('ib_wsFineTools')==='1'}
+function _wsToggleRunMode(){_wsSavePref('ib_wsRunMode',_wsRunMode()==='auto'?'ask':'auto');_wsSyncRunSwitch();toast('ICode 已切换为「'+(_wsRunMode()==='auto'?'自动执行':'逐步确认')+'」')}
 function _wsSyncRunSwitch(){var sw=$('ws-run-switch');if(!sw)return;var on=_wsRunMode()==='auto';sw.classList.toggle('on',on);sw.setAttribute('aria-pressed',on?'true':'false');var rr=$('ic-ai-rounds');if(rr){rr.disabled=!on;rr.parentElement.classList.toggle('wb-off',!on);rr.style.opacity=on?'1':'.45';rr.title=on?'自动模式下允许 AI 连续执行的工作区步骤数':'Script 已关闭：当前为逐步确认模式'}}
 $('ws-run-switch').addEventListener('click',_wsToggleRunMode);
 function _wsFineSync(){try{var s=$('ic-fine-state');if(s){s.textContent=_wsFineOn()?'已开启':'未开启';s.classList.toggle('on',_wsFineOn())}var t=$('icf-on');if(t)sw2(t,_wsFineOn())}catch(e){}}/* v88-m 任务④ */
-try{$('ic-fine-open').addEventListener('click',function(){_wsFineSync();openSheet('sheet-icfine')});$('icf-on').addEventListener('click',function(){try{localStorage.setItem('ib_wsFineTools',_wsFineOn()?'0':'1')}catch(e){}_wsFineSync();toast('精细文件工具已'+(_wsFineOn()?'开启':'关闭')+'；下一条消息重建一次提示缓存')});_wsFineSync()}catch(e){}
-try{var _icCap9=$('icf-cap');if(_icCap9){_icCap9.value=String(_fileCapM());_icCap9.addEventListener('change',function(){try{localStorage.setItem('ib_fileCap',_icCap9.value)}catch(e){}toast('附件正文上限已改为 '+_icCap9.value+' 字符，下一条消息起生效')})}}catch(e){}/* v221-p：附件正文闸三档（本机） */
+try{$('ic-fine-open').addEventListener('click',function(){_wsFineSync();openSheet('sheet-icfine')});$('icf-on').addEventListener('click',function(){_wsSavePref('ib_wsFineTools',_wsFineOn()?'0':'1');_wsFineSync();toast('精细文件工具已'+(_wsFineOn()?'开启':'关闭')+'；下一条消息重建一次提示缓存')});_wsFineSync()}catch(e){}
+try{var _icCap9=$('icf-cap');if(_icCap9){_icCap9.value=String(_fileCapM());_icCap9.addEventListener('change',function(){_wsSavePref('ib_fileCap',_icCap9.value);toast('附件正文上限已改为 '+_icCap9.value+' 字符，下一条消息起生效')})}}catch(e){}/* v221-p：附件正文闸三档（本机） */
 _wsSyncRunSwitch();
 $('ic-import').addEventListener('click',()=>$('ic-import-file').click());
 $('ic-import-file').addEventListener('change',async e=>{/* v55-m t28：用户侧只能导入文件（文本按原文、其他按 dataURL 存入当前文件夹） */
@@ -41994,7 +42035,7 @@ function registry(){var m=mp(),rows=[];if(!m)return rows;
   (function walk(o,pre,d){if(!o||typeof o!=='object'||d>3)return;Object.keys(o).forEach(function(k){var v=o[k],p=pre?pre+'.'+k:k;if(BLOCK.test(p)||p==='helper.on'||v===null||v===undefined)return;var t=typeof v;if(t==='object'){if(!Array.isArray(v))walk(v,p,d+1);return}if(t==='function'||(t==='string'&&v.length>60&&p!=='vidgen.preset'&&p!=='vidgen.extra'))return;rows.push({path:p,val:v,type:t})})})(m,'',0);
   var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
   rows.push({path:'local.ib_reduce',val:g('ib_reduce')==='1',type:'boolean'});
-  rows.push({path:'local.ib_wsFineTools',val:g('ib_wsFineTools')==='1',type:'boolean'});
+  rows.push({path:'local.ib_wsFineTools',val:_wsFineOn(),type:'boolean'});
   rows.push({path:'local.ib_fileCap',val:(typeof _fileCapM==='function')?_fileCapM():100000,type:'number'});
   rows.push({path:'local.ib_sysSplit',val:g('ib_sysSplit')!=='0',type:'boolean'});
   try{outRows(rows)}catch(e){}try{perAiLabel(rows)}catch(e){}
@@ -42030,7 +42071,7 @@ async function write(path,v){var m=mp();
   if(path.indexOf('api.')===0){var pa=path.slice(4),ix=pa.indexOf('.'),id=pa.slice(0,ix),f=pa.slice(ix+1);var c=cfgsLive().filter(function(x){return x.id===id})[0];if(!c)throw new Error('没有这个 API');if(f==='temperature'){v=Math.max(0,Math.min(2,Number(v)))}if(f==='thinkingEnabled'||f==='thinkNote'){var on9=(v===true||v==='true'||v===1||v==='1'),isN9=(f==='thinkNote');if(on9){c.thinkingEnabled=true;c.thinkNote=isN9}else if(!!(c.thinkingEnabled&&c.thinkNote)===isN9){c.thinkingEnabled=false;c.thinkNote=false}}else c[f]=v;await dbPut('apiConfigs',c);try{if(typeof renderFriends==='function')renderFriends()}catch(e){}try{if(typeof renderApiList==='function')renderApiList()}catch(e){}return}
   if(path.indexOf('call.')===0){var pc=path.slice(5),ic=pc.indexOf('.'),cid=pc.slice(0,ic),cf=pc.slice(ic+1);if(cf==='vbLang'&&['','en','ja','ko'].indexOf(String(v))<0)throw new Error('语音条语言只能是空 / en / ja / ko');await loadCALL();var pp=_ibcsP(cid);pp[cf]=(cf==='vbLang')?String(v||''):(v?1:0);await saveCALL();return}
   if(path.indexOf('out.')===0){var ko=path.slice(4);if(typeof loadOUT!=='function')throw new Error('这项在本机不可用');await loadOUT();if(ko==='maxContinues')_out.maxContinues=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='maxTokens')_out.maxTokens=Math.max(0,parseInt(v,10)||0);else if(ko==='toolRounds')_out.toolRounds=Math.max(0,Math.min(5,parseInt(v,10)||0));else if(ko==='btCap')_out.btCap=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(ko==='wsRounds')_out.wsRounds=Math.max(0,Math.min(10,parseInt(v,10)||0));else throw new Error('设置表里没有 '+path);await dbPut('apiSettings',_out);return}
-  if(path.indexOf('local.')===0){var k=path.slice(6);try{localStorage.setItem(k,typeof v==='boolean'?(v?'1':'0'):String(v))}catch(e){}if(k==='ib_reduce'){if(m){m.ui=m.ui||{};m.ui.reduce=!!v}document.body.classList.toggle('ib-reduce',!!v)}}
+  if(path.indexOf('local.')===0){var k=path.slice(6);if(k==='ib_wsFineTools'||k==='ib_fileCap'){await _wsSavePref(k,typeof v==='boolean'?(v?'1':'0'):String(v));_wsFineSync();document.getElementById('icf-cap').value=String(_fileCapM());return}try{localStorage.setItem(k,typeof v==='boolean'?(v?'1':'0'):String(v))}catch(e){}if(k==='ib_reduce'){if(m){m.ui=m.ui||{};m.ui.reduce=!!v}document.body.classList.toggle('ib-reduce',!!v)}}
   else{if(!m)throw new Error('设置未加载');var ps=path.split('.'),o=m;for(var i=0;i<ps.length-1;i++){o[ps[i]]=o[ps[i]]||{};o=o[ps[i]]}o[ps[ps.length-1]]=v;if(path==='ui.reduce'){try{localStorage.setItem('ib_reduce',v?'1':'0')}catch(e){}document.body.classList.toggle('ib-reduce',!!v)}}
   await save();applyAll()}
 function applyAll(){try{if(typeof _uiApply==='function')_uiApply()}catch(e){}try{if(window.IBFx&&IBFx.apply)IBFx.apply()}catch(e){}try{if(typeof _vzApply==='function')_vzApply()}catch(e){}try{if(typeof _uiCustomApply==='function')_uiCustomApply()}catch(e){}try{if(typeof _uvSync==='function')_uvSync()}catch(e){}try{if(typeof _vzSync==='function')_vzSync()}catch(e){}try{if(typeof _wsFineSync==='function')_wsFineSync()}catch(e){}try{vis()}catch(e){}}

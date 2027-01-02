@@ -1,0 +1,27 @@
+name: P7Preference
+on:
+  push:
+    branches: [build/p7-pref-0102]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          set -eu
+          mv pref.patch "$RUNNER_TEMP/pref.patch"
+          git switch -c fix/p7-pref-0102 33e9cc9dc8816001c2034411e63a38b5a788b2c9
+          git apply "$RUNNER_TEMP/pref.patch"
+          echo '0bb680e96c4fc4c1daaa78fe7d474395b1105a63153ff09c77385b8d32777b87  index.html' | sha256sum -c -
+          echo 'dcbc5f3a5c81a95527ca4f014fc39c4b38a93a3a2abead9d6672d7bfb39aab15  assets/pulsation/desk.js' | sha256sum -c -
+          node --check assets/pulsation/desk.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/desk.js
+          git commit -m '修复本地存储写入失败时第七病房无法切换，使用 IndexedDB 备用保存主题'
+          git push origin HEAD:fix/p7-pref-0102

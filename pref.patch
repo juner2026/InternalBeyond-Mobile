@@ -1,0 +1,71 @@
+--- a/index.html
++++ b/index.html
+@@ -44,5 +44,5 @@
+ html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
+ </style>
+-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=7e3ae9effaa2">
++<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=dcbc5f3a5c81">
+ <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=91967086563f">
+ <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=3f8ec86c677e">
+@@ -19608,4 +19608,8 @@
+   window._ibPulsationHostReady=true;
+   const choice=$('ib-p7-choice'), hint=$('ib-p7-status');
++  try{
++    const fallback=await dbGet('apiSettings','ib_m_appearance_v1');
++    if(fallback) choice.dataset.fallback=fallback.value;
++  }catch{}
+   let loading=false, pending;
+   function loadDesk(){
+--- a/assets/pulsation/desk.js
++++ b/assets/pulsation/desk.js
+@@ -1066,5 +1066,4 @@
+       error='第七病房桌面无法初始化，本次保留 IB 原生。';
+       mount();
+-      if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
+       body.dataset.appearance=root.dataset.appearance='pulsation';
+       body.append(host);
+@@ -1076,6 +1075,26 @@
+       d.addEventListener('visibilitychange',queue);motion.addEventListener('change',queue);
+       themeChanged();update();choice.value='1';status.textContent=defaultHint;
++      if(save) saveAppearance('1');
+     }catch(e){detach();choice.value='0';status.textContent=error;toast(error);}
+     finally{enabling=false;choice.disabled=false;}
++  }
++  async function saveAppearance(value){
++    // Keep the synchronous startup hint when available; a failed write must not undo the switch.
++    let saved=false;
++    try{localStorage.setItem(pref,value);saved=true;}catch{}
++    if(saved && choice.dataset.fallback===undefined) return;
++    try{
++      if(saved){
++        await dbDelete('apiSettings',pref);
++        if(choice.value===value) delete choice.dataset.fallback;
++      }else{
++        choice.dataset.fallback=value;
++        await dbPut('apiSettings',{id:pref,value});
++      }
++    }catch{
++      if(choice.value!==value || status.textContent!==defaultHint) return;
++      status.textContent='已切换外观，但未能保存，重新打开后可能恢复原主题。';
++      toast(status.textContent);
++    }
+   }
+   function boot(){
+@@ -1085,5 +1104,8 @@
+     byId('p7-whispers-theme').onclick = () => byId('theme-drop').click();
+     choice.disabled=false;status.textContent=defaultHint;
+-    try{if(localStorage.getItem(pref)==='1') enable(false);}
++    try{
++      if((choice.dataset.fallback ?? localStorage.getItem(pref))==='1') enable(false);
++      else if(root.dataset.appearance==='pulsation'){delete root.dataset.appearance;restoreStatus();}
++    }
+     catch(e){delete root.dataset.appearance;restoreStatus();}
+   }
+@@ -1091,6 +1113,5 @@
+     if(choice.value==='1'){choice.value='0';enable(true);return;}
+     detach();status.textContent=defaultHint;
+-    try{localStorage.setItem(pref,'0');}
+-    catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
++    saveAppearance('0');
+   };
+   function backOverlay(){

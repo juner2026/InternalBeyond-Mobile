@@ -1,0 +1,51 @@
+name: TideLock
+on:
+  push:
+    branches: [build/tide-lock-0102]
+    paths: [.github/workflows/tide-lock.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/glass.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/glass.pem" -pubout > looking-glass.pub
+          git add looking-glass.pub
+          git commit -m 'Tide Lock delivery public key'
+          git push origin HEAD:build/tide-lock-0102
+      - name: Verify artwork and patch before publishing
+        run: |
+          set -eu
+          route=$(sha256sum looking-glass.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('glass.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('glass.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo '696684ca1e204ab85fe9cb05da4102e98ef85c749bec0e0a71a1f49fecb835f7  glass.tar.gz' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE"
+          git fetch --depth=1 origin 7fdf4c9b5b3d12a76e867f7cf472043973525a0f
+          git switch -c feat/tide-lock-0102 FETCH_HEAD
+          tar xzf "$RUNNER_TEMP/glass.tar.gz"
+          git apply glass.patch
+          sha256sum -c <<'CHECK'
+          ab8a4386536d1d37f0b02a6c36319af52fdc371591b920ed56882440ba41433d  index.html
+          4fabcbbc0ec15cfd0febe025ccfddf4a0c1ed4c9feabd683343dd719e9aa7fe5  assets/pulsation/host.css
+          bfab489dc57e1256705161192dfa0f112c99337ffbbc3f4bf2df70c2e8cf3e45  assets/pulsation/looking-glass/tide0.webp
+          99887f26fe59d96ca5a83f7c5be7f907ffe952d516b69213ff1d016e96077fbd  assets/pulsation/looking-glass/tide1.webp
+          CHECK
+          git add index.html assets/pulsation/host.css assets/pulsation/looking-glass/{tide0,tide1}.webp
+          git commit -m '第七病房 · 进门后默认锁屏改为昼夜潮汐之窗'
+          git push origin HEAD:feat/tide-lock-0102

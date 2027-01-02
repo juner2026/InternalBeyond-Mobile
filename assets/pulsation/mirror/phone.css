@@ -1,4 +1,4 @@
-:host{display:block;height:100%;text-align:left;letter-spacing:normal;font:14px/1.5 system-ui,sans-serif}
+:host{display:block;height:100%;text-align:left;letter-spacing:normal;font:14px/1.5 var(--ib-song)}
 :host([hidden]),[hidden]{display:none!important}
 *{box-sizing:border-box}
 button,select{margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -7,7 +7,7 @@ button:active:not(:disabled){transform:scale(.96)}
 main{
   --ink:#54162c;--muted:#754458;--ruby:#94143d;--line:#a54f625c;--metal:#ba7864;--glow:#fff9dc;--card:#fff8eff0;--base:#ffe5e6;
   --art:url(apps0.webp?v=9c696a3fe899);--wall:url(silk0.webp?v=6d5545c68d6c);--locket:url(locket0.webp?v=63fdb0c29faa);--wing:url(../moth0.webp);--rose:url(../rose0.webp);
-  --ser:'IB P7 Latin',Georgia,serif;--song:'IB P7 Song','Songti SC',serif;
+  --ser:var(--ib-song);--song:var(--ib-song);
   --w:min(100vw - 36px,378px,48vh);
   height:100%;display:grid;place-items:center;grid-template:100% / 100%;color:var(--ink);padding:max(9px,env(safe-area-inset-top)) 10px max(9px,env(safe-area-inset-bottom));
   background:radial-gradient(ellipse at 50% 45%,#71304242,#1a1122c7);backdrop-filter:blur(12px)
@@ -25,7 +25,7 @@ header{height:34px;padding:4px 26px 0;font:700 14px var(--ser);letter-spacing:.1
 header i{position:absolute;left:50%;transform:translateX(-50%);width:25%;height:18px;border-radius:22px;background:#1b0e1a;box-shadow:0 1px 1px var(--metal),inset 0 2px 4px black}
 header i:after{content:'';position:absolute;right:6px;top:4px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 34% 32%,white,#cc0a39 22%,#40031f 54%,#12061a 62%,#ffdaaa)}
 nav{padding:0 13px;gap:5px;min-height:44px}
-nav button,nav span{width:42px;text-align:center;font:26px/42px Georgia,serif;flex:none}
+nav button,nav span{width:42px;text-align:center;font:26px/42px var(--ib-song);flex:none}
 nav span{height:34px;background:var(--wing) center/29px auto no-repeat;transform:rotate(17deg)}
 #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 17px var(--song)}
 label{display:flex;align-items:center;max-width:100%;min-width:0;position:relative;border-bottom:1px solid var(--line)}
@@ -52,7 +52,7 @@ time{top:47%;font:600 calc(var(--w) * .094)/1 var(--ser);letter-spacing:-.04em;f
 .icon{display:block;width:82%;max-width:70px;aspect-ratio:1;background:var(--art) no-repeat;background-size:700% 100%;filter:drop-shadow(0 4px 3px #35062038)}
 footer{margin:0 7%;text-align:center}
 #controls{display:flex;align-items:center;justify-content:center;gap:10px}
-#history{font:12px system-ui;padding-left:3px;letter-spacing:0}
+#history{font:12px var(--ib-song);padding-left:3px;letter-spacing:0}
 #make{min-height:43px;padding:0 21px 0 24px;color:#fff4e9;font:600 14px var(--song);letter-spacing:.15em;background:linear-gradient(170deg,#d2596e,#89072c 58%,#570823);border-radius:50px 12px;flex:none;box-shadow:inset 0 0 0 1px #733139,inset 0 0 0 2px #ffcf9e,inset 0 0 0 4px #a73e52,0 4px 6px #5a122733}
 #make:disabled{opacity:.72}
 footer p{margin:9px auto 0;max-width:88%;font-size:12px;line-height:1.55;color:var(--muted);text-shadow:0 0 4px var(--base);overflow-wrap:anywhere}

@@ -303,7 +303,7 @@
     closeEntry();
     startEntry('calendar');
     try{
-      const {mount} = await import('./planner/planner.js?v=87cba7732cf5');
+      const {mount} = await import('./planner/planner.js?v=6e633bfd89eb');
       if(calendar !== session) return;
       const view = session.view = mount(app, actions);
       view.theme(dark());
@@ -490,7 +490,7 @@
       if(entry === load) closeEntry();
     });
   }
-  const loadMailbox = () => import('./lettres/mailbox.js?v=a4030eb165f3');
+  const loadMailbox = () => import('./lettres/mailbox.js?v=1299bce2c672');
   let mailbox;
   let previousPage;
   function pageChanged(){
@@ -711,7 +711,7 @@
     if(phone || loadingPhone) return;
     loadingPhone = true;
     try{
-      const {mount} = await import('./mirror/phone.js?v=e1bc9da85a27');
+      const {mount} = await import('./mirror/phone.js?v=38e93ae868c3');
       if(!button.isConnected || !onDesk()) return;
       origin = {button};
       phone = mount(()=>{phone=null;queue();});

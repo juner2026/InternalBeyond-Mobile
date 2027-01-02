@@ -1,4 +1,4 @@
-@font-face{font-family:'IB P7 Visavis';font-style:normal;font-weight:500;font-display:swap;src:url(zn.ttf) format('truetype')}
+
 
 /* Vis-à-vis is a skin of the Beyond page only. The rest of IB keeps its native glass UI. */
 body[data-appearance="pulsation"] #page-beyond.vv-ready{

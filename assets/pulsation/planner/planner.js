@@ -38,7 +38,7 @@ export function mount(app, {edit,tab,partner,refresh}) {
 </main>`;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('planner.css?v=75d95ca938b9', import.meta.url);
+  css.href = new URL('planner.css?v=cb602ddfc8a4', import.meta.url);
   const styled = new Promise((resolve,reject) => {
     css.onload = resolve;
     css.onerror = reject;

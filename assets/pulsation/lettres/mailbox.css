@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-#stage{--wine:#8e1432;--ink:#501427;--light:#743447;--heart:#b20836;--paper:#fff4ec;--blush:#f8d7d6;--line:#8b3d556e;--hair:#9637533b;--shadow:#60132845;--halo:#ac18333b;--shine:#fffbf5;--roman:'IB P7 Latin',Georgia;--zh:'IB P7 Song','IB P7 Scene','IB P7 Lettres','Source Han Serif SC','Songti SC','Noto Serif CJK SC',STSong,serif;--face:var(--roman),var(--zh);--u:1px;--v:1px;position:relative;isolation:isolate;overflow:hidden;background:var(--blush);color:var(--ink);font:500 calc(14 * var(--u)) var(--face);text-align:center;user-select:none;-webkit-user-select:none;width:100%;height:100%;box-shadow:0 0 calc(80 * var(--u)) var(--shadow);-webkit-font-smoothing:antialiased}
+#stage{--wine:#8e1432;--ink:#501427;--light:#743447;--heart:#b20836;--paper:#fff4ec;--blush:#f8d7d6;--line:#8b3d556e;--hair:#9637533b;--shadow:#60132845;--halo:#ac18333b;--shine:#fffbf5;--zh:var(--ib-song);--face:var(--ib-song);--u:1px;--v:1px;position:relative;isolation:isolate;overflow:hidden;background:var(--blush);color:var(--ink);font:500 calc(14 * var(--u)) var(--face);text-align:center;user-select:none;-webkit-user-select:none;width:100%;height:100%;box-shadow:0 0 calc(80 * var(--u)) var(--shadow);-webkit-font-smoothing:antialiased}
 #stage.night{--wine:#ffa6b5;--ink:#fff3ea;--heart:#ff6a82;--light:#d1d8ef;--paper:#13213d;--blush:#0c1b36;--line:#bad3f787;--hair:#bdd5fa46;--shadow:#010510ab;--halo:#fa104568;--shine:#a4c5f1;color-scheme:dark}
 button,input,select,textarea{font:inherit;color:inherit;padding:0;margin:0;border:0;background:none;outline-offset:3px;border-radius:0}
 button,select{cursor:pointer;touch-action:manipulation}
@@ -225,3 +225,5 @@ button:disabled{cursor:default;opacity:.48}
 #stage.night .rose{background-image:url(rose1.webp?v=ea1d459af959)}
 .sceau{background-image:url(sceau.webp?v=1c6e7f8feb98)}
 .veins{background-image:url(veins.webp?v=5b3056fd190f)}
+
+.cachet text{font-family:var(--ib-song)}

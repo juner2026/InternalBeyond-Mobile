@@ -3,7 +3,7 @@
 body[data-appearance=pulsation].on-map.mp-atlas-tabs:not(.mp-reading){
   --at-ink:#40202c;--at-sub:#734651;--at-ac:#8b1939;--at-line:#af738492;
   --at-paper:#f9e7e0;--at-ground:#faebe4;--at-room:url(atlas/room0.webp);
-  --at-serif:'IB P7 Latin','IB P7 Song','Noto Serif SC',serif;
+  --at-serif:var(--ib-sc),'IB P7 Latin','IB P7 Song','Noto Serif SC',serif;
 }
 body[data-appearance=pulsation].theme-infernal.on-map.mp-atlas-tabs:not(.mp-reading){
   --at-ink:#fff0e7;--at-sub:#dbc1d0;--at-ac:#f1a5b5;--at-line:#b28ba773;

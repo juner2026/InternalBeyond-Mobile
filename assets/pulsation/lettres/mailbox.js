@@ -2,7 +2,7 @@
 const style = document.createElement('link');
 style.rel = 'preload';
 style.as = 'style';
-style.href = new URL('mailbox.css?v=7300eeaec878', import.meta.url);
+style.href = new URL('mailbox.css?v=fce81b961d01', import.meta.url);
 document.head.append(style);
 const markup = `<main id="stage" data-view="garden">
  <i class="haze backcloth"></i><i class="veil"></i>

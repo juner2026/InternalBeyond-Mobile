@@ -1,0 +1,35 @@
+name: PostGap
+on:
+  push:
+    branches: [build/ib-postgap-0102]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - run: |
+          cp change-postgap.py "$RUNNER_TEMP/postgap.py"
+          git switch -c fix/ib-postgap-0102 44502c32b9a35bd987fcfb3837db42bd0b4d70f2
+          python "$RUNNER_TEMP/postgap.py"
+          echo 'b7ec2ab0ee3cc1a928bc11e597769c4de1bb690dfe88b38b977b230aef7805dc  index.html' | sha256sum -c -
+          python - <<'PY'
+          import re,subprocess,pathlib
+          a=subprocess.check_output(['git','show','HEAD:index.html']).decode()
+          b=pathlib.Path('index.html').read_text()
+          def scripts(s):return re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          x,y=scripts(a),scripts(b);assert len(x)==len(y);count=0
+          for old,new in zip(x,y):
+           if old==new:continue
+           subprocess.run(['node','--check'],input=new,text=True,check=True,timeout=12);count+=1
+          assert count>0
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Beyond：同一角色的聊天发帖、转发和自动发布共用发帖间隔'
+          git push origin HEAD:fix/ib-postgap-0102

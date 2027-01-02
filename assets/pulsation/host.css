@@ -1400,38 +1400,40 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-
 
 /* Chambre VII · default lock screen */
 #lockscr.lk-glass{
-  --ward:url(looking-glass/ward0.webp?v=3c75b87a4fd0);--glass:url(looking-glass/glass0.webp?v=3f712fb0243a);
-  --ink:#65223a;--shine:#fffaf1;--veil:#ffe7e8;--dust:#fffdf3;
-  --size:min(90vw,46vh,440px);--mid:46.5%;
+  --ward:url(looking-glass/tide0.webp?v=bfab489dc57e);--ink:#641933;--shine:#fff8ed;--veil:#ffe6e4;--dust:#fffdf3;
   background:var(--veil);color:var(--ink);transition:opacity .38s .16s,transform .46s .09s ease-in;
 }
 body.theme-infernal #lockscr.lk-glass{
-  --ward:url(looking-glass/ward1.webp?v=56563885c22f);--glass:url(looking-glass/glass1.webp?v=dedf60af2717);
-  --ink:#fff0d9;--shine:#160314;--veil:#161126;--dust:#ffb78c;
+  --ward:url(looking-glass/tide1.webp?v=99887f26fe59);--ink:#fff3e5;--shine:#180a22;--veil:#101127;--dust:#ffb78c;
 }
-#lockscr.lk-glass .lk-wall{inset:0;background-image:var(--ward);background-size:100% 100%}
-#lockscr.lk-glass .lk-scrim{background:linear-gradient(var(--veil),transparent 13%,transparent 83%,var(--veil))}
+/* Keep the window and waterline aligned with the clock on tall phones. */
+#lockscr.lk-glass .lk-wall{inset:0;margin:auto;min-width:47.73vh;max-width:55vh;left:50%;right:auto;width:100%;transform:translateX(-50%);background:var(--ward) center/100% 100% no-repeat}
+@media (min-aspect-ratio:11/20){
+  #lockscr.lk-glass:before{content:'';position:absolute;inset:-6%;background:var(--ward) center/100% 100%;filter:blur(22px)}
+  #lockscr.lk-glass .lk-wall{mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent)}
+}
+#lockscr.lk-glass .lk-scrim{background:linear-gradient(transparent 81%,var(--veil))}
 #lockscr.lk-glass:is(.lk-padmode,.lk-sqmode) .lk-scrim{background:#140c27a8}
-#lockscr.lk-glass .lk-top{margin-top:calc(var(--satR) + clamp(12px,3vh,34px));gap:7px}
-#lockscr.lk-glass .lk-lockic{color:inherit;filter:drop-shadow(0 1px 3px var(--shine))}
-#lockscr.lk-glass .lk-top .lk-wel{color:inherit;font:600 clamp(15px,4.5vw,22px)/1.1 'IB P7 Latin',serif;letter-spacing:.23em;padding-left:.23em;text-shadow:0 1px 6px var(--shine)}
+#lockscr.lk-glass .lk-top{margin-top:max(var(--satR),15vh);gap:.85vh}
+#lockscr.lk-glass .lk-lockic{width:1.8vh;height:1.8vh;color:inherit;filter:drop-shadow(0 1px 3px var(--shine))}
+#lockscr.lk-glass .lk-top .lk-wel{color:inherit;font:550 clamp(10px,1.4vh,16px)/1.2 var(--ib-song);letter-spacing:.26em;padding-left:.26em;text-shadow:0 1px 6px var(--shine)}
 #lockscr.lk-glass .lk-clk{
-  position:absolute;top:var(--mid);left:50%;transform:translate(-50%,-50%);margin:0;
-  width:var(--size);aspect-ratio:360/492;display:flex;align-items:center;flex-direction:column;justify-content:center;
-  background:var(--glass) center/contain no-repeat;filter:drop-shadow(0 10px 16px #42103155);pointer-events:none;
+  position:absolute;top:27%;left:50%;transform:translate(-50%,-50%);margin:0;
+  width:min(90vw,45vh);pointer-events:none;text-shadow:0 1px 10px var(--shine);
 }
 #lockscr.lk-glass #lk-time{
-  font:500 calc(var(--size) * .218)/1 'IB P7 Latin',Georgia,serif;letter-spacing:-.035em;
-  font-variant-numeric:lining-nums tabular-nums;color:inherit;-webkit-text-fill-color:currentColor;text-shadow:0 1px 8px var(--shine);
+  font:440 min(17.5vw,8.2vh,104px)/1 var(--ib-song);letter-spacing:.01em;
+  font-variant-numeric:lining-nums tabular-nums;color:inherit;-webkit-text-fill-color:currentColor;text-shadow:inherit;
 }
 #lockscr.lk-glass #lk-date{
-  position:absolute;bottom:61.5%;margin:0;white-space:nowrap;font:600 calc(var(--size) * .041)/1.4 'IB P7 Song',serif;
-  letter-spacing:.13em;color:inherit;text-shadow:0 1px 5px var(--shine);
+  position:absolute;top:calc(100% + 1.5vh);width:100%;margin:0;white-space:nowrap;font:500 clamp(12px,1.65vh,18px)/1.4 var(--ib-song);
+  letter-spacing:.14em;padding-left:.14em;color:inherit;text-shadow:inherit;
 }
-#lockscr.lk-glass .lk-home{gap:14px;padding-bottom:calc(16px + var(--sab))}
-#lockscr.lk-glass .lk-hint2{color:inherit;font:600 13px/1.4 'IB P7 Song',serif;letter-spacing:.19em;text-shadow:0 1px 5px var(--shine)}
-#lockscr.lk-glass .lk-hint2:before{content:'';display:block;margin:0 auto 7px;width:9px;height:9px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(-45deg)}
-#lockscr.lk-glass .lk-bar{width:94px;height:3px;background:currentColor;opacity:.75;box-shadow:none}
+#lockscr.lk-glass .lk-home{gap:2.3vh;padding-bottom:calc(3.6vh + var(--sab))}
+#lockscr.lk-glass .lk-hint2{color:inherit;font:500 13px/1.4 var(--ib-song);letter-spacing:.21em;padding-left:.21em;text-shadow:0 1px 5px var(--shine)}
+#lockscr.lk-glass .lk-hint2:before{content:'';display:block;margin:0 auto 9px;width:9px;height:9px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(-45deg)}
+#lockscr.lk-glass .lk-bar{width:134px;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent);box-shadow:none}
+#lockscr.lk-glass .lk-bar:after{content:'';display:block;width:5px;height:5px;margin:auto;transform:translateY(-2px) rotate(45deg);background:currentColor}
 #lockscr.lk-glass.lk-out{opacity:0;transform:scale(1.15) translateY(-4%)}
 @media (prefers-reduced-motion:no-preference){
   #lockscr.lk-glass .lk-scrim:before,#lockscr.lk-glass .lk-scrim:after{
@@ -1441,7 +1443,7 @@ body.theme-infernal #lockscr.lk-glass{
   }
   #lockscr.lk-glass .lk-scrim:after{animation-duration:13s;animation-delay:-8s;left:5%}
   #lockscr.lk-glass.lk-out .lk-clk:after{
-    content:'';position:absolute;inset:15.5% 14.5%;border-radius:50%;
+    content:'';position:absolute;inset:50% auto auto 50%;width:72%;aspect-ratio:2.8;translate:-50% -50%;border-radius:50%;
     background:radial-gradient(ellipse closest-side,transparent 38%,#fff8ea99 45%,transparent 48% 68%,#fff7e3cc 72%,transparent 74% 92%,#fffadd 96%,transparent);
     animation:lk-ripple .52s ease-out both;
   }

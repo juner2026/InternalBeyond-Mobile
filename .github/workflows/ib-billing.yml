@@ -1,0 +1,37 @@
+name: IBBilling
+on:
+  push:
+    branches: [build/ib-billing-0102]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - run: |
+          cp change-billing.py "$RUNNER_TEMP/billing.py"
+          git switch -c fix/ib-billing-0102 2407d5b5bc61848c8e8c92f9e7bc4ec02b53d06e
+          python "$RUNNER_TEMP/billing.py"
+          echo '399dedffa077ef0398dc44167ed7cfd8a1d562b7df2775cdf2cab51fb7170dde  index.html' | sha256sum -c -
+          echo '988930a0180141fdf8ef3f703d01f6282c62af09405a582727655c7a0c1595fd  assets/pulsation/desk.js' | sha256sum -c -
+          node --check assets/pulsation/desk.js
+          python - <<'PY'
+          import re,subprocess,pathlib
+          a=subprocess.check_output(['git','show','HEAD:index.html']).decode()
+          b=pathlib.Path('index.html').read_text()
+          def scripts(s):return re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          x,y=scripts(a),scripts(b);assert len(x)==len(y);count=0
+          for old,new in zip(x,y):
+           if old==new:continue
+           subprocess.run(['node','--check'],input=new,text=True,check=True,timeout=12);count+=1
+          assert count>0
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html assets/pulsation/desk.js
+          git commit -m '仅在前台单聊定时推送，取消跨角色轮询并标注用量来源与流式方式'
+          git push origin HEAD:fix/ib-billing-0102

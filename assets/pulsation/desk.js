@@ -741,7 +741,7 @@
       `以你的第一人称沉浸式写一场${kind}，用感官、动作和场景转换推动故事。${kind==='美梦'?'让愿望在意想不到的地方得到满足。':'让你在意的事逐渐失控。'}用中文写约 800 到 1200 字，分段，只输出梦境正文。`
     ].filter(Boolean).join('\n\n');
     if(signal.aborted) throw signal.reason;
-    const result = await callAI({...cfg,thinkingEnabled:false},[{role:'user',content:prompt}],sys,()=>{},signal,{...pa,_noWS:true,_noThink:true,maxTokens:4096});
+    const result = await callAI({...cfg,thinkingEnabled:false},[{role:'user',content:prompt}],sys,()=>{},signal,{...pa,_tkSource:'梦境手记',_noWS:true,_noThink:true,maxTokens:4096});
     if(signal.aborted) throw signal.reason;
     const content = _parseThinkAny(result?.t).reply?.trim();
     if(!content || _finTruncM(result?.fin)) throw new Error('未收到完整梦境，未保存，请重试');

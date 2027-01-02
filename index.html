@@ -6528,7 +6528,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
         <div class="ibz-t">全局设置</div><!-- v12 任务⑦：卡内按「全局设置｜每个 AI 单独配置」分组归纳，不再混排 -->
         <div class="tog"><div class="tog-m"><div class="tog-t">启用社交圈</div><div class="tog-s">InternetBeyond 的全局总开关。关闭后对话不再注入动态、AI 停止发布/评论与自动发帖。</div></div><div class="sw2" id="ib-on"></div></div>
         <div class="tog"><div class="tog-m"><div class="tog-t">AI 自动发布动态</div><div class="tog-s">按下方间隔，在打开应用或一轮对话结束时触发 TA 发布一条动态。</div></div><div class="sw2" id="ib-autopost"></div></div>
-        <div class="f-group" style="margin-top:14px"><label>自动发布最小间隔 <span class="lb-note">（自定义，最短 5 分钟、最长 7 天）</span></label>
+        <div class="f-group" style="margin-top:14px"><label>每位 AI 发帖最小间隔 <span class="lb-note">（自定义，最短 5 分钟、最长 7 天）</span></label>
           <div style="display:flex;gap:8px"><input id="ib-gap-n" inputmode="numeric" pattern="[0-9]*" placeholder="数值" style="flex:1;min-width:0" autocomplete="off">
           <div class="sel" style="flex:1"><select id="ib-gap-u"><option value="1">分钟</option><option value="60">小时</option><option value="1440">天</option></select></div></div>
         </div>
@@ -7349,7 +7349,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
       <div class="f-group" id="aset-mcp-g" style="margin:16px 0 0"><label>MCP 工具 <span class="lb-note" id="aset-mcp-note">（勾选这位角色能看见并调用的 MCP 工具）</span></label><div id="aset-mcp-list" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div></div>
       <div class="tog nb"><div class="tog-m"><div class="tog-t">启用 InternetBeyond</div><div class="tog-s">开启后 TA 加入 InternetBeyond 社交圈，按下方权限读取、发布与评论动态。总开关在 API 页 → InternetBeyond 社交圈。</div></div><div class="sw2" id="aset-ib"></div></div>
       <div class="f-group"><label>动态可见范围</label><div class="sel"><select id="aset-ib-vis"><option value="all">所有人可见</option><option value="user">仅自己可见</option></select></div></div>
-      <div class="tog"><div class="tog-m"><div class="tog-t">允许主动发帖</div><div class="tog-s">允许 TA 在对话中或按自动发布间隔发布动态。</div></div><div class="sw2" id="aset-ib-post"></div></div>
+      <div class="tog"><div class="tog-m"><div class="tog-t">允许主动发帖</div><div class="tog-s">聊天发帖、转发和自动发布共用 Beyond 设置的发帖间隔。</div></div><div class="sw2" id="aset-ib-post"></div></div>
       <div class="tog"><div class="tog-m"><div class="tog-t">允许评论</div><div class="tog-s">允许 TA 评论自己可见的动态。</div></div><div class="sw2" id="aset-ib-cmt"></div></div>
       <div class="f-group"><label>主动查看动态</label><div class="sel"><select id="aset-ib-view"><option value="ask">需我点击确认</option><option value="auto">自动同意</option></select></div></div><!-- v76-m r7：TA 用 <ws_beyond_view/> 主动翻动态流时的放行方式，结果都会回传给 TA -->
       <div class="tog"><div class="tog-m"><div class="tog-t">允许配图</div><div class="tog-s">发布动态时可附带一张生成图片。需同时开启全局图像生成与主页设置 → Beyond 的「允许配图」。</div></div><div class="sw2" id="aset-ib-img"></div></div>
@@ -10598,7 +10598,7 @@ async function _ibSet(k,v){await loadMP();_mp.ib=_mp.ib||{};_mp.ib[k]=v;await sa
 function _ibTog(id,key){$(id).dataset.wired='1';$(id).addEventListener('click',async()=>{await loadMP();const v=!(_mp.ib&&_mp.ib[key]);sw2($(id),v);await _ibSet(key,v)})}
 _ibTog('ib-on','on');_ibTog('ib-autopost','autoPost');_ibTog('ib-autocmt','autoCmt');_ibTog('ib-img','allowImg');
 $('ib-percfg').addEventListener('click',async()=>{try{await loadCfgs()}catch(e){}const _c=(_cfgs||[]).find(x=>x.id===_ibSetId)||(_cfgs||[])[0];if(!_c){toast('还没有可打开的 AI 配置');return}openAset(_c)});/* v12 任务⑦：选中的 AI 一键跳独立配置 */
-function _ibGapUiSave(){var n=parseFloat($('ib-gap-n').value),u=parseInt($('ib-gap-u').value)||60;if(!isFinite(n)||n<=0)return;var m2=Math.max(5,Math.min(10080,Math.round(n*u)));_ibSet('gapMin',m2);var _gu2=(m2%1440===0)?1440:((m2%60===0)?60:1);$('ib-gap-u').value=String(_gu2);$('ib-gap-n').value=String(m2/_gu2);toast('自动发布最小间隔已设为 '+(m2%1440===0?(m2/1440+' 天'):(m2%60===0?(m2/60+' 小时'):(m2+' 分钟'))))}
+function _ibGapUiSave(){var n=parseFloat($('ib-gap-n').value),u=parseInt($('ib-gap-u').value)||60;if(!isFinite(n)||n<=0)return;var m2=Math.max(5,Math.min(10080,Math.round(n*u)));_ibSet('gapMin',m2);var _gu2=(m2%1440===0)?1440:((m2%60===0)?60:1);$('ib-gap-u').value=String(_gu2);$('ib-gap-n').value=String(m2/_gu2);toast('每位 AI 发帖最小间隔已设为 '+(m2%1440===0?(m2/1440+' 天'):(m2%60===0?(m2/60+' 小时'):(m2+' 分钟'))))}
 $('ib-gap-n').addEventListener('change',_ibGapUiSave);$('ib-gap-u').addEventListener('change',_ibGapUiSave);/* v121-p：#4.1 越界自动钳回 5 分钟–7 天并回显 */
 /* 区三逻辑：Profile */
 function _psReady(q){/* v99-m 任务11：_ps 空引用族的统一守卫。q 为真时静默返回（画函数），否则给用户一句提示（交互 handler） */
@@ -23685,11 +23685,38 @@ function ibfVisibleTo(p,fid){
   return false;
 }
 function _ibfRerenderIfOpen(){bxRerenderFeeds()}/* v76-m r4：AI 发布/评论后同步刷新 Beyond 页与主页 Profile/Beyond 分区 */
+function _ibfPostCooling(fid,ib){
+  try{return Date.now()-(Number(localStorage.getItem('ibf_post_'+fid))||0)<_ibGapMs(ib)}catch(e){return false}
+}
+/* 同一读写事务内查重并写入，防止聊天和自动发布同时通过，也覆盖更新前已发的动态。 */
+function _ibfPutAiPost(p,ib){
+  var fid=p.author.fid;
+  if(_ibfPostCooling(fid,ib))return false;
+  return new Promise(function(resolve,reject){
+    var tx=db.transaction('feed','readwrite'),store=tx.objectStore('feed');
+    var since=p.ts-_ibGapMs(ib),last=0;
+    var req=store.openCursor(IDBKeyRange.bound('fd_'+since.toString(36),'fd_~'),'prev');
+    req.onsuccess=function(){
+      var cur=req.result;
+      if(!cur){store.put(p);return}
+      var row=cur.value,a=row.author;
+      if(a&&a.type==='ai'&&a.fid===fid&&row.ts>since){last=row.ts;return}
+      cur.continue();
+    };
+    tx.onabort=function(){reject(tx.error)};
+    tx.oncomplete=function(){
+      try{localStorage.setItem('ibf_post_'+fid,String(last||p.ts))}catch(e){}
+      resolve(!last);
+    };
+  });
+}
 async function ibfInsertPost(author,text,vis,imgPrompt,cfgForImg){
   var p={id:'fd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),
     author:author,text:String(text||'').trim().slice(0,1000),vis:vis==='user'?'user':'all',comments:[]};
   if(!p.text)return null;
-  await dbPut('feed',p);
+  if(author.type==='ai'){
+    if(!await _ibfPutAiPost(p,_mp.ib))return null;
+  }else await dbPut('feed',p);
   _ibfRerenderIfOpen();
   if(imgPrompt&&cfgForImg&&typeof _wsExecImageGen==='function'){
     _ibImgGenM(cfgForImg,imgPrompt,'1024x1024').then(async function(r){/* 手机端 v715：原来直接用 TA 的对话配置，卡上的生图模型 / 地址 / 密钥不管用 */
@@ -24459,13 +24486,13 @@ function bxSearchSync(){
 /* ── 尾部注入：动态流 + 发布/评论指令（不动系统块） ── */
 async function _ibBeyondInstrM(cfg){
   var pb=(cfg&&cfg.beyond)||{};
-  var canPost=pb.post!==false,canCmt=pb.cmt!==false;
   await loadMP();var ib=_mp.ib||{};
+  var canPost=pb.post!==false&&!_ibfPostCooling(cfg.id,ib),canCmt=pb.cmt!==false;
   var imgOk=!!(pb.img&&ib.allowImg&&_mp.imggen&&_mp.imggen.on&&_igOK(cfg));/* 手机端 v716：画不了图的 TA（卡上没填生图地址的 Claude / DeepSeek）不再提配图 */
   var perMe=(_mp.perAi&&_mp.perAi[cfg.id])||{};
   var seg='【InternetBeyond · 社交圈】一个专属于你的应用内社交平台。你可以参与社交圈内的动态流，动态可能来自用户、你自己、也可能来自其他 AI 好友。只有当前话题与社交圈相关，或确实需要查看、回应、发布时再使用，不要为了保持活跃而打断当前话题。';/* v101-m 任务6：开头/顺序/措辞对齐电脑端定稿；改文后开 Beyond 的会话冷启动一次即恢复命中 */
   seg+='\n查看：<ws_beyond_view n="10"/>（主动翻看最近 n 条，1–20，每条给完整正文与最近几条评论；<ws_beyond_view id="动态编号"/> 只读某一条的全文与全部评论'+(pb.view==='auto'?'；用户已设自动同意，结果会在之后的消息回传给你':'；需要用户点击确认后执行，结果会在之后的消息回传给你——请等待，不要重复提交')+'）';
-  if(canPost)seg+='\n发布：<ws_post>动态正文</ws_post>（可选属性：vis="user" 仅用户可见'+(imgOk?'；img="画面描述" 附生成配图':'')+'。正文 ≤1000 字符，每条回复最多 1 条）';
+  if(canPost)seg+='\n发布：<ws_post>动态正文</ws_post>（可选属性：vis="user" 仅用户可见'+(imgOk?'；img="画面描述" 附生成配图':'')+'。正文 ≤1000 字符，发布和转发共用最小间隔，不要连续发帖）';
   if(canCmt)seg+='\n评论：<ws_comment id="动态编号">评论内容</ws_comment>（编号取自动态清单或查看结果的 #编号。每条回复最多 2 条；回复某人的评论加 re="对方名字"；每条动态评论总数上限 20 条）';
   if(canPost)seg+='\n转发：<ws_repost id="动态编号">可选感想（可留空直接转发）</ws_repost>';
   seg+='\n想知道最近谁评论/回复/转发了你：输出 <ws_beyond_inbox/>（无需确认，结果会回传给你）';
@@ -24562,7 +24589,7 @@ async function procIbOps(cfg,m){
         var imgOk=!!(post.img&&pb.img&&ib.allowImg&&_mp.imggen&&_mp.imggen.on&&_igOK(cfg));
         var p=await ibfInsertPost(who,post.text,vis,imgOk?post.img:null,imgOk?cfg:null);
         if(p)results.push({ok:true,label:'发布动态',detail:String(p.text||'').slice(0,1600)+(vis==='user'?'\n（仅自己可见）':'')+(imgOk?'\n（配图生成中）':'')});/* v83-m r2：折叠卡装完整正文（任务 1） */
-        else results.push({ok:false,label:'发布动态',detail:'内容为空'});
+        else results.push({ok:false,label:'发布动态',detail:post.text?'未到发帖间隔，请勿重复发布':'内容为空'});
       }
     }
     for(var i=0;i<cmts.length;i++){
@@ -24583,7 +24610,10 @@ async function procIbOps(cfg,m){
         var _ro=(await ibfAll()).find(function(x){return x.id===rp.pid});
         if(!_ro)results.push({ok:false,label:'转发动态',detail:'没有找到编号 '+String(rp.pid||'').slice(0,24)});
         else if(!ibfVisibleTo(_ro,cfg.id))results.push({ok:false,label:'转发动态',detail:'这条动态对这位 AI 不可见'});
-        else{await ibfInsertRepost(_ro,who,cfgName(cfg),String(rp.text||'').slice(0,800));results.push({ok:true,label:'转发动态',detail:'#'+_ro.id+(rp.text?('\n'+String(rp.text).slice(0,1600)):'')})}
+        else{
+          var repost=await ibfInsertRepost(_ro,who,cfgName(cfg),String(rp.text||'').slice(0,800));
+          if(!repost)results.push({ok:false,label:'转发动态',detail:rp.text?'未到发帖间隔，请勿重复发布':'内容为空'});
+          else results.push({ok:true,label:'转发动态',detail:'#'+_ro.id+(rp.text?('\n'+String(rp.text).slice(0,1600)):'')})}
       }
     }
     if(sig!=null){
@@ -24690,7 +24720,7 @@ async function _ibfAutoOnce(cfg,ib){
     var ip=wsAttr(m1[1],'img');
     var p=await ibfInsertPost(who,m1[2],vis,(imgOk&&ip)?ip:null,(imgOk&&ip)?cfg:null);
   try{if(p)_ibNotify('circle',cfgName(cfg)+' 发布了动态',String(m1[2]||'').slice(0,100),'page:beyond')}catch(e){}/* v86-m r5：通知分档·社交圈（任务 8） */
-    if(p){try{localStorage.setItem('ibf_last_'+cfg.id,String(Date.now()))}catch(e){}toast(cfgName(cfg)+' 发布了一条动态')}
+    if(p)toast(cfgName(cfg)+' 发布了一条动态')
   }else if(m2&&canCmt){
     var pid=wsAttr(m2[1],'id');
     var ok=await ibfInsertComment(pid,who,m2[2]);
@@ -24698,6 +24728,17 @@ async function _ibfAutoOnce(cfg,ib){
   }
 }
 function _ibGapMs(ib){var m=parseInt(ib&&ib.gapMin);if(!isFinite(m)||m<=0)m=(Math.max(1,parseInt(ib&&ib.gapH)||24))*60;return Math.max(5,Math.min(10080,m))*60000}
+var _ibfAutoBusy=new Set();
+function _ibfStartAuto(cfg,ib,now){
+  var id=cfg.id,last=0;
+  if(_ibfAutoBusy.has(id)||_ibfPostCooling(id,ib))return false;
+  try{last=Number(localStorage.getItem('ibf_last_'+id))||0}catch(e){}
+  if(now-last<_ibGapMs(ib))return false;
+  _ibfAutoBusy.add(id);
+  try{localStorage.setItem('ibf_try_'+id,String(now));localStorage.setItem('ibf_rr',id)}catch(e){}
+  _ibfAutoOnce(cfg,ib).catch(function(){}).finally(function(){_ibfAutoBusy.delete(id)});
+  return true;
+}
 async function ibAutoTick(trigger){
   try{
     if(!await _ibfMaster())return;
@@ -24705,21 +24746,16 @@ async function ibAutoTick(trigger){
     if(!ib.autoPost)return;
     if(typeof _dndActive==='function'&&_dndActive())return;/* v86-m r5：勿扰时段（任务 8） */
     await loadCfgs();
-    var gapMs=_ibGapMs(ib),now=Date.now();/* v121-p：#4.1 */
+    var now=Date.now();
     var cands=(_cfgs||[]).filter(function(c){return c&&c.apiKey&&c.beyond&&c.beyond.on&&c.beyond.post!==false});
     var _rr='';try{_rr=localStorage.getItem('ibf_rr')||''}catch(e){}
     var _st=0;for(var _j=0;_j<cands.length;_j++){if(cands[_j].id===_rr){_st=_j+1;break}}
     for(var i=0;i<cands.length;i++){
       var c=cands[(_st+i)%cands.length];
-      var last=0,tried=0;
-      try{last=parseInt(localStorage.getItem('ibf_last_'+c.id))||0}catch(e){}
+      var tried=0;
       try{tried=parseInt(localStorage.getItem('ibf_try_'+c.id))||0}catch(e){}
-      if(now-last<gapMs)continue;
       if(now-tried<30*60000)continue;/* 半小时防重试风暴 */
-      try{localStorage.setItem('ibf_try_'+c.id,String(now))}catch(e){}
-      try{localStorage.setItem('ibf_rr',c.id)}catch(e){}/* v122-p：#4 轮转记账（被选中即记，成败都轮到下一位） */
-      _ibfAutoOnce(c,ib).catch(function(){});
-      break;/* 每次触发最多一位 */
+      if(_ibfStartAuto(c,ib,now))break;/* 每次触发最多一位 */
     }
   }catch(e){}
 }
@@ -24898,13 +24934,7 @@ setInterval(async function(){
     if(ps.hbPost){
       var ib=_mp.ib||{};
       if(ib.on&&ib.autoPost&&cfg.beyond&&cfg.beyond.on&&cfg.beyond.post!==false){
-        var last=0;try{last=parseInt(localStorage.getItem('ibf_last_'+cfg.id))||0}catch(e){}
-        if(now-last>=_ibGapMs(ib)){/* v121-p：#4.1 */
-          try{localStorage.setItem('ibf_try_'+cfg.id,String(now))}catch(e){}
-          try{localStorage.setItem('ibf_rr',cfg.id)}catch(e){}/* v122-p：#4 定时推送径的发动态同样计入轮转 */
-          _ibfAutoOnce(cfg,ib).catch(function(){});
-          return;
-        }
+        if(_ibfStartAuto(cfg,ib,now))return;
       }
     }
     if(ps.hbNote){if(await _hbNoteTry(cfg))return}

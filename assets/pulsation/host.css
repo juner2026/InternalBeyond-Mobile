@@ -1330,47 +1330,66 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-fb.on{color:#ffbec8}
 body[data-appearance=pulsation] .ibap-room .ci .ci-bar i b{background:linear-gradient(90deg,#c82a4a,#ffc7ab)}
 body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-pearl)}
 
-/* 梦境手记 · 潜意识深处 */
+/* 梦境手记 · 水廊浮梦 */
 :is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
-  --float:url(reverie/float0.webp?v=a6ffc71d16bc);--wash:#ffedf3;--leaf:#fff9fbeb;--wine:#602439;--rubine:#a02650;--detail:#875366;--seam:#ab3a601f;--aura:#ffedf2b5;
+  --float:url(reverie/float0.webp?v=c9e62beaa8c1);--slices:url(memoirs/slices0.webp);--wash:#fff0e6;--leaf:#ffefe8;--wine:#451426;--rubine:#971035;--detail:#76374a;--seam:#ddbcc0;--edge:#bf8891;--aura:#fff0e6b5;
   color:var(--wine);font-family:var(--ib-song)
 }
 .theme-infernal :is(#p7-dreams,.dream-card,#sheet-ltr.dream-reading){
-  --float:url(reverie/float1.webp?v=57a5411fd023);--wash:#210916;--leaf:#300e20f5;--wine:#ffebed;--rubine:#ff95ad;--detail:#e9afb9;--seam:#ff97b53d;--aura:#31051bc7;color-scheme:dark
+  --float:url(reverie/float1.webp?v=67dd3749366f);--slices:url(memoirs/slices1.webp);--wash:#0c132b;--leaf:#191d38;--wine:#fff1de;--rubine:#ff9aa9;--detail:#d7c7d8;--seam:#514964;--edge:#786981;--aura:#0c132bd9;color-scheme:dark
 }
 #p7-dreams{position:fixed;inset:0;z-index:34;background:var(--wash);padding:var(--satR) var(--sar) 0 var(--sal);display:flex;flex-direction:column}
 #p7-dreams [hidden]{display:none!important}
-#p7-dreams :is(button,input,select){font:inherit;color:inherit;min-width:0;min-height:44px;background:none;border:none;cursor:pointer;padding:0 10px}
+#p7-dreams :is(button,input,select){font:inherit;color:inherit;min-width:0;min-height:44px;background:none;border:none;cursor:pointer;padding:0;box-sizing:border-box}
 #p7-dreams button:disabled{opacity:.55}
-#p7-dreams header{position:relative;height:0;z-index:1;width:min(100%,520px);margin:0 auto;text-align:center;pointer-events:none}
-#p7-dreams header button{position:absolute;pointer-events:auto;top:10px;left:12px;width:44px;border-radius:50%;background:var(--leaf);font:30px/1 var(--ib-song);padding:0 0 5px;box-shadow:0 4px 16px var(--seam)}
-#p7-dreams .dream-cover small{display:block;margin-bottom:4px;letter-spacing:.34em;font-size:10px;text-shadow:0 0 6px var(--wash)}
-#p7-dreams :is(.dream-scroll,.dream-reader){overflow:auto;overscroll-behavior:contain;flex:1;position:relative}
+#p7-dreams header{position:relative;height:0;z-index:1;width:min(100%,520px);margin:0 auto;pointer-events:none}
+#p7-dreams header button{position:absolute;pointer-events:auto;top:min(6vw,32px);left:3%;width:44px;font-size:26px;line-height:1;color:var(--rubine);text-shadow:0 0 6px var(--wash);border-radius:50%;background:radial-gradient(var(--wash),transparent 73%)}
+#p7-dreams :is(.dream-scroll,.dream-reader){overflow:auto;overscroll-behavior:contain;flex:1;position:relative;scrollbar-width:none}
 #p7-dreams :is(.dream-page,.dream-folio){max-width:520px;margin:auto;padding-bottom:calc(26px + var(--sab))}
-#p7-dreams .dream-cover{aspect-ratio:420/368;text-align:center;background:linear-gradient(transparent 76%,var(--wash)),var(--float) center/cover;padding-top:12px;box-sizing:border-box;text-shadow:0 0 12px var(--wash)}
-#p7-dreams h1{font:italic 500 min(10vw,52px)/1 var(--ib-song);margin:0 0 7px}
-#p7-dreams .dream-cover span{font-size:13px;letter-spacing:.25em}
-#p7-dreams .dream-leaf{margin:-9% 5% 0;padding:15px;position:relative;background:var(--leaf);border-radius:26px;box-shadow:0 10px 36px var(--seam),inset 0 0 0 1px var(--seam);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:14px}
-#p7-dreams .dream-mode{display:flex;border-radius:22px;background:var(--seam);padding:3px}
-#p7-dreams .dream-mode button{min-height:38px;padding:0 clamp(7px,2.3vw,13px)}
-#p7-dreams [aria-pressed=true]{background:var(--leaf);color:var(--rubine);border-radius:22px;box-shadow:0 2px 8px var(--seam)}
-#p7-dreams select{width:100%;font-size:16px;font-weight:600}
-#p7-dreams option{color:var(--wine);background:var(--wash)}
-#p7-dreams input{grid-column:1/-1;cursor:text;border-top:1px dashed var(--seam);border-radius:0;padding:6px 5px 0;width:100%;box-sizing:border-box}
-#p7-dreams input::placeholder{font-size:12px;color:var(--detail)}
-#p7-dreams .dream-go,#sheet-ltr.dream-reading .btn{grid-column:1/-1;background:radial-gradient(ellipse at 48% 0,#dc4f75,transparent 78%),linear-gradient(110deg,#611031,#a21a46,#6e0e30);color:#fff6ef;letter-spacing:.32em;border-radius:22px;box-shadow:0 5px 14px #a2093424,inset 0 0 0 1px #f17498;font-size:16px}
-#p7-dreams .dream-go:before,#p7-dreams .dream-go:after{content:'✧';margin:0 14px}
-#p7-dreams .dream-index{display:flex;align-items:center;gap:10px;margin:21px 6% 8px}
-#p7-dreams h2{font-size:18px;letter-spacing:.12em;margin:0;overflow-wrap:anywhere}
-#p7-dreams :is(output,.dream-index button,time){color:var(--detail);font-size:12px;letter-spacing:.05em}
-#p7-dreams .dream-index button{margin-left:auto}
-#p7-dreams section{margin:0 6%;text-align:center;font-size:14px;color:var(--detail);padding:12px 0}
-#p7-dreams section button{display:grid;grid-template-columns:auto 1fr;width:100%;text-align:left;gap:7px;padding:15px 4px;border-top:1px solid var(--seam)}
-#p7-dreams section span{color:var(--rubine);font-size:12px}
-#p7-dreams section time{text-align:right}
-#p7-dreams section :is(b,small){grid-column:1/-1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
-#p7-dreams section b{font-size:17px;color:var(--wine)}
-#p7-dreams .dream-print{height:175px;background:linear-gradient(var(--wash),transparent 32%,transparent 60%,var(--wash)),var(--float) center 54%/cover}
+#p7-dreams .dream-folio{background:var(--float) top center/100% auto no-repeat;--folio-unit:min(1vw,5.2px)}
+#p7-dreams .dream-cover{height:calc(98.4 * var(--folio-unit));text-align:center;position:relative}
+#p7-dreams .dream-cover small,#p7-dreams h1,#p7-dreams .dream-cover span{position:absolute;left:0;width:100%;transform:translateY(-50%);line-height:1}
+#p7-dreams .dream-cover small{top:calc(5 * var(--folio-unit));font:600 calc(2.9 * var(--folio-unit))/1 'IB P7 Latin',serif;letter-spacing:.24em}
+#p7-dreams h1{top:calc(14 * var(--folio-unit));margin:0;font:italic 600 calc(16.3 * var(--folio-unit))/1 'IB P7 Latin',serif;letter-spacing:0;text-transform:none;color:var(--wine)}
+#p7-dreams .dream-cover span{top:calc(24 * var(--folio-unit));color:var(--rubine);font-size:calc(3.8 * var(--folio-unit));font-weight:550;letter-spacing:.38em;text-indent:.38em}
+#p7-dreams .dream-index h2:after{font-family:var(--ib-song)}
+#p7-dreams .signature{display:flex;align-items:center;justify-content:center;gap:1%;height:max(44px,calc(12.6 * var(--folio-unit)));margin:0 11%}
+#p7-dreams .signature:before,#p7-dreams .signature:after{content:'';flex:1;height:1px;background:var(--edge)}
+#p7-dreams .signature button{font-size:26px;color:var(--rubine);width:40px;line-height:1}
+#p7-dreams select{appearance:none;text-align:center;text-align-last:center;width:calc(34 * var(--folio-unit));text-overflow:ellipsis;font-size:clamp(18px,calc(6 * var(--folio-unit)),30px);font-style:italic;font-weight:600;line-height:1.4}
+#p7-dreams option{color:var(--wine);background:var(--wash);font-size:16px}
+#p7-dreams .dream-leaf{margin:1% 4.6% 0;padding:0 4% 3%;position:relative;background:var(--leaf);border:1px solid var(--edge);outline:1px solid var(--edge);outline-offset:-4px;border-radius:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(2 * var(--folio-unit));font-size:clamp(14px,calc(3.75 * var(--folio-unit)),18px)}
+#p7-dreams .dream-leaf:before,#p7-dreams .dream-leaf:after{content:'';position:absolute;left:50%;top:1px;transform:translate(-50%,-50%);width:calc(2.4 * var(--folio-unit));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 31% 25%,white,#c22b45 23%,#6a0420 56%,#d55061 74%,#ffddd0);border:1px solid var(--edge)}
+#p7-dreams .dream-leaf:after{top:calc(100% - 1px)}
+#p7-dreams .dream-mode{grid-column:1/-1;display:flex;border-bottom:1px solid var(--edge)}
+#p7-dreams .dream-mode button{flex:1;position:relative;height:calc(12.6 * var(--folio-unit));letter-spacing:.16em}
+#p7-dreams .dream-mode button+button:before{content:'';position:absolute;left:0;top:30%;height:40%;border-left:1px solid var(--edge)}
+#p7-dreams [aria-pressed=true]{color:var(--rubine);font-weight:650}
+#p7-dreams .dream-mode [aria-pressed=true]{box-shadow:0 2px var(--rubine)}
+#p7-dreams .dream-mode [aria-pressed=true]:after{content:'';position:absolute;bottom:-4px;left:49%;width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+#p7-dreams input{cursor:text;font-size:16px;width:100%}
+#p7-dreams input::placeholder{font-size:clamp(12px,calc(3.3 * var(--folio-unit)),16px);color:var(--detail)}
+#p7-dreams .dream-go,#sheet-ltr.dream-reading .btn{padding:0 12px;min-width:min(28vw,146px);letter-spacing:.15em;color:#fff3e7;border-radius:6px;background:linear-gradient(#e3808b,#b81b43 22%,#780426 65%,#cb4260);outline:1px solid #e69396;outline-offset:-3px}
+#p7-dreams .dream-go:not(:disabled):before,#p7-dreams .dream-go:not(:disabled):after{content:'◆';font-size:.5em;vertical-align:middle;margin:0 calc(2 * var(--folio-unit))}
+#p7-dreams .dream-index{display:flex;align-items:center;gap:calc(2 * var(--folio-unit));margin:2% 6% 0;color:var(--rubine)}
+#p7-dreams h2{font-size:clamp(15px,calc(3.8 * var(--folio-unit)),19px);letter-spacing:.1em;margin:0;overflow-wrap:anywhere}
+#p7-dreams .dream-index h2:after{content:'ARCHIVE';margin-left:calc(2.4 * var(--folio-unit));letter-spacing:.12em;font-size:.72em}
+#p7-dreams :is(output,.dream-index button,time){color:var(--detail);font-size:clamp(12px,calc(3 * var(--folio-unit)),15px);letter-spacing:.05em}
+#p7-dreams output{display:flex;align-items:center;flex:1;gap:calc(2 * var(--folio-unit))}
+#p7-dreams output:after{content:'';flex:1;height:1px;background:var(--edge)}
+#p7-dreams section{margin:0 6%;text-align:center;font-size:14px;color:var(--detail);padding:4px 0}
+#p7-dreams section button{display:grid;grid-template-columns:calc(14 * var(--folio-unit)) auto minmax(0,1fr) auto;width:100%;text-align:left;align-items:center;gap:calc(.5 * var(--folio-unit)) calc(2 * var(--folio-unit));padding:calc(2 * var(--folio-unit)) 0;border-bottom:1px solid var(--seam);line-height:1.45}
+#p7-dreams section i{grid-row:1/4;width:calc(13 * var(--folio-unit));aspect-ratio:1;background:var(--slices) 0 center/400% 100%}
+#p7-dreams section button:nth-child(4n+2) i{background-position:33.333% center}
+#p7-dreams section button:nth-child(4n+3) i{background-position:66.667% center}
+#p7-dreams section button:nth-child(4n) i{background-position:right center}
+#p7-dreams section :is(b,small,em){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p7-dreams section b{grid-column:2/4;font-size:clamp(15px,calc(3.75 * var(--folio-unit)),18px);color:var(--wine)}
+#p7-dreams section small{grid-column:2/4;font-size:clamp(13px,calc(3.2 * var(--folio-unit)),16px)}
+#p7-dreams section button:after{content:'›';grid-area:2/4;text-align:right}
+#p7-dreams section span{grid-column:2;color:var(--rubine);font-size:12px}
+#p7-dreams section em{grid-column:3/-1;border-left:1px solid var(--edge);padding-left:calc(2 * var(--folio-unit));line-height:1.15}
+#p7-dreams .dream-print{height:175px;background:linear-gradient(var(--wash),transparent 32%,transparent 60%,var(--wash)),var(--float) center 20%/cover}
 #p7-dreams .dream-reader{margin-top:60px}
 #p7-dreams .dream-page{text-align:center;min-height:calc(100% - 80px)}
 #p7-dreams .dream-page :is(h2,time){display:block;margin:10px 7%;overflow-wrap:anywhere}
@@ -1378,19 +1397,19 @@ body[data-appearance=pulsation] .ibap-room .ci .ci-bar i s{background:var(--cor-
 #p7-dreams article{padding:20px 7% 36px}
 #p7-dreams footer{position:sticky;bottom:0;max-width:520px;margin:auto;display:flex;justify-content:space-around;padding:8px 4px calc(8px + var(--sab));border-top:1px solid var(--seam);background:var(--leaf);backdrop-filter:blur(15px);font-size:14px;color:var(--rubine)}
 #p7-dreams .dream-sleep{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--leaf);z-index:2;letter-spacing:.15em}
-#p7-dreams .dream-sleep div{width:min(68vw,330px);aspect-ratio:1;border-radius:50%;background:var(--float) center/cover;box-shadow:0 0 0 8px var(--aura),0 0 0 9px var(--seam),0 0 52px var(--rubine)}
+#p7-dreams .dream-sleep div{width:min(68vw,330px);aspect-ratio:1;border-radius:50%;background:var(--float) center top/cover;box-shadow:0 0 0 8px var(--aura),0 0 0 9px var(--seam),0 0 52px var(--rubine)}
 @media(prefers-reduced-motion:no-preference){#p7-dreams .dream-sleep div{animation:dream-breathe 3s ease-in-out infinite alternate}}
 @keyframes dream-breathe{from{transform:scale(.87);filter:blur(3px)}to{transform:scale(1)}}
 #cv-msgs .m.user.dream-message{padding:0!important;background:none!important;border:none!important;box-shadow:none!important}
 #cv-msgs .m.user.dream-message::before,#cv-msgs .m.user.dream-message::after{display:none!important}
-.m button.dream-card{display:block;position:relative;cursor:pointer;text-align:left;width:255px;max-width:100%;box-sizing:border-box;border:1px solid var(--seam);border-radius:20px 20px 4px 20px;background:linear-gradient(90deg,var(--wash) 17%,var(--aura) 45%,transparent 80%),var(--float) right 63%/78% auto no-repeat,var(--wash);padding:14px;color:var(--wine);box-shadow:0 6px 20px var(--seam)}
+.m button.dream-card{display:block;position:relative;cursor:pointer;text-align:left;width:255px;max-width:100%;box-sizing:border-box;border:1px solid var(--seam);border-radius:20px 20px 4px 20px;background:linear-gradient(90deg,var(--wash) 17%,var(--aura) 45%,transparent 80%),var(--float) right 20%/78% auto no-repeat,var(--wash);padding:14px;color:var(--wine);box-shadow:0 6px 20px var(--seam)}
 .m .dream-card i{font-size:15px;color:var(--rubine)}
 .m .dream-card strong{display:block;font-size:16px;letter-spacing:.12em}
 .m .dream-card span{display:block;width:54%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
 .m .dream-card time,.m .dream-card small{display:inline-block;font-size:11px;line-height:2;background:var(--leaf);margin-top:14px;padding:0 5px;border-radius:10px}
 .m .dream-card small{float:right}
 #sheet-ltr.dream-reading{background:var(--wash);border-color:var(--seam)}
-#sheet-ltr.dream-reading h3{padding-top:115px;background:linear-gradient(transparent 25%,var(--wash) 80%),var(--float) center 56%/cover;color:var(--wine);font-size:18px;letter-spacing:.1em;margin:0;text-transform:none;overflow-wrap:anywhere}
+#sheet-ltr.dream-reading h3{padding-top:115px;background:linear-gradient(transparent 25%,var(--wash) 80%),var(--float) center 21%/cover;color:var(--wine);font-size:18px;letter-spacing:.1em;margin:0;text-transform:none;overflow-wrap:anywhere}
 #sheet-ltr.dream-reading .fw-sub{text-align:center;color:var(--detail);font-size:13px;letter-spacing:.1em;margin-bottom:12px}
 
 

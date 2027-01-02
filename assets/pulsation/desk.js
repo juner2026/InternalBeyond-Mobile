@@ -32,7 +32,7 @@
     visual:'视觉设置', diy:'扩展服务', icode:'梦境编译室'};
   const plates = (folder, ...names) => [0,1].map(n => names.map(name => `${folder}/${name}${n}.webp`));
   const pageArt = {
-    reverie: [['reverie/float0.webp?v=a6ffc71d16bc'], ['reverie/float1.webp?v=57a5411fd023']],
+    reverie: [['reverie/float0.webp?v=c9e62beaa8c1'], ['reverie/float1.webp?v=67dd3749366f']],
     apps: [0,1].map(n => [`loge/cabinet${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     cinema: [0,1].map(n => [`loge/cinema${n}.webp`,`cinema${n}.webp`,`linen${n}.webp`]),
     gallery: plates('album','rain','phot','date','film','frame','bow','rose'),
@@ -708,7 +708,7 @@
     if(phone || loadingPhone) return;
     loadingPhone = true;
     try{
-      const {mount} = await import('./mirror/phone.js?v=f1d151295b76');
+      const {mount} = await import('./mirror/phone.js?v=4638295f2ea2');
       if(!button.isConnected || !onDesk()) return;
       origin = {button};
       phone = mount(()=>{phone=null;queue();});
@@ -762,13 +762,13 @@
     origin = {button:anchor};
     const book = d.createElement('div');
     book.id = 'p7-dreams';
-    book.innerHTML = `<header><button aria-label="返回">‹</button></header>
+    book.innerHTML = `<header><button aria-label="返回">←</button></header>
       <div class="dream-scroll"><div class="dream-folio">
-        <div class="dream-cover"><small>CHAMBRE VII</small><h1>Reverie</h1><span>梦 境 手 记</span></div>
+        <div class="dream-cover"><small>CHAMBRE VII</small><h1>Reverie</h1><span>梦境手记</span></div>
+        <div class="signature"><button aria-label="上一位角色">‹</button><select aria-label="做梦的角色"></select><button aria-label="下一位角色">›</button></div>
         <div class="dream-leaf">
-          <select aria-label="做梦的角色"></select>
           <div class="dream-mode"><button aria-pressed="true">随机</button><button>美梦</button><button>噩梦</button></div>
-          <input type="text" aria-label="梦境主题和关键词" placeholder="主题或关键词，如：失重、雨后的车站（可选）">
+          <input type="text" aria-label="梦境主题和关键词" placeholder="主题或关键词（可选）">
           <button class="dream-go">入梦</button>
         </div>
         <div class="dream-index"><h2>历次梦境</h2><output></output><button aria-pressed="false">只看收藏</button></div>
@@ -790,9 +790,12 @@
       if(!visible.length) archive.textContent=starred?'还没有收藏的梦境':'还没有梦境';
       for(const dream of visible){
         const row=d.createElement('button');
-        row.innerHTML='<span></span><time></time><b></b><small></small>';
+        row.innerHTML='<i></i><b></b><time></time><small></small><span></span><em></em>';
         row.querySelector('span').textContent=(dream.favorite?'♥ ':'')+dream.kind;
-        row.querySelector('time').textContent=_fwYmdM(dream.created);
+        row.querySelector('em').textContent=dream.from;
+        const stamp=_fwYmdM(dream.created);
+        row.querySelector('time').textContent=stamp.slice(5,10).replace('-', ' . ');
+        row.querySelector('time').title=stamp;
         row.querySelector('b').textContent=dream.theme||dream.from;
         row.querySelector('small').textContent=dream.content.slice(0,90);
         row.onclick=()=>read(dream);
@@ -823,6 +826,13 @@
     get('header button').onclick=dreamBack;
     get('.dream-sleep button').onclick=dreamBack;
     owner.onchange=index;
+    for(const [i,arrow] of get('.signature').querySelectorAll('button').entries()){
+      arrow.onclick=()=>{
+        if(owner.disabled || owner.length<2) return;
+        owner.selectedIndex=(owner.selectedIndex+(i?1:-1)+owner.length)%owner.length;
+        owner.onchange();
+      };
+    }
     filter.onclick=()=>{starred=!starred;filter.setAttribute('aria-pressed',starred);index();};
     const modes=book.querySelectorAll('.dream-mode button');
     for(const button of modes) button.onclick=()=>{

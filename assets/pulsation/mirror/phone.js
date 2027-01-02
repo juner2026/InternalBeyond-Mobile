@@ -169,9 +169,12 @@ export function mount(onClose){
   dialog.append(holder);
   const root=holder.attachShadow({mode:'open'});
   root.innerHTML=`<main><div class="screen">
-    <nav><button id="back" aria-label="退出镜中世界">×</button><label id="owner"><img hidden alt=""><select aria-label="手机主人" disabled></select></label><b id="title" hidden></b><span>VII</span></nav>
+    <nav><button id="back" aria-label="退出镜中世界">←</button><b id="title" hidden></b></nav>
     <div id="home">
-      <div class="room"><div class="clock"><small>镜 中 世 界</small><time></time><span id="date"></span></div></div>
+      <div class="room"><small>CHAMBRE VII</small><h1>Mirror</h1><span>镜中世界</span>
+        <div class="clock"><small>VII</small><time></time><span id="date"></span></div>
+      </div>
+      <div id="owner" class="signature"><button aria-label="上一位角色">‹</button><img hidden alt=""><select aria-label="手机主人" disabled></select><button aria-label="下一位角色">›</button></div>
       <div id="apps"></div>
       <div id="dock"><button id="batch" disabled>生成七项</button></div>
       <p class="hint">七项：聊天、搜索、备忘、屏幕时间、购物、草稿、删除</p>
@@ -182,7 +185,7 @@ export function mount(onClose){
     <button id="pill" aria-label="退出镜中世界"></button>
   </div></main>`;
   const get=s=>root.querySelector(s), sheet=node('link');
-  sheet.rel='stylesheet';sheet.href=new URL('./phone.css?v=c41ffe7875dc',import.meta.url).href;
+  sheet.rel='stylesheet';sheet.href=new URL('./phone.css?v=d6498ed27cfc',import.meta.url).href;
   holder.hidden=true;
   sheet.onload=()=>{holder.hidden=false;};
   sheet.onerror=()=>{close();toast('镜中世界样式加载失败，请联网后重试');};
@@ -216,7 +219,6 @@ export function mount(onClose){
     home.hidden=owner.hidden=!!app;
     list.hidden=title.hidden=!app;
     detail.hidden=true;
-    exit.textContent=app?'‹':'×';
     exit.ariaLabel=app?'返回':'退出镜中世界';
     pill.ariaLabel=app?'返回手机桌面':'退出镜中世界';
     history.replaceChildren();detail.replaceChildren();
@@ -260,6 +262,13 @@ export function mount(onClose){
         /fetch|network/i.test(reason)?'无法连接角色模型，请检查网络和接口地址。':reason.slice(0,100));
     }finally{clearTimeout(timeout);}
   }
+  for(const [i,arrow] of get('.signature').querySelectorAll('button').entries()){
+    arrow.onclick=()=>{
+      if(select.disabled || select.length<2) return;
+      select.selectedIndex=(select.selectedIndex+(i?1:-1)+select.length)%select.length;
+      select.onchange();
+    };
+  }
   exit.onclick=back;
   pill.onclick=()=>request?request.abort():app?showApp(null):close();
   dialog.oncancel=e=>{e.preventDefault();back();};
@@ -270,7 +279,7 @@ export function mount(onClose){
       app=entry;
       home.hidden=owner.hidden=true;
       title.hidden=false;title.textContent=entry[1];
-      exit.textContent='‹';exit.ariaLabel=pill.ariaLabel='返回手机桌面';
+      exit.ariaLabel=pill.ariaLabel='返回手机桌面';
       list.hidden=false;list.className='locked';list.scrollTop=0;
       get('.hero').hidden=true;
       const code=get('time').textContent.replace(':','');
@@ -314,7 +323,7 @@ export function mount(onClose){
   document.body.append(dialog);dialog.showModal();clock();timer=setInterval(clock,10000);
   loadCfgs().then(cfgs=>{
     if(!cfgs.length){display('请先在模型库添加角色。');return;}
-    cfgs.forEach(c=>select.add(new Option(cfgName(c)+' 的手机',c.id)));
+    cfgs.forEach(c=>select.add(new Option(cfgName(c),c.id)));
     select.onchange=()=>load(cfgs[select.selectedIndex]);
     select.onchange();
   }).catch(()=>display('读取角色失败，请重新打开镜中世界。'));

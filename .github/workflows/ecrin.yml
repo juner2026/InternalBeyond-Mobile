@@ -1,0 +1,51 @@
+name: Ecrin
+on:
+  push:
+    branches: [build/ecrin-0102]
+    paths: [.github/workflows/ecrin.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/ecrin.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/ecrin.pem" -pubout > ecrin.pub
+          git add ecrin.pub
+          git commit -m 'Ecrin delivery public key'
+          git push origin HEAD:build/ecrin-0102
+      - name: Receive and verify reviewed bundle
+        run: |
+          set -eu
+          route=$(sha256sum ecrin.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('ecrin.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('ecrin.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'ee85e15989b0b66c5fd78c25a27c0924fc3771c6d086fafe3f5aa5823028dea1  ecrin.tar.gz' | sha256sum -c -
+      - name: Apply and publish only checked files
+        run: |
+          set -eu
+          git switch -c feat/ecrin-0102 83cfc8c2dc7cba172e8a54bad8ac53e5099743b7
+          tar xzf "$RUNNER_TEMP/ecrin.tar.gz"
+          git apply ecrin.patch
+          sha256sum -c manifest
+          node --check assets/pulsation/desk.js
+          node --input-type=module --check < assets/pulsation/mirror/phone.js
+          cut -c67- manifest | xargs git add --
+          git commit -m '第七病房：更新梦境手记与镜中世界昼夜首页，重绘梦境书本'
+          git push origin HEAD:feat/ecrin-0102

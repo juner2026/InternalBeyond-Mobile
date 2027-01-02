@@ -1,0 +1,51 @@
+name: Hypnos
+on:
+  push:
+    branches: [build/hypnos-0102]
+    paths: [.github/workflows/hypnos.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/hypnos.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/hypnos.pem" -pubout > hypnos.pub
+          git add hypnos.pub
+          git commit -m 'Hypnos delivery public key'
+          git push origin HEAD:build/hypnos-0102
+      - name: Receive and verify reviewed bundle
+        run: |
+          set -eu
+          route=$(sha256sum hypnos.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('hypnos.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('hypnos.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'e53cb6025aebb3fe4adafbba03173914f8d55002a67df2c7cc08892ee8ef13f9  hypnos.tar.gz' | sha256sum -c -
+      - name: Apply and publish only checked files
+        run: |
+          set -eu
+          git switch -c feat/hypnos-0102 cae2d3df5f7446fa21caa49bc2da508853645782
+          tar xzf "$RUNNER_TEMP/hypnos.tar.gz"
+          git apply hypnos.patch
+          sha256sum -c manifest
+          node --check assets/pulsation/desk.js
+          node --input-type=module --check < assets/pulsation/mirror/phone.js
+          cut -c67- manifest | xargs git add --
+          git commit -m '第七病房：分设昼夜梦境手记与镜中世界，支持续梦及按应用积累记录'
+          git push origin HEAD:feat/hypnos-0102

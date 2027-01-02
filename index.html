@@ -13327,6 +13327,11 @@ function _msgActionsLegacy(m,el){
   actionSheet(items);
 }
 const ta=document.getElementById('cv-ta');
+// A tap can land on the composer padding or arrive without native focus.
+ta.parentElement.addEventListener('click',function(e){
+  if(e.target!==ta && e.target!==this)return;
+  if(!ta.matches(':focus'))ta.focus();
+});
 ta.addEventListener('input',autoGrow);
 ta.addEventListener('input',function(){window._ibLastType=Date.now()});
 var _agV='',_agW=-1;ta.addEventListener('blur',function(){_agV=''});function autoGrow(){var v=ta.value;if(_agV&&v.length>=_agV.length&&v.lastIndexOf(_agV,0)===0&&ta.clientWidth===_agW&&(ta.style.overflowY==='auto'||ta.scrollHeight<=ta.clientHeight)){_agV=v;return}ta.style.height='auto';var bw=ta.offsetHeight-ta.clientHeight,h9=ta.scrollHeight+bw;_agW=ta.clientWidth;_agV=v;ta.style.height=Math.min(h9,110)+'px';ta.style.overflowY=h9>110?'auto':'hidden'}

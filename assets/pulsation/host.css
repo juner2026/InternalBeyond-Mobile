@@ -1,5 +1,5 @@
-
-
+@font-face{font-family:'IB P7 Latin';font-style:normal;font-weight:300 700;font-display:swap;src:url(reg.sub.ttf)}
+@font-face{font-family:'IB P7 Latin';font-style:italic;font-weight:300 700;font-display:swap;src:url(it.sub.ttf)}
 
 
 #ib-p7-choice{--p7-ready:1}
@@ -28,9 +28,9 @@ body.ib-pulsation-letters :is(#page-letters,#topbar,#theme-drop,#top-veil),body.
 #ib-p7-wait{
   position:fixed;inset:0;z-index:3990;display:grid;place-content:center;justify-items:center;
   gap:16px;touch-action:none;background:var(--p7-bg);color:var(--p7-ink);
-  font:500 14px/1.6 'IB P7 Song',serif;letter-spacing:.2em;
+  font:500 14px/1.6 var(--ib-sc),'IB P7 Song',serif;letter-spacing:.2em;
 }
-#ib-p7-wait span:first-child{font:500 13px/1 'IB P7 Latin',serif;letter-spacing:.36em}
+#ib-p7-wait span:first-child{font:500 13px/1 var(--ib-sc),'IB P7 Latin',serif;letter-spacing:.36em}
 #ib-p7-wait svg{width:144px;fill:none;stroke:var(--p7-accent);stroke-width:1.3}
 @media(prefers-reduced-motion:no-preference){
   body:not(.ib-reduce) #ib-p7-wait svg{animation:p7-wait-pulse 1.4s ease-in-out infinite alternate}
@@ -62,25 +62,25 @@ body[data-appearance=pulsation].ca-dock #dock,
 #cal-app.p7-calendar>:is(.ca-head,.ca-wall,.ca-scrim,#ca-escroll){display:none!important}
 body #cal-app.p7-calendar{transition:none;background:var(--p7-bg)!important;--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent)}
 #ib-p7-planner{display:block;height:100%;padding:var(--satR) var(--sar) 0 var(--sal);box-sizing:border-box}
-#ib-p7-planner #ca-nscroll{padding:0 35px 20px 20px;overscroll-behavior:contain;font-family:'IB P7 Planner','Songti SC',serif}
+#ib-p7-planner #ca-nscroll{padding:0 35px 20px 20px;overscroll-behavior:contain;font-family:var(--ib-sc),'IB P7 Planner','Songti SC',serif}
 #cal-app.p7-calendar #ca-nrail{top:calc(130px + var(--satR))!important;right:max(5px,50% - 235px);bottom:calc(90px + var(--sab))}
 #cal-app.p7-calendar #ca-nrail button{background:var(--p7-control);color:var(--p7-ink)}
 #cal-app.p7-calendar #ca-nrail button.on{background:var(--p7-accent);color:var(--p7-paper)}
 #ib-p7-planner .ca-slv{margin:0;padding:0;box-shadow:none;background:none!important}
 #ib-p7-planner :is(.ca-slv-lip,.ca-slv-seam,.ca-slv-film,.ca-sfl){display:none}
 #ib-p7-planner .ca-slv:before{display:none}
-#ib-p7-planner .ca-slv-h .en,#ib-p7-planner .ca-sf em{font:italic 600 23px 'IB P7 Latin',serif}
+#ib-p7-planner .ca-slv-h .en,#ib-p7-planner .ca-sf em{font:italic 600 23px var(--ib-sc),'IB P7 Latin',serif}
 #ib-p7-planner #ca-nlist :is(.ca-slip,.ca-nempty){margin:12px 0 28px;padding:24px 20px;border:1px solid var(--p7-line);outline:1px solid var(--p7-line);outline-offset:-6px;border-radius:0;background:linear-gradient(125deg,var(--p7-control) -30%,transparent 48%),var(--p7-paper);box-shadow:0 5px 14px #31071826}
 #ib-p7-planner .ca-slip:before{content:'';position:absolute;top:-6px;left:auto;right:35px;width:14px;height:14px;border:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fffbf5,#ac0c38 36%,#680121 66%,#efbeac);box-shadow:0 4px 5px #31071833}
 #ib-p7-planner .ca-slip:nth-of-type(odd):not(.gone){transform:rotate(-1deg)}
 #ib-p7-planner .ca-slip .ca-sb{color:var(--p7-ink);font-size:15px;line-height:1.9;background:repeating-linear-gradient(transparent 0 calc(1.9em - 1px),color-mix(in srgb,var(--p7-line) 32%,transparent) calc(1.9em - 1px) 1.9em)}
 #ib-p7-planner .ca-sh{padding-right:22px}
 #ib-p7-planner .ca-st{padding-right:0}
-#ib-p7-planner .ca-sh b{font-family:'IB P7 Latin',serif}
+#ib-p7-planner .ca-sh b{font-family:var(--ib-sc),'IB P7 Latin',serif}
 #ib-p7-planner .ca-slip .cal-note-x{background:var(--p7-control);color:var(--p7-accent);top:12px;right:12px}
-body[data-appearance=pulsation].ca-dock #sheet-cal{--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent);color:var(--tx);background:var(--p7-paper);font-family:'IB P7 Planner','Songti SC',serif;outline:1px solid var(--p7-line);outline-offset:-6px}
+body[data-appearance=pulsation].ca-dock #sheet-cal{--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent);color:var(--tx);background:var(--p7-paper);font-family:var(--ib-sc),'IB P7 Planner','Songti SC',serif;outline:1px solid var(--p7-line);outline-offset:-6px}
 body[data-appearance=pulsation].ca-dock #sheet-cal h3{text-align:center;color:var(--p7-accent);letter-spacing:.25em}
-body[data-appearance=pulsation].ca-dock #sheet-cal h3:before{content:'Appointment';display:block;font:italic 500 38px/1 'IB P7 Latin',serif;color:var(--p7-ink);letter-spacing:0;margin-bottom:8px}
+body[data-appearance=pulsation].ca-dock #sheet-cal h3:before{content:'Appointment';display:block;font:italic 500 38px/1 var(--ib-sc),'IB P7 Latin',serif;color:var(--p7-ink);letter-spacing:0;margin-bottom:8px}
 body[data-appearance=pulsation].ca-dock #cale-save{background:linear-gradient(#ba173e,#740323);color:#fff0e6;border:3px double #f2baab}
 #cale-delete[hidden],body:not(.ca-dock) #cale-delete{display:none!important}
 
@@ -88,7 +88,7 @@ body[data-appearance=pulsation].ca-dock #cale-save{background:linear-gradient(#b
 
 body.p7-memoirs{
   --mu:min((100vw - var(--sal) - var(--sar)) / 420,1.142857px);
-  --m-en:'IB P7 Latin',serif;--m-cn:'IB P7 Memoirs','Noto Serif SC','Songti SC',serif;
+  --m-en:var(--ib-sc),'IB P7 Latin',serif;--m-cn:var(--ib-sc),'IB P7 Memoirs','Noto Serif SC','Songti SC',serif;
   --m-ink:#391424;--m-sub:#724251;--m-red:#89082c;--m-edge:#865560;--m-hair:#99505a55;
   --m-bg:#fff0e6;--m-wash:#fff9ef66;--m-paper:url(memoirs/glass0.webp?v=4c8cbf565208);--m-slide:url(memoirs/slices0.webp?v=dcf2afa86710);
   --m-pink:#ab214b;--m-blue:#416887;--m-gold:#95562c;--m-lilac:#756184;
@@ -190,7 +190,7 @@ body.p7-memoirs:not(.ca-dock) #dock span{font:500 max(12px,calc(14 * var(--mu)))
 
 body[data-appearance=pulsation] :is(#music-app,#sheet-masrc,#mini-pw){
   --au:min((100vw - var(--sal) - var(--sar)) / 420,(100vh - var(--satR) - var(--sab)) / 810,1.142857px);
-  --en:'IB P7 Latin',serif;--cn:'IB P7 Music','Noto Serif SC','Songti SC',serif;
+  --en:var(--ib-sc),'IB P7 Latin',serif;--cn:var(--ib-sc),'IB P7 Music','Noto Serif SC','Songti SC',serif;
   --tx:#391424;--tx2:#6f3a4a;--tx3:#91636b;--acc:#940b30;--hair:#c69596;
   --paper:url(music/paper0.webp?v=538e94cfe320);--record:url(music/disc0.webp?v=7bed3c7b85a6);--arm:url(music/arm0.webp?v=7dc98c7e74d1);
   --ruby:radial-gradient(circle at 30% 23%,#fff1e1,#ff8797 6%,#de043a 25%,#8d002b 48%,#34021d 72%,#ad133e);
@@ -314,7 +314,7 @@ body[data-appearance=pulsation] #fav-ov{
   --au:min((100vw - var(--sal) - var(--sar)) / 420,1.19px);
   /* The sticky wrapper measures the fold. Extend the artwork, not that ruler or the portrait. */
   --bleed:calc(50vw - 210 * var(--au));
-  --en:'IB P7 Latin',serif;--cn:'Noto Serif SC','Songti SC',serif;
+  --en:var(--ib-sc),'IB P7 Latin',serif;--cn:var(--ib-sc),'Noto Serif SC','Songti SC',serif;
   --ink:#3e1426;--accent:#991036;--muted:#85505b;--edge:#b78381;--light:#fffdf3;--silk:#921434;--shade:#5c07213b;--base:#ffede1;--pane:#fff7ef;--film:#f7d9d37d;--pearl:radial-gradient(circle at 32% 25%,white 0 8%,#fffdf2 17%,#ffebe1 32%,#daa6a5 55%,#955966 73%,#ffe7e2 86%);--ruby:radial-gradient(circle at 32% 25%,#fff9ea,#fa576d 12%,#b10627 32%,#660321 61%,#310316 70%,#e3294c 85%);--rim:linear-gradient(120deg,#795455,#fff9ef 17%,#987983 33%,#fffdf6 49%,#a6787c 72%,#ffded6);
   --paper:url(treasures/paper0.webp?v=9bee7f788ba9);--plume:url(treasures/plume0.webp?v=6b04716627c9);--brooch:url(treasures/brooch0.webp?v=5a3937bcd6de);
   --tx:var(--ink);--tx2:var(--muted);--tx3:var(--muted);--acc:var(--accent);--think:var(--muted);--think-line:var(--edge);
@@ -333,7 +333,7 @@ body[data-appearance=pulsation] #fav-ov .p7-lid:before{content:'';position:absol
 body[data-appearance=pulsation] #fav-ov :is(.p7-edition,.p7-cn,.p7-title){position:absolute;left:0;width:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
 body[data-appearance=pulsation] #fav-ov .p7-edition{font-size:calc(12 * var(--au));letter-spacing:calc(3 * var(--au));font-weight:600;top:calc(15 * var(--au));gap:calc(14 * var(--au));opacity:calc(1 - 4 * var(--fold))}
 body[data-appearance=pulsation] #fav-ov .p7-edition:before,body[data-appearance=pulsation] #fav-ov .p7-edition:after{content:'';width:calc(33 * var(--au));height:1px;background:var(--edge);box-shadow:calc(3 * var(--au)) 0 var(--accent)}
-body[data-appearance=pulsation] #fav-ov .p7-cn{font:500 calc(14 * var(--au)) 'IB P7 Treasures',var(--cn);gap:calc(15 * var(--au));letter-spacing:calc(4 * var(--au));top:calc(78 * var(--au));opacity:calc(1 - 4 * var(--fold))}
+body[data-appearance=pulsation] #fav-ov .p7-cn{font:500 calc(14 * var(--au)) var(--ib-sc),'IB P7 Treasures',var(--cn);gap:calc(15 * var(--au));letter-spacing:calc(4 * var(--au));top:calc(78 * var(--au));opacity:calc(1 - 4 * var(--fold))}
 body[data-appearance=pulsation] #fav-ov .p7-cn:before,body[data-appearance=pulsation] #fav-ov .p7-cn:after{content:'';width:calc(4.6 * var(--au));height:calc(4.6 * var(--au));background:var(--accent);transform:rotate(45deg)}
 body[data-appearance=pulsation] #fav-ov .p7-title{top:calc(27 * var(--au));height:calc(56 * var(--au));font:italic 550 calc(56 * var(--au))/1 var(--en);letter-spacing:calc(-1.5 * var(--au));transform:translateY(calc(calc(-31 * var(--au)) * var(--fold))) scale(calc(1 - .39 * var(--fold)))}
 body[data-appearance=pulsation] #fav-ov :is(#fav-theme,#fav-back,#fav-sq){position:absolute;top:calc(7 * var(--au));right:calc(var(--bleed) + 4 * var(--au));width:calc(44 * var(--au));height:calc(44 * var(--au));display:flex;align-items:center;justify-content:center;color:var(--accent);z-index:2;margin:0;background:none;border:none;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -405,7 +405,7 @@ body[data-appearance=pulsation] #fav-ov .fav-empty:before{content:'';display:blo
 
 body[data-appearance=pulsation]{
   --w-viewport:100vh;--wu:min((100vw - var(--sal) - var(--sar)) / 420,1.19px);
-  --w-cn:'IB P7 Whispers','Noto Serif SC','Songti SC',serif;
+  --w-cn:var(--ib-sc),'IB P7 Whispers','Noto Serif SC','Songti SC',serif;
   --w-head:#4e142b;--w-ink:#3b1926;--w-wine:#8e1735;--w-sub:#744050;--w-fine:#a366706e;--w-rail:#a56673;--w-hi:#fff6e4;--w-paper:#fff7edbc;--w-shade:#71344340;--w-nav:#fff6e9c9;--w-deck:#f9e4de;--w-bar:#f7e3dfed;--w-gem:#bc002e;--w-receiver:url(whispers/receiver0.webp?v=a43266780325);--w-wall:url(whispers/wall0.webp?v=e80970a0249c);--w-key:url(whispers/key0.webp?v=abafcb424528);--w-rim:url(whispers/rim0.webp?v=cb64ed2f00aa);--w-left:url(left0.webp?v=de52dead0313);--w-right:url(right0.webp?v=231e82527e45);--w-portrait:url(whispers/portrait0.webp?v=831f1f8dbdfd);--w-guide:url(guide0.webp?v=b3759820ea2f);--w-blog:url(blog0.webp?v=d2d03b5ffd8d);--w-letters:url(letters0.webp?v=521df5e2eb84);--w-memory:url(memory0.webp?v=7e84d8a6b4aa);--w-atlas:url(atlas0.webp?v=1caf85eea52a);--w-archive:url(archive0.webp?v=4d0de364326e);--w-chip:url(chip0.webp?v=3587c89e8e3e);--w-coupling:url(coupling0.webp?v=3c68384104d8);--w-favorites:url(favorites0.webp?v=d75aef1210f8);--w-cabinet:url(cabinet0.webp?v=c9fccc303bdd);--w-cog:url(cog0.webp?v=2cf153314823);--w-circle:url(circle0.webp?v=3181a2a591a3);
 }
 @supports(height:100dvh){body[data-appearance=pulsation]{--w-viewport:100dvh}}
@@ -422,9 +422,9 @@ body[data-appearance=pulsation].p7-whispers #p7-whispers-head svg{height:calc(30
 body[data-appearance=pulsation].p7-whispers #p7-whispers-head button:active{opacity:.7}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-menu{left:max(calc(16 * var(--wu)),50% - calc(194 * var(--wu)))}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-theme{right:max(calc(16 * var(--wu)),50% - calc(194 * var(--wu)))}
-body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-cap{display:flex;align-items:center;justify-content:center;font:600 calc(12 * var(--wu))/calc(16 * var(--wu)) 'IB P7 Latin';letter-spacing:calc(3 * var(--wu));gap:calc(14 * var(--wu))}
+body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-cap{display:flex;align-items:center;justify-content:center;font:600 calc(12 * var(--wu))/calc(16 * var(--wu)) var(--ib-sc),'IB P7 Latin';letter-spacing:calc(3 * var(--wu));gap:calc(14 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-cap:before,body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-cap:after{content:'';width:calc(4 * var(--wu));height:calc(4 * var(--wu));background:var(--w-wine);transform:rotate(45deg);box-shadow:0 0 0 calc(1 * var(--wu)) var(--w-hi),0 0 0 calc(1.4 * var(--wu)) var(--w-rail)}
-body[data-appearance=pulsation].p7-whispers #p7-whispers-head h1{font:italic 600 calc(53 * var(--wu))/calc(52 * var(--wu)) 'IB P7 Latin';letter-spacing:calc(-1 * var(--wu));margin:calc(-2 * var(--wu)) 0 calc(5 * var(--wu));text-shadow:0 calc(1 * var(--wu)) calc(1 * var(--wu)) var(--w-hi),0 calc(2 * var(--wu)) calc(10 * var(--wu)) var(--w-shade)}
+body[data-appearance=pulsation].p7-whispers #p7-whispers-head h1{font:italic 600 calc(53 * var(--wu))/calc(52 * var(--wu)) var(--ib-sc),'IB P7 Latin';letter-spacing:calc(-1 * var(--wu));margin:calc(-2 * var(--wu)) 0 calc(5 * var(--wu));text-shadow:0 calc(1 * var(--wu)) calc(1 * var(--wu)) var(--w-hi),0 calc(2 * var(--wu)) calc(10 * var(--wu)) var(--w-shade)}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-sub{display:flex;align-items:center;justify-content:center;font:500 calc(13 * var(--wu))/calc(18 * var(--wu)) var(--w-cn);letter-spacing:calc(5 * var(--wu));gap:calc(11 * var(--wu));color:var(--w-wine)}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-sub:before,body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-sub:after{content:'';background:linear-gradient(90deg,transparent,var(--w-rail));width:calc(46 * var(--wu));height:calc(1 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-head .pw-sub:after{transform:scaleX(-1);margin-left:calc(-4 * var(--wu))}
@@ -438,13 +438,13 @@ body[data-appearance=pulsation].p7-whispers .pw-clip:after{content:'';width:calc
 body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li{padding:0 calc(5 * var(--wu)) 0 0;display:flex;align-items:center;height:calc(101 * var(--wu));gap:calc(12 * var(--wu));position:relative}
 body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li+.li:before{opacity:1;content:'';position:absolute;top:0;right:0;left:calc(80 * var(--wu));background:linear-gradient(90deg,transparent,var(--w-fine) 9% 89%,transparent);height:calc(1 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li+.li:after{content:'';width:calc(4 * var(--wu));height:calc(4 * var(--wu));position:absolute;left:calc(91 * var(--wu));top:calc(-1.5 * var(--wu));transform:rotate(45deg);background:var(--w-rail)}
-body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-ava,body[data-appearance=pulsation] #drawer #dw-ava{position:relative;width:calc(59.2 * var(--wu));height:calc(59.2 * var(--wu));margin:0 calc(7.4 * var(--wu));flex:none;border-radius:50%;border:none;overflow:visible;background-color:var(--w-hi);color:var(--w-wine);font:600 calc(29 * var(--wu)) 'IB P7 Latin',var(--w-cn);filter:drop-shadow(0 calc(3 * var(--wu)) calc(3 * var(--wu)) var(--w-shade));box-shadow:inset 0 calc(2 * var(--wu)) calc(5 * var(--wu)) #2c092885}
+body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-ava,body[data-appearance=pulsation] #drawer #dw-ava{position:relative;width:calc(59.2 * var(--wu));height:calc(59.2 * var(--wu));margin:0 calc(7.4 * var(--wu));flex:none;border-radius:50%;border:none;overflow:visible;background-color:var(--w-hi);color:var(--w-wine);font:600 calc(29 * var(--wu)) var(--ib-sc),'IB P7 Latin',var(--w-cn);filter:drop-shadow(0 calc(3 * var(--wu)) calc(3 * var(--wu)) var(--w-shade));box-shadow:inset 0 calc(2 * var(--wu)) calc(5 * var(--wu)) #2c092885}
 body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-ava:after,body[data-appearance=pulsation] #drawer #dw-ava:after{content:'';position:absolute;pointer-events:none;inset:-22.32% -17.5%;background:var(--w-rim) center/contain no-repeat}
-body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-name{display:block;color:var(--w-head);font:600 calc(18 * var(--wu))/calc(28 * var(--wu)) 'IB P7 Latin',var(--w-cn);letter-spacing:calc(.6 * var(--wu))}
+body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-name{display:block;color:var(--w-head);font:600 calc(18 * var(--wu))/calc(28 * var(--wu)) var(--ib-sc),'IB P7 Latin',var(--w-cn);letter-spacing:calc(.6 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li:first-child .li-name{font-size:calc(23 * var(--wu))}
-body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-sub{margin-top:calc(7 * var(--wu));font:500 calc(15 * var(--wu))/calc(23 * var(--wu)) 'IB P7 Latin',var(--w-cn),serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--w-sub)}
-body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-side{margin-top:calc(25 * var(--wu));font:600 calc(15 * var(--wu))/calc(20 * var(--wu)) 'IB P7 Latin',var(--w-cn);color:var(--w-wine);font-variant-numeric:lining-nums;letter-spacing:calc(.3 * var(--wu))}
-body[data-appearance=pulsation].p7-whispers #p7-whispers-end{display:flex;align-items:center;justify-content:center;flex:1;min-height:calc(56 * var(--wu));gap:calc(13 * var(--wu));color:var(--w-wine);opacity:.83;font:italic 500 calc(22 * var(--wu)) 'IB P7 Latin'}
+body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-sub{margin-top:calc(7 * var(--wu));font:500 calc(15 * var(--wu))/calc(23 * var(--wu)) var(--ib-sc),'IB P7 Latin',var(--w-cn),serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--w-sub)}
+body[data-appearance=pulsation].p7-whispers :is(#friend-list,#group-list) .li-side{margin-top:calc(25 * var(--wu));font:600 calc(15 * var(--wu))/calc(20 * var(--wu)) var(--ib-sc),'IB P7 Latin',var(--w-cn);color:var(--w-wine);font-variant-numeric:lining-nums;letter-spacing:calc(.3 * var(--wu))}
+body[data-appearance=pulsation].p7-whispers #p7-whispers-end{display:flex;align-items:center;justify-content:center;flex:1;min-height:calc(56 * var(--wu));gap:calc(13 * var(--wu));color:var(--w-wine);opacity:.83;font:italic 500 calc(22 * var(--wu)) var(--ib-sc),'IB P7 Latin'}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-end i{width:calc(72 * var(--wu));height:calc(9 * var(--wu));background:linear-gradient(to right,transparent,var(--w-rail)) center/100% calc(1 * var(--wu)) no-repeat;position:relative}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-end i:last-child{transform:rotate(180deg)}
 body[data-appearance=pulsation].p7-whispers #p7-whispers-end i:before{content:'';position:absolute;right:0;top:calc(2 * var(--wu));width:calc(5 * var(--wu));height:calc(5 * var(--wu));border:calc(1 * var(--wu)) solid var(--w-rail);transform:rotate(45deg);background:var(--w-deck)}
@@ -469,7 +469,7 @@ body[data-appearance=pulsation] #drawer .dw-user{gap:calc(10 * var(--wu));text-s
 body[data-appearance=pulsation] #drawer #dw-ava{width:calc(64 * var(--wu));height:calc(64 * var(--wu));margin:0 calc(8 * var(--wu))}
 body[data-appearance=pulsation] #drawer .dw-brand:before{content:'';background:center/contain no-repeat;pointer-events:none;position:absolute;top:calc(4 * var(--wu));right:calc(3 * var(--wu));width:calc(167 * var(--wu));height:calc(126 * var(--wu));background-image:var(--w-key)}
 body[data-appearance=pulsation] #drawer #dw-name{position:relative;max-width:calc(119 * var(--wu));font:500 calc(22 * var(--wu)) var(--w-cn);color:var(--w-head)}
-body[data-appearance=pulsation] #drawer #dw-name:before{content:'CHAMBRE VII';display:block;margin-bottom:calc(9 * var(--wu));font:600 calc(10 * var(--wu)) 'IB P7 Latin';letter-spacing:calc(1.45 * var(--wu));color:var(--w-wine)}
+body[data-appearance=pulsation] #drawer #dw-name:before{content:'CHAMBRE VII';display:block;margin-bottom:calc(9 * var(--wu));font:600 calc(10 * var(--wu)) var(--ib-sc),'IB P7 Latin';letter-spacing:calc(1.45 * var(--wu));color:var(--w-wine)}
 body[data-appearance=pulsation] #drawer #dw-wx{position:absolute;left:calc(105 * var(--wu));bottom:calc(6 * var(--wu));color:var(--w-sub)}
 body[data-appearance=pulsation] #drawer #dw-wx :is(b,span){color:inherit}
 body[data-appearance=pulsation] #drawer .dw-orn{padding:0;justify-content:center;font:500 calc(13 * var(--wu))/calc(18 * var(--wu)) var(--w-cn);letter-spacing:calc(5 * var(--wu));gap:calc(11 * var(--wu));color:var(--w-wine);flex:none;margin:calc(-1 * var(--wu)) 0 calc(10 * var(--wu));letter-spacing:calc(6 * var(--wu))}
@@ -483,7 +483,7 @@ body[data-appearance=pulsation] #drawer .dw-item{margin:0;border-radius:0;box-sh
 body[data-appearance=pulsation] #drawer .dw-item:before{content:none}
 body[data-appearance=pulsation] #drawer .dw-item+.dw-item:before{transform:none;opacity:1;width:auto;bottom:auto;content:'';position:absolute;top:0;background:linear-gradient(90deg,transparent,var(--w-fine) 9% 89%,transparent);height:calc(1 * var(--wu));left:calc(76 * var(--wu));right:calc(17 * var(--wu))}
 body[data-appearance=pulsation] #drawer .dw-item .dw-med{transform:none;box-shadow:none;width:calc(41 * var(--wu));height:calc(41 * var(--wu))}
-body[data-appearance=pulsation] #drawer .dw-item .dw-en{color:inherit;font:600 calc(24 * var(--wu)) 'IB P7 Latin';letter-spacing:calc(1 * var(--wu))}
+body[data-appearance=pulsation] #drawer .dw-item .dw-en{color:inherit;font:600 calc(24 * var(--wu)) var(--ib-sc),'IB P7 Latin';letter-spacing:calc(1 * var(--wu))}
 body[data-appearance=pulsation] #drawer .dw-item .dw-cn{margin-left:auto;color:var(--w-sub);font:500 calc(13.5 * var(--wu)) var(--w-cn);letter-spacing:calc(1 * var(--wu))}
 body[data-appearance=pulsation] #drawer .dw-item.active{color:#fff3df;isolation:isolate;filter:drop-shadow(0 calc(3 * var(--wu)) calc(4 * var(--wu)) #72142a56)}
 body[data-appearance=pulsation] #drawer .dw-item.active:before{content:'';width:auto;border-radius:0;inset:calc(1 * var(--wu)) 0;height:auto;background:linear-gradient(180deg,#6c031f,#cb3650 5%,#9d1033 10%,#730626 87%,#cd3b52 95%,#4b031d);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%);z-index:-1}
@@ -502,8 +502,8 @@ body[data-appearance=pulsation] #drawer [data-page=diy] .dw-med{background-image
 body[data-appearance=pulsation] #drawer .dw-foot{background:linear-gradient(0deg,var(--w-deck),var(--w-bar));border-top:calc(1 * var(--wu)) solid var(--w-rail);box-shadow:0 calc(-3 * var(--wu)) calc(12 * var(--wu)) var(--w-shade),inset 0 calc(3 * var(--wu)) 0 var(--w-hi),inset 0 calc(4 * var(--wu)) 0 var(--w-fine);display:flex;flex:none;padding:0 calc(9 * var(--wu)) var(--sab) 0;gap:0}
 body[data-appearance=pulsation] #drawer .dw-foot-btn{border:none;padding:0;background:none;box-shadow:none;flex:1;display:flex;position:relative;align-items:center;justify-content:center;height:calc(84 * var(--wu));gap:calc(10 * var(--wu))}
 body[data-appearance=pulsation] #drawer .dw-foot-btn+.dw-foot-btn:before{content:'';position:absolute;height:calc(46 * var(--wu));left:0;border-left:calc(1 * var(--wu)) solid var(--w-fine)}
-body[data-appearance=pulsation] #drawer .dwf-en{color:var(--w-ink);font:600 calc(19 * var(--wu)) 'IB P7 Latin';letter-spacing:calc(.6 * var(--wu))}
-body[data-appearance=pulsation] #drawer .dwf-cn{display:block;color:var(--w-sub);font:italic 500 calc(14 * var(--wu)) 'IB P7 Latin'}
+body[data-appearance=pulsation] #drawer .dwf-en{color:var(--w-ink);font:600 calc(19 * var(--wu)) var(--ib-sc),'IB P7 Latin';letter-spacing:calc(.6 * var(--wu))}
+body[data-appearance=pulsation] #drawer .dwf-cn{display:block;color:var(--w-sub);font:italic 500 calc(14 * var(--wu)) var(--ib-sc),'IB P7 Latin'}
 body[data-appearance=pulsation] #drawer #dw-databtn .dwf-ico{background-image:var(--w-cabinet)}
 body[data-appearance=pulsation] #drawer #dw-setbtn .dwf-ico{background-image:var(--w-cog)}
 
@@ -519,15 +519,15 @@ body[data-appearance=pulsation].p7-whispers :is(#group-list,#arch-list) .empty:b
 body[data-appearance=pulsation].p7-whispers #arch-list .empty:before{background-image:var(--w-archive)}
 body[data-appearance=pulsation].p7-whispers #arch-list .diy-row{gap:calc(11 * var(--wu));padding:calc(16 * var(--wu)) calc(6 * var(--wu));border-color:var(--w-fine)}
 body[data-appearance=pulsation].p7-whispers #arch-list .diy-row:before{content:'';flex:none;width:calc(55 * var(--wu));height:calc(46 * var(--wu));background:var(--w-archive) center/contain no-repeat;filter:drop-shadow(0 calc(2 * var(--wu)) calc(3 * var(--wu)) var(--w-shade))}
-body[data-appearance=pulsation].p7-whispers #arch-list .diy-name{color:var(--w-head);font:600 calc(20 * var(--wu))/1.45 'IB P7 Latin',var(--w-cn)}
-body[data-appearance=pulsation].p7-whispers #arch-list .diy-sub{color:var(--w-sub);font:500 calc(14 * var(--wu))/1.55 'IB P7 Latin',var(--w-cn)}
+body[data-appearance=pulsation].p7-whispers #arch-list .diy-name{color:var(--w-head);font:600 calc(20 * var(--wu))/1.45 var(--ib-sc),'IB P7 Latin',var(--w-cn)}
+body[data-appearance=pulsation].p7-whispers #arch-list .diy-sub{color:var(--w-sub);font:500 calc(14 * var(--wu))/1.55 var(--ib-sc),'IB P7 Latin',var(--w-cn)}
 body[data-appearance=pulsation].p7-whispers #arch-list .btn{flex:none;padding:calc(9 * var(--wu)) calc(17 * var(--wu));font-size:calc(14 * var(--wu))}
 body[data-appearance=pulsation].p7-whispers #sec-chat-arch .hint{border-top:1px solid var(--w-fine);padding:calc(17 * var(--wu)) calc(5 * var(--wu)) 0;margin:0 calc(7 * var(--wu)) calc(14 * var(--wu));color:var(--w-sub);font:500 calc(14 * var(--wu))/1.9 var(--w-cn);text-shadow:none}
 
 /* Whispers · chat drawer and message slip. Keep the native scroll containers and actions. */
 body[data-appearance=pulsation] :is(#chat-side,#sheet-msginfo,#tp-wrap){
   --tx:var(--w-ink);--tx2:var(--w-head);--tx3:var(--w-sub);--acc:var(--w-wine);--line:var(--w-fine);--glass-line:var(--w-rail);
-  --slip-type:'IB P7 Latin',var(--w-cn);--slip-ground:linear-gradient(var(--w-paper),var(--w-paper)),var(--w-wall) center/cover no-repeat var(--w-deck);
+  --slip-type:var(--ib-sc),'IB P7 Latin',var(--w-cn);--slip-ground:linear-gradient(var(--w-paper),var(--w-paper)),var(--w-wall) center/cover no-repeat var(--w-deck);
   --slip-enamel:linear-gradient(155deg,var(--w-hi),var(--w-paper) 48%,var(--w-deck) 80%,var(--w-hi));
   --slip-ruby:radial-gradient(ellipse at 36% 24%,#ffe8dd 4%,#ef2548 22%,#7c0025 58%,#be1035 80%);
   font-family:var(--w-cn);color:var(--tx)
@@ -540,10 +540,10 @@ html body[data-appearance=pulsation] #chat-side .bsd-panel{
   border:0;border-left:1px solid var(--w-rail);border-radius:0;box-shadow:inset 6px 0 16px var(--w-shade),-8px 0 26px #16091e4d
 }
 body[data-appearance=pulsation] #chat-side .bsd-head{
-  background:var(--w-key) right center/min(52%,136px) auto no-repeat;padding:10px 0 10px 3%;color:var(--tx2);font:italic 500 44px/1.07 'IB P7 Latin',serif
+  background:var(--w-key) right center/min(52%,136px) auto no-repeat;padding:10px 0 10px 3%;color:var(--tx2);font:italic 500 44px/1.07 var(--ib-sc),'IB P7 Latin',serif
 }
 body[data-appearance=pulsation] :is(#chat-side .bsd-head,#sheet-msginfo .mi-who):before{
-  content:'CHAMBRE VII';display:block;color:var(--acc);font:600 11px/1.4 'IB P7 Latin',serif;letter-spacing:.17em
+  content:'CHAMBRE VII';display:block;color:var(--acc);font:600 11px/1.4 var(--ib-sc),'IB P7 Latin',serif;letter-spacing:.17em
 }
 body[data-appearance=pulsation] #chat-side .bsd-head:after{content:'私语接线室';display:block;color:var(--tx3);font:500 13px/1.6 var(--w-cn);letter-spacing:.34em}
 body[data-appearance=pulsation] #chat-side .bsd-lab{display:flex;align-items:center;gap:12px;margin:12px 0 6px;color:var(--acc);font:500 14px/1.5 var(--w-cn);letter-spacing:.32em}
@@ -608,7 +608,7 @@ body[data-appearance=pulsation] #tp-wrap .tp-who{flex:none;padding:14px 0 21px 1
 body[data-appearance=pulsation] #tp-ava{position:relative;width:48px;height:48px;border:none;overflow:visible;background:var(--slip-enamel);color:var(--acc);font:600 25px var(--slip-type);filter:drop-shadow(0 3px 3px var(--w-shade))}
 body[data-appearance=pulsation] #tp-ava img{border-radius:50%}
 body[data-appearance=pulsation] #tp-ava:after{content:'';position:absolute;inset:-22.32% -17.5%;background:var(--w-rim) center/contain no-repeat;pointer-events:none}
-body[data-appearance=pulsation] #tp-wrap .tp-who-m:before{content:'CHAMBRE VII';color:var(--acc);font:600 11px/1.4 'IB P7 Latin',serif;letter-spacing:.17em}
+body[data-appearance=pulsation] #tp-wrap .tp-who-m:before{content:'CHAMBRE VII';color:var(--acc);font:600 11px/1.4 var(--ib-sc),'IB P7 Latin',serif;letter-spacing:.17em}
 body[data-appearance=pulsation] #tp-name{font:600 22px/1.35 var(--slip-type);color:var(--tx2)}
 body[data-appearance=pulsation] #tp-sub{font:600 12px/1.3 var(--slip-type);letter-spacing:.09em;overflow-wrap:anywhere}
 body[data-appearance=pulsation] #tp-wrap .tp-sp{min-height:44px;background:var(--w-nav)!important;border:1px solid var(--line);box-shadow:inset 0 2px 5px var(--w-shade),0 1px var(--w-hi)}
@@ -626,7 +626,7 @@ body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on:before{content:'';
 /* Album · 雨后显影室 */
 
 body[data-appearance=pulsation].on-gal{
- --au:min(.23809524vw,.132vh,1.45px);--a-cn:'IB Album','IB P7 Song','Songti SC',serif;--a-latin:'IB P7 Latin',serif;
+ --au:min(.23809524vw,.132vh,1.45px);--a-cn:var(--ib-sc),'IB Album','IB P7 Song','Songti SC',serif;--a-latin:var(--ib-sc),'IB P7 Latin',serif;
  --a-head:#421325;--a-ink:#391325;--a-wine:#881a38;--a-sub:#6c3644;--a-fine:#a366706e;--a-rail:#a76a74;--a-hi:#fff6e4;--a-paper:#fff7eeeb;--a-shade:#68273943;--a-bar:#f7e3deda;--a-deck:#f9e5dd;--a-pearl:#ffebe0;--a-tint:#ffeadc;--a-strip:#572938;
  --a-gem:radial-gradient(circle at 30% 27%,#ffddd1,#cf163f 32%,#57001c 75%,#ff717e);
  --a-rain:url(album/rain0.webp);--a-phot:url(album/phot0.webp);--a-date:url(album/date0.webp);--a-film:url(album/film0.webp)
@@ -662,7 +662,7 @@ body[data-appearance=pulsation].on-gal #tb-title.album-category{font:500 calc(23
 /* Bubble Lab · 水水的气泡实验室 */
 
 body[data-appearance=pulsation] div#ib-bl-ov{
- --lab-face:'IB Lab Song','IB P7 Song','Songti SC',serif;--lab-latin:'IB P7 Latin',serif;
+ --lab-face:var(--ib-sc),'IB Lab Song','IB P7 Song','Songti SC',serif;--lab-latin:var(--ib-sc),'IB P7 Latin',serif;
  --lab-wall:url(linen0.webp);--lab-art:url(bubble/elixir0.webp);--lab-flask:url(flask0.webp);--lab-vials:url(ampoules0.webp);
  --lab-paper:#fff7efe8;--lab-glass:#fffcf482;--lab-edge:#ae758476;--lab-hi:#fffcf3;--lab-shade:#76243e2a;--lab-flare:#fff8db;--lab-wash:#faafbe42;
  --lab-velvet:linear-gradient(173deg,#c83254,#8a0b2b 47%,#640b26 74%,#ac183a);--lab-pearl:radial-gradient(circle at 35% 26%,#fff,#ffeae5 32%,#b69ca5 68%,#fff7de);
@@ -769,7 +769,7 @@ body[data-appearance=pulsation] div#ib-bl-ov .bbo-acts .bbo-pri.done{background:
 /* Cor vivum · The Heart of Ward VII */
 
 body[data-appearance=pulsation]{
- --cor-face:'IB P7 Latin','IB Cor Song','Songti SC',serif;
+ --cor-face:var(--ib-sc),'IB P7 Latin','IB Cor Song','Songti SC',serif;
  --cor-wall:url(linen0.webp);--cor-dial:url(cor/dial0.webp);--cor-heart:url(cor/heart0.webp);
  --cor-leaf:#fff9f1ed;--cor-field:#fffdf9d6;--cor-edge:#a06d7a75;--cor-rule:#9e55602e;--cor-light:#fffef3;--cor-shadow:#6120382e;
  --cor-silver:linear-gradient(115deg,#cfb9bd,#fffaf1 19%,#f6dedb 41%,#fff6ec 72%,#d6c4c4);
@@ -900,7 +900,7 @@ body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading){
  --atools:calc(var(--sab) + 322 * var(--au));--apost:200;
  --aink:#401526;--awine:#930e31;--asub:#713c49;--ahair:#a0435a61;
  --aroom:url(atlas/room0.webp);--aframe:url(atlas/frame0.webp);--ahead:url(atlas/heading0.webp);--acard:url(atlas/post0.webp);--arail:url(atlas/rail0.webp);
- --aface:'IB P7 Latin','IB P7 Song','Noto Serif SC',serif
+ --aface:var(--ib-sc),'IB P7 Latin','IB P7 Song','Noto Serif SC',serif
 }
 body[data-appearance=pulsation].on-map.mp-orbit:not(.mp-reading).theme-infernal{
  --ay:calc(var(--sat) + var(--extra) * .44 + 328 * var(--au));
@@ -1092,7 +1092,7 @@ body[data-appearance=pulsation] :is(#page-visual,#page-diy) .mcp-tool{border-lef
 /* Chambre VII — Workbench / Somnium */
 
 body[data-appearance=pulsation].p7-workbench{
- --wb-face:'IB P7 Latin','IB P7 Workbench','Songti SC',serif;--wb-hero:url(workbench/hero0.webp);--wb-light:url(workbench/moon.webp);
+ --wb-face:var(--ib-sc),'IB P7 Latin','IB P7 Workbench','Songti SC',serif;--wb-hero:url(workbench/hero0.webp);--wb-light:url(workbench/moon.webp);
  --wb-chip:url(workbench/chip0.webp);--wb-letter:url(workbench/letter0.webp);--wb-archive:url(workbench/archive0.webp);
  --wb-pin:url(workbench/ruby0.webp);--wb-pearl:url(workbench/pearl0.webp);--wb-wash:#fcece5c4;--wb-metal:#9e626d;
  --wb-panel:linear-gradient(174deg,#f1c5c6,#fff5eb 19%,#fff0e9 52%,#fff6ed 81%,#f3d3cd);--wb-base:linear-gradient(#fff4ec,#fce8df,#f8dcd7);
@@ -1227,7 +1227,7 @@ body[data-appearance=pulsation].p7-codex #page-guide .gt-cur{font-size:.87rem;fo
 body[data-appearance=pulsation].p7-codex #page-guide .gt-chev{color:var(--acc)}
 body[data-appearance=pulsation].p7-codex #page-guide .g-hero{padding:0 0 19px;text-align:center}
 body[data-appearance=pulsation].p7-codex #page-guide .g-hero::before{content:'';display:block;max-width:440px;aspect-ratio:420/230;margin:0 auto 4px;background:var(--cx-folio) center/contain no-repeat}
-body[data-appearance=pulsation].p7-codex #page-guide .gh-t{flex-wrap:wrap;justify-content:center;font:600 clamp(21px,6.5vw,32px)/1.22 'IB P7 Latin',serif;letter-spacing:.018em;white-space:normal}
+body[data-appearance=pulsation].p7-codex #page-guide .gh-t{flex-wrap:wrap;justify-content:center;font:600 clamp(21px,6.5vw,32px)/1.22 var(--ib-sc),'IB P7 Latin',serif;letter-spacing:.018em;white-space:normal}
 body[data-appearance=pulsation].p7-codex #page-guide .gh-t :is(.ibn-int,.ibn-inf){margin-right:.23em}
 body[data-appearance=pulsation].p7-codex #page-guide .gh-mob{margin-left:.23em;font-style:italic}
 body[data-appearance=pulsation].p7-codex #page-guide .gh-dot{display:none}
@@ -1273,11 +1273,11 @@ body[data-appearance=pulsation] .ibap-store .ibap-host,body[data-appearance=puls
 body[data-appearance=pulsation] .ibap-store .ibap-host::before,body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top::after{content:'';display:block;width:100%;aspect-ratio:372/118;border-radius:12px;background:var(--loge-cabinet) center/100% 100% no-repeat;box-shadow:0 4px 10px var(--cor-shadow);pointer-events:none}
 body[data-appearance=pulsation] .ibap-store .ov2-head,body[data-appearance=pulsation] .ibap-room .ci .ci-lh{background:var(--cor-silver);border-color:var(--loge-edge);box-shadow:var(--cor-rim)}
 body[data-appearance=pulsation] .ibap-store .ov2-tt,body[data-appearance=pulsation] .ibap-store .ibap-m b,body[data-appearance=pulsation] .ibap-room .ci .ci-tt{font:600 1.1rem/1.32 var(--cor-face);letter-spacing:.08em}
-body[data-appearance=pulsation] .ibap-store .ov2-tt small{font:400 .69rem/1.6 system-ui,sans-serif;letter-spacing:.03em;white-space:normal}
+body[data-appearance=pulsation] .ibap-store .ov2-tt small{font:400 .69rem/1.6 var(--ib-sc),system-ui,sans-serif;letter-spacing:.03em;white-space:normal}
 body[data-appearance=pulsation] .ibap-store .ov2-x,body[data-appearance=pulsation] .ibap-room .ci .ci-mini{color:var(--p7-accent);background:var(--cor-leaf);box-shadow:var(--cor-rim);border-color:var(--loge-edge)}
 body[data-appearance=pulsation] .ibap-store .ov2-lab,body[data-appearance=pulsation] .ibap-room .ci .ci-lab{display:block;margin:20px 3px 8px;font:600 .94rem/1.5 var(--cor-face);letter-spacing:.12em;color:var(--p7-ink)}
 body[data-appearance=pulsation] .ibap-store .ov2-lab::before,body[data-appearance=pulsation] .ibap-room .ci .ci-lab::before{content:'';display:inline-block;width:9px;height:9px;margin:0 9px 1px 2px;transform:rotate(45deg);background:var(--cor-ruby);box-shadow:0 0 0 1px var(--loge-metal),0 0 0 3px var(--cor-leaf)}
-body[data-appearance=pulsation] .ibap-store .ov2-lab small{display:block;margin:3px 0 0 20px;font:400 .71rem/1.6 system-ui,sans-serif;letter-spacing:0}
+body[data-appearance=pulsation] .ibap-store .ov2-lab small{display:block;margin:3px 0 0 20px;font:400 .71rem/1.6 var(--ib-sc),system-ui,sans-serif;letter-spacing:0}
 body[data-appearance=pulsation] .ibap-store .ibap-list,body[data-appearance=pulsation] .ibap-room .ci :is(.ci-who,.ci-card,.set-card,.ci-hello),body[data-appearance=pulsation] .ibap-room .ci #ci-films>.ci-empty{padding:5px;background:var(--cor-leaf);border:1px solid var(--loge-edge);border-radius:12px;box-shadow:var(--loge-frame)}
 body[data-appearance=pulsation] .ibap-store .ibap-list{border-bottom:3px double var(--loge-metal)}
 body[data-appearance=pulsation] .ibap-store .ibap-list:empty::before{content:'暂无可卸载的应用';display:block;padding:16px;text-align:center;color:var(--o2tx2);font-size:.8rem}
@@ -1292,7 +1292,7 @@ body[data-appearance=pulsation] .ibap-store .sw2.on,body[data-appearance=pulsati
 body[data-appearance=pulsation] .ibap-store .sw2::after,body[data-appearance=pulsation] .ibap-room .ci .sw2::after{background:var(--cor-pearl);box-shadow:0 2px 4px #37082388}
 
 /* The tinted linen stays behind the room; the movie surface remains black. */
-body[data-appearance=pulsation] .ibap-room .ci{--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--cor-edge);--glass-line:var(--loge-edge);--serif:var(--cor-face);--disp:'IB P7 Latin',serif;color:var(--tx);isolation:isolate;background:color-mix(in srgb,var(--cor-leaf) 76%,transparent)}
+body[data-appearance=pulsation] .ibap-room .ci{--tx:var(--p7-ink);--tx2:var(--p7-muted);--tx3:var(--p7-muted);--acc:var(--p7-accent);--line:var(--cor-edge);--glass-line:var(--loge-edge);--serif:var(--cor-face);--disp:var(--ib-sc),'IB P7 Latin',serif;color:var(--tx);isolation:isolate;background:color-mix(in srgb,var(--cor-leaf) 76%,transparent)}
 body[data-appearance=pulsation] .ibap-room .ci::before{z-index:-1;content:'';position:absolute;inset:0;background:var(--cor-wall) center/cover;opacity:.35;pointer-events:none}
 body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top{flex-wrap:wrap;background:none;border:none;padding:6px 0 0;gap:12px;backdrop-filter:none;-webkit-backdrop-filter:none}
 body[data-appearance=pulsation] .ibap-room .ci .ci-lib .ci-top::after{flex:none;background-image:var(--loge-cinema)}
@@ -1413,7 +1413,7 @@ body.theme-infernal #lockscr.lk-glass{
 #lockscr.lk-glass:is(.lk-padmode,.lk-sqmode) .lk-scrim{background:#140c27a8}
 #lockscr.lk-glass .lk-top{margin-top:max(var(--satR),15vh);gap:.85vh}
 #lockscr.lk-glass .lk-lockic{width:1.8vh;height:1.8vh;color:inherit;filter:drop-shadow(0 1px 3px var(--shine))}
-#lockscr.lk-glass .lk-top .lk-wel{color:inherit;font:550 clamp(10px,1.4vh,16px)/1.2 var(--ib-song);letter-spacing:.26em;padding-left:.26em;text-shadow:0 1px 6px var(--shine)}
+#lockscr.lk-glass .lk-top .lk-wel{color:inherit;font:600 clamp(15px,4.5vw,22px)/1.1 'IB P7 Latin',serif;letter-spacing:.23em;padding-left:.23em;text-shadow:0 1px 6px var(--shine)}
 #lockscr.lk-glass .lk-clk{
   position:absolute;top:27%;left:50%;transform:translate(-50%,-50%);margin:0;
   width:min(90vw,45vh);pointer-events:none;text-shadow:0 1px 10px var(--shine);

@@ -43,7 +43,7 @@ html[data-appearance=pulsation]{--p7-first:#f9dfdf}
 html[data-appearance=pulsation].sp-dark{--p7-first:#0c1126}
 html[data-appearance=pulsation] :is(#ib-splash:not(.ibo-clear),#lk-preveil){background:var(--p7-first)!important}
 </style>
-<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=7e3ae9effaa2">
+<link id="ib-p7-script" rel="preload" as="script" href="./assets/pulsation/desk.js?v=dcbc5f3a5c81">
 <link id="ib-p7-css" rel="stylesheet" href="./assets/pulsation/host.css?v=91967086563f">
 <link rel="stylesheet" href="./assets/pulsation/atlas-tabs.css?v=3f8ec86c677e">
 <link rel="stylesheet" href="./assets/pulsation/vault.css?v=eb81e4ce00cf">
@@ -19607,6 +19607,10 @@ function _lkPatternSheet(){
   // Start with the native desk, not the unrelated scripts at the end of the document.
   window._ibPulsationHostReady=true;
   const choice=$('ib-p7-choice'), hint=$('ib-p7-status');
+  try{
+    const fallback=await dbGet('apiSettings','ib_m_appearance_v1');
+    if(fallback) choice.dataset.fallback=fallback.value;
+  }catch{}
   let loading=false, pending;
   function loadDesk(){
     if(loading)return;

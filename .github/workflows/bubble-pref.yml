@@ -1,0 +1,25 @@
+name: BubblePrefs
+on:
+  push:
+    branches: [build/bubble-pref-0102]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          set -eu
+          mv bubble.patch "$RUNNER_TEMP/bubble.patch"
+          git switch -c fix/bubble-pref-0102 f9085e166e3fb92cae0ca012d90a227f6ec68083
+          git apply "$RUNNER_TEMP/bubble.patch"
+          echo '5a14f09721d442c09bf8e8147ff80286a267cec32808bf62f842186c06663f00  index.html' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m '修复本地存储写入失败时专属气泡始终跟随全局的问题'
+          git push origin HEAD:fix/bubble-pref-0102

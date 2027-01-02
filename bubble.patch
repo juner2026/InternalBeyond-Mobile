@@ -1,0 +1,45 @@
+--- a/index.html
++++ b/index.html
+@@ -35961,4 +35961,23 @@
+ 
+-function _pfMapLoad(){try{return JSON.parse(localStorage.getItem('ib_blpf')||'{}')||{}}catch(e){return {}}}
+-function _pfMapSave(m9){try{localStorage.setItem('ib_blpf',JSON.stringify(m9))}catch(e){}try{if(window._ibBlpfMirror)window._ibBlpfMirror()}catch(e){}}/* v301-p：每位 TA 的气泡指定同步进 mobilePrefs.blpf */
++var _pfMapPending=null;
++function _pfMapLoad(){
++  var map=_pfMapPending;
++  if(!map&&!(_mp&&_mp.blpfCacheStale))try{map=JSON.parse(localStorage.getItem('ib_blpf'))}catch(e){}
++  return map||(_mp&&_mp.blpf?JSON.parse(JSON.stringify(_mp.blpf)):{});
++}
++function _pfMapCache(map){
++  try{localStorage.setItem('ib_blpf',JSON.stringify(map));return true}catch(e){return false}
++}
++async function _pfMapSave(map){
++  // Apply the selection immediately, even while preferences reload after returning to the app.
++  _pfMapPending=map;
++  var cached=_pfMapCache(map);
++  if(!_mpFromDb)await loadMP();
++  if(_pfMapPending!==map)return;
++  if(!_mpFromDb){if(!cached)toast('气泡已切换，但未能保存');return}
++  _mp.blpf=map;
++  if(cached)delete _mp.blpfCacheStale;else _mp.blpfCacheStale=true;
++  _pfMapPending=null;
++  await saveMP();
++}
+ var _pfBgC=null,_pfBgP=null,_pfDimT=null;
+@@ -35998,3 +36017,3 @@
+ }
+-function _pfBgDrop(){_pfBgC=null;_pfBgP=null}
++function _pfBgDrop(){_pfMapPending=null;_pfBgC=null;_pfBgP=null}
+ function _pfBgGet(fid){try{var r=_pfRec(fid);return r?(r.l||r.d||''):''}catch(e){return ''}}
+@@ -44994,5 +45013,8 @@
+ function blpf(fromImport){try{if(!mfd())return;var loc=null;try{loc=JSON.parse(localStorage.getItem('ib_blpf')||'null')}catch(e){}var rem=(_mp.blpf&&typeof _mp.blpf==='object')?_mp.blpf:null;
+-  if(rem&&(fromImport||!loc)){localStorage.setItem('ib_blpf',JSON.stringify(rem));try{if(typeof _pfApply==='function')_pfApply()}catch(e){}}
+-  else if(loc&&JSON.stringify(loc)!==JSON.stringify(rem)){_mp.blpf=loc;saveMP()}}catch(e){}}
+-window._ibBlpfMirror=function(){clearTimeout(window._ibBlpfMirror._t);window._ibBlpfMirror._t=setTimeout(function(){blpf(false)},900)};
++  if(rem&&(fromImport||!loc||_mp.blpfCacheStale)){
++    // A stale local copy must never overwrite the selection saved in mobilePrefs.
++    var stale=!_pfMapCache(rem);
++    if(stale!==!!_mp.blpfCacheStale){if(stale)_mp.blpfCacheStale=true;else delete _mp.blpfCacheStale;saveMP()}
++    if(typeof _pfApply==='function'&&_activeCfg)_pfApply(_activeCfg.id);
++  }else if(loc&&JSON.stringify(loc)!==JSON.stringify(rem)){_mp.blpf=loc;saveMP()}}catch(e){}}
+ async function syncImport(restored){try{await loadMP()}catch(e){}if(!restored||!mfd())return;

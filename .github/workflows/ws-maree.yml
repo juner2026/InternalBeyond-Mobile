@@ -1,0 +1,32 @@
+name: WorkspaceSwitch
+on:
+  push:
+    branches: [build/ws-maree-0102]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          cp update.py /tmp/ws.py
+          git switch -c fix/ws-maree-0102 c21750249df7fdc91e2cf4adfe62ed4a620b042d
+          python /tmp/ws.py
+          echo 'd1f459821b188fb470c42c332af4a4f401fa6ede81c8008c2e7bdf4b78f6cc76  index.html' | sha256sum -c
+          python - <<'PY'
+          import re,subprocess
+          s=open('index.html').read()
+          for tag in ['const _ibDbReady=', '_ibAppearanceReady.then(()=>', 'function _wsSavePref(', 'await _wsSavePref(']:
+              i=s.index(tag)
+              script=s[s.index('>',s.rindex('<script',0,i))+1:s.index('</script>',i)]
+              subprocess.run(['node','--check'],input=script.encode(),check=True)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m 'Restore workspace controls and select Marée before launching the splash'
+          git push origin HEAD:fix/ws-maree-0102

@@ -1,0 +1,35 @@
+name: ChatScroll
+on:
+  push:
+    branches: [build/chat-scroll-0102]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: |
+          cp change-scroll.py "$RUNNER_TEMP/scroll.py"
+          git switch -c fix/chat-scroll-0102 65522c7871ff4a5406a36224e1c5d5072cc31366
+          python "$RUNNER_TEMP/scroll.py"
+          echo '6a247533d3153d22f55d9c7c66294c058b0acc68b58c8d970fdb19154a4a7f7f  index.html' | sha256sum -c -
+          python - <<'PY'
+          import re,subprocess,pathlib
+          a=subprocess.check_output(['git','show','HEAD:index.html']).decode()
+          b=pathlib.Path('index.html').read_text()
+          def scripts(s):return re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          x,y=scripts(a),scripts(b);assert len(x)==len(y);count=0
+          for old,new in zip(x,y):
+           if old==new:continue
+           subprocess.run(['node','--check'],input=new,text=True,check=True,timeout=12);count+=1
+          assert count==1
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m '聊天滚动：提前小批次补载，跳过闲置转发提示扫描'
+          git push origin HEAD:fix/chat-scroll-0102

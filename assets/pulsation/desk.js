@@ -1065,7 +1065,6 @@ img:not([src]){visibility:hidden}
       }
       error='第七病房桌面无法初始化，本次保留 IB 原生。';
       mount();
-      if(save){error='无法保存主题，外观未更改。';localStorage.setItem(pref,'1');}
       body.dataset.appearance=root.dataset.appearance='pulsation';
       body.append(host);
       loadMailbox().catch(() => {});
@@ -1075,8 +1074,28 @@ img:not([src]){visibility:hidden}
       if(window.ResizeObserver){resize=new ResizeObserver(queue);resize.observe(host);}
       d.addEventListener('visibilitychange',queue);motion.addEventListener('change',queue);
       themeChanged();update();choice.value='1';status.textContent=defaultHint;
+      if(save) saveAppearance('1');
     }catch(e){detach();choice.value='0';status.textContent=error;toast(error);}
     finally{enabling=false;choice.disabled=false;}
+  }
+  async function saveAppearance(value){
+    // Keep the synchronous startup hint when available; a failed write must not undo the switch.
+    let saved=false;
+    try{localStorage.setItem(pref,value);saved=true;}catch{}
+    if(saved && choice.dataset.fallback===undefined) return;
+    try{
+      if(saved){
+        await dbDelete('apiSettings',pref);
+        if(choice.value===value) delete choice.dataset.fallback;
+      }else{
+        choice.dataset.fallback=value;
+        await dbPut('apiSettings',{id:pref,value});
+      }
+    }catch{
+      if(choice.value!==value || status.textContent!==defaultHint) return;
+      status.textContent='已切换外观，但未能保存，重新打开后可能恢复原主题。';
+      toast(status.textContent);
+    }
   }
   function boot(){
     if(booted || !window._ibPulsationHostReady) return;
@@ -1084,14 +1103,16 @@ img:not([src]){visibility:hidden}
     byId('p7-whispers-menu').onclick = () => byId('menu-btn').click();
     byId('p7-whispers-theme').onclick = () => byId('theme-drop').click();
     choice.disabled=false;status.textContent=defaultHint;
-    try{if(localStorage.getItem(pref)==='1') enable(false);}
+    try{
+      if((choice.dataset.fallback ?? localStorage.getItem(pref))==='1') enable(false);
+      else if(root.dataset.appearance==='pulsation'){delete root.dataset.appearance;restoreStatus();}
+    }
     catch(e){delete root.dataset.appearance;restoreStatus();}
   }
   choice.onchange=()=>{
     if(choice.value==='1'){choice.value='0';enable(true);return;}
     detach();status.textContent=defaultHint;
-    try{localStorage.setItem(pref,'0');}
-    catch(e){status.textContent='本次已回到 IB 原生，但无法保存，重开可能恢复上次选择。';toast(status.textContent);}
+    saveAppearance('0');
   };
   function backOverlay(){
     if(byId('p7-dreams')){dreamBack();return true;}

@@ -1,0 +1,35 @@
+name: SumBeat
+on:
+  push:
+    branches: [build/ib-sumbeat-0102]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - run: |
+          cp change-sumbeat.py "$RUNNER_TEMP/sumbeat.py"
+          git switch -c fix/ib-sumbeat-0102 214ac518342e2b330fc0aef43791de6daa4152f3
+          python "$RUNNER_TEMP/sumbeat.py"
+          echo 'e31c4d35cf3234bd2e740bdc8de948cd1888764d534dae8ca3223815452e73d6  index.html' | sha256sum -c -
+          python - <<'PY'
+          import re,subprocess,pathlib
+          a=subprocess.check_output(['git','show','HEAD:index.html']).decode()
+          b=pathlib.Path('index.html').read_text()
+          def scripts(s):return re.findall(r'<script\b[^>]*>(.*?)</script>',s,re.S|re.I)
+          x,y=scripts(a),scripts(b);assert len(x)==len(y);count=0
+          for old,new in zip(x,y):
+           if old==new:continue
+           subprocess.run(['node','--check'],input=new,text=True,check=True,timeout=12);count+=1
+          assert count>0
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git commit -m '对话摘要：满拍再自动整理，避免零散消息和失败反复请求'
+          git push origin HEAD:fix/ib-sumbeat-0102

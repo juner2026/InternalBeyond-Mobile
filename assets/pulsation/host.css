@@ -1,7 +1,7 @@
-@font-face{font-family:'IB P7 Latin';font-style:normal;font-weight:300 700;font-display:swap;src:url(reg.sub.ttf)}
-@font-face{font-family:'IB P7 Latin';font-style:italic;font-weight:300 700;font-display:swap;src:url(it.sub.ttf)}
-@font-face{font-family:'IB P7 Song';font-weight:600;font-display:swap;src:url(type.ttf)}
-@font-face{font-family:'IB P7 Scene';font-weight:600;font-display:swap;src:url(scene.ttf)}
+
+
+
+
 #ib-p7-choice{--p7-ready:1}
 #ib-pulsation{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);--p7-h:calc(100% - var(--satR) - var(--sab));height:var(--p7-h);min-height:var(--p7-h);max-width:min(56dvh,530px);margin:0 auto;overflow:hidden;box-shadow:0 0 0 100vmax var(--p7-bg)}
 #ib-pulsation[hidden],body.ib-pulsation-desk #sec-profile-cal>*,body.ib-pulsation-desk :is(#topbar,#theme-drop,#top-veil),body.ib-pulsation-desk:not(.ca-dock) #dock{display:none!important}
@@ -18,7 +18,7 @@ body[data-appearance=pulsation].theme-infernal{--p7-bg:#0c1126;--p7-paper:#10172
 .p7-specimen-controls{display:flex;gap:12px;align-items:center;margin:12px 0}
 
 /* The same safe area as the desk, without the native mailbox or its chrome. */
-@font-face{font-family:'IB P7 Lettres';font-weight:600;font-display:swap;src:url(lettres/glyphs.ttf)}
+
 body.ib-pulsation-letters :is(#page-letters,#topbar,#theme-drop,#top-veil),body.ib-pulsation-letters:not(.ca-dock) #dock{display:none!important}
 #ib-p7-letters{position:fixed;z-index:5;inset:var(--satR) var(--sar) var(--sab) var(--sal);--p7-h:calc(100% - var(--satR) - var(--sab));height:var(--p7-h);min-height:var(--p7-h);max-width:min(56dvh,530px);margin:0 auto;overflow:hidden;background:var(--p7-bg);box-shadow:0 0 0 100vmax var(--p7-bg)}
 #ib-p7-letters .eck-box{background:transparent;border-color:var(--p7-line)}
@@ -57,7 +57,7 @@ html body[data-appearance=pulsation].on-blog.j7 #m-blog-read .brv-top-m{
 }
 
 /* Planner shares the native calendar's note rail and its full event editor. */
-@font-face{font-family:'IB P7 Planner';font-weight:500;src:url(planner/zh.ttf?v=db93dbd6ea2f)}
+
 body[data-appearance=pulsation].ca-dock #dock,
 #cal-app.p7-calendar>:is(.ca-head,.ca-wall,.ca-scrim,#ca-escroll){display:none!important}
 body #cal-app.p7-calendar{transition:none;background:var(--p7-bg)!important;--tx:var(--p7-ink);--tx2:var(--p7-accent);--tx3:var(--p7-muted);--acc:var(--p7-accent)}
@@ -85,7 +85,7 @@ body[data-appearance=pulsation].ca-dock #cale-save{background:linear-gradient(#b
 #cale-delete[hidden],body:not(.ca-dock) #cale-delete{display:none!important}
 
 /* Memoirs · 记忆切片室. The native sections, sheets and dock still own navigation. */
-@font-face{font-family:'IB P7 Memoirs';font-weight:500;src:url(memoirs/zh.ttf?v=4f6cc20cd26b)}
+
 body.p7-memoirs{
   --mu:min((100vw - var(--sal) - var(--sar)) / 420,1.142857px);
   --m-en:'IB P7 Latin',serif;--m-cn:'IB P7 Memoirs','Noto Serif SC','Songti SC',serif;
@@ -187,7 +187,7 @@ body.p7-memoirs:not(.ca-dock) #dock svg{width:calc(26 * var(--mu));height:calc(2
 body.p7-memoirs:not(.ca-dock) #dock span{font:500 max(12px,calc(14 * var(--mu)))/1.5 var(--m-cn);letter-spacing:calc(1.8 * var(--mu))}
 
 /* Music · 心音听诊室 — the native player owns playback, cover art and lyrics. */
-@font-face{font-family:'IB P7 Music';font-weight:500;src:url(music/title.ttf?v=acfc6ee11d8e)}
+
 body[data-appearance=pulsation] :is(#music-app,#sheet-masrc,#mini-pw){
   --au:min((100vw - var(--sal) - var(--sar)) / 420,(100vh - var(--satR) - var(--sab)) / 810,1.142857px);
   --en:'IB P7 Latin',serif;--cn:'IB P7 Music','Noto Serif SC','Songti SC',serif;
@@ -309,7 +309,7 @@ body[data-appearance=pulsation] #mini-pw .mpw-s{color:var(--tx2)}
 body[data-appearance=pulsation] #mini-pw .mpw-l{color:var(--acc)}
 
 /* Treasures · 缀珠圣物匣 */
-@font-face{font-family:'IB P7 Treasures';font-weight:500;font-display:swap;src:url(treasures/title.ttf?v=9a066cae2d24)}
+
 body[data-appearance=pulsation] #fav-ov{
   --au:min((100vw - var(--sal) - var(--sar)) / 420,1.19px);
   /* The sticky wrapper measures the fold. Extend the artwork, not that ruler or the portrait. */
@@ -402,7 +402,7 @@ body[data-appearance=pulsation] #fav-ov .fav-empty{font:500 calc(15 * var(--au))
 body[data-appearance=pulsation] #fav-ov .fav-empty:before{content:'';display:block;width:calc(140 * var(--au));height:calc(86 * var(--au));background:var(--plume) center/contain no-repeat;margin:0 auto calc(12 * var(--au))}
 
 /* Whispers · 私语接线室 / Index · 病栋索引 */
-@font-face{font-family:'IB P7 Whispers';font-weight:500;font-display:swap;src:url(whispers/zh.ttf?v=5668750d6aea)}
+
 body[data-appearance=pulsation]{
   --w-viewport:100vh;--wu:min((100vw - var(--sal) - var(--sar)) / 420,1.19px);
   --w-cn:'IB P7 Whispers','Noto Serif SC','Songti SC',serif;
@@ -624,7 +624,7 @@ body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on{border-color:var(-
 body[data-appearance=pulsation] #tp-wrap #tp-list .tp-item.on:before{content:'';display:inline-block;width:9px;height:11px;background:var(--slip-ruby);border-radius:50%;box-shadow:0 0 0 2px var(--w-hi),0 0 0 3px var(--w-rail);margin:0 5px 0 2px}
 
 /* Album · 雨后显影室 */
-@font-face{font-family:'IB Album';font-weight:500;font-display:swap;src:url(album/zh.ttf)}
+
 body[data-appearance=pulsation].on-gal{
  --au:min(.23809524vw,.132vh,1.45px);--a-cn:'IB Album','IB P7 Song','Songti SC',serif;--a-latin:'IB P7 Latin',serif;
  --a-head:#421325;--a-ink:#391325;--a-wine:#881a38;--a-sub:#6c3644;--a-fine:#a366706e;--a-rail:#a76a74;--a-hi:#fff6e4;--a-paper:#fff7eeeb;--a-shade:#68273943;--a-bar:#f7e3deda;--a-deck:#f9e5dd;--a-pearl:#ffebe0;--a-tint:#ffeadc;--a-strip:#572938;
@@ -660,7 +660,7 @@ body[data-appearance=pulsation].on-gal:not(.ca-dock) #dock .dock-i:nth-child(3):
 body[data-appearance=pulsation].on-gal #tb-title.album-category{font:500 calc(23 * var(--au))/calc(54 * var(--au)) var(--a-cn);letter-spacing:calc(1 * var(--au))}
 
 /* Bubble Lab · 水水的气泡实验室 */
-@font-face{font-family:'IB Lab Song';src:url(bubble/song.ttf);font-weight:500;font-display:swap}
+
 body[data-appearance=pulsation] div#ib-bl-ov{
  --lab-face:'IB Lab Song','IB P7 Song','Songti SC',serif;--lab-latin:'IB P7 Latin',serif;
  --lab-wall:url(linen0.webp);--lab-art:url(bubble/elixir0.webp);--lab-flask:url(flask0.webp);--lab-vials:url(ampoules0.webp);
@@ -767,7 +767,7 @@ body[data-appearance=pulsation] div#ib-bl-ov .bbo-acts .bbo-pri.done{background:
  body[data-appearance=pulsation] div#ib-bl-ov .blx-stg{max-height:26vh;overflow:auto}
 }
 /* Cor vivum · The Heart of Ward VII */
-@font-face{font-family:'IB Cor Song';font-weight:500;font-display:swap;src:url(cor/song.ttf)}
+
 body[data-appearance=pulsation]{
  --cor-face:'IB P7 Latin','IB Cor Song','Songti SC',serif;
  --cor-wall:url(linen0.webp);--cor-dial:url(cor/dial0.webp);--cor-heart:url(cor/heart0.webp);
@@ -1090,7 +1090,7 @@ body[data-appearance=pulsation] :is(#page-visual,#page-diy) :is(.mcp-pre-d,.diy-
 body[data-appearance=pulsation] :is(#page-visual,#page-diy) .mcp-tool{border-left-color:var(--pr-edge)}
 
 /* Chambre VII — Workbench / Somnium */
-@font-face{font-family:'IB P7 Workbench';font-weight:500;font-display:swap;src:url(workbench/song.ttf)}
+
 body[data-appearance=pulsation].p7-workbench{
  --wb-face:'IB P7 Latin','IB P7 Workbench','Songti SC',serif;--wb-hero:url(workbench/hero0.webp);--wb-light:url(workbench/moon.webp);
  --wb-chip:url(workbench/chip0.webp);--wb-letter:url(workbench/letter0.webp);--wb-archive:url(workbench/archive0.webp);

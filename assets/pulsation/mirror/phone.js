@@ -151,7 +151,7 @@ export function mount(onClose){
     <button id="pill" aria-label="退出镜中世界"></button>
   </div></div></main>`;
   const get=s=>root.querySelector(s), sheet=node('link');
-  sheet.rel='stylesheet';sheet.href=new URL('./phone.css?v=6d69ce98bb86',import.meta.url).href;
+  sheet.rel='stylesheet';sheet.href=new URL('./phone.css?v=adaa08d5fb05',import.meta.url).href;
   holder.hidden=true;
   sheet.onload=()=>{holder.hidden=false;};
   sheet.onerror=()=>{close();toast('镜中世界样式加载失败，请联网后重试');};

@@ -11585,6 +11585,7 @@ const _sendKeys=new Set(),_acMap={};
 function _keyOf(cfgId,thId){return String(cfgId||'')+'|'+String(thId||'')}
 function _convKey(cfg){return _keyOf(cfg?cfg.id:'',_activeThread?_activeThread.id:'')}
 function _syncSendMirror(){const k=_convKey(_activeCfg);_sending=_sendKeys.has(k);_ac=_acMap[k]||null;try{sendBtnState(_sending)}catch(e){}try{window._nbBarM&&window._nbBarM()}catch(e){}/* v597-p：进出对话时，找邻居聊聊挂在输入框上面的那一条跟着对 */}
+const SCROLL_PAGE=12;/* 滑动补载用小批次，减少单帧创建、排版的消息数；首屏和手动加载仍用整页 */
 const PAGE=50;/* v59-m t2：单页 50 条，上滑加载更早（与电脑端同口径） */
 function convEl(id){return document.getElementById(id)}
 let _activeThread=null,_threads=[];
@@ -13058,11 +13059,11 @@ function drawConv(){
   const box=convEl('cv-msgs');box.innerHTML='';
   if(_more){
     const b=document.createElement('button');b.className='load-more';b.id='cv-more';b.textContent='上滑加载更早消息';/* v61-m t8：文案照电脑端 */
-    b.addEventListener('click',loadEarlier);
+    b.addEventListener('click',()=>loadEarlier());
     box.appendChild(b);
   }
   if(!box._earlBind){box._earlBind=1;/* v61-m t8：照电脑端上滑自动补载；loadEarlier 已含滚动位置回补 */
-    box.addEventListener('scroll',()=>{if(_more&&box.scrollTop<60&&!box._earlBusy){box._earlBusy=1;Promise.resolve(loadEarlier()).finally(()=>{box._earlBusy=0})}},{passive:true});
+    box.addEventListener('scroll',()=>{if(_more&&box.scrollTop<300&&!box._earlBusy){box._earlBusy=1;Promise.resolve(loadEarlier(SCROLL_PAGE)).finally(()=>{box._earlBusy=0})}},{passive:true});
   }
   if(!_msgs.length&&!_more){box.innerHTML='<div class="empty cv-hello"><svg viewBox="0 0 64 64"><path d="M40 9a21 21 0 1 0 15 36 17 17 0 0 1-15-36z"/><path d="M15 12l1.6 3.8 3.8 1.6-3.8 1.6-1.6 3.8-1.6-3.8L9.6 17.4l3.8-1.6z"/><path d="M53 40l1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z"/><circle cx="23" cy="46" r="1.3"/><circle cx="9" cy="34" r="1"/></svg><div>Hello, Welcome to Internal Beyond!</div></div>';return}/* v291-p：空会话的月亮与星星 */
   const frag=document.createDocumentFragment();
@@ -13092,14 +13093,14 @@ function pinBottom(){try{_tmCollapseAll()}catch(e){}
 }
 
 function _cvAltViewM(){try{const b=convEl('cv-msgs');return !!(b&&b.querySelector('.cvcal-bar,.sch-mark'))}catch(e){return false}}
-async function loadEarlier(){
+async function loadEarlier(limit=PAGE){
   if(!_activeCfg||!_more)return;
   if(_cvAltViewM())return;/* v345-p：搜索结果、按日期查看时不往上补载（原来滑到顶会把会话窗口里更早的 50 条插进这两个视图） */
   if(loadEarlier._busy)return;loadEarlier._busy=true;
   const _seq0=_convSeq,_tid0=_activeThread?_activeThread.id:null;/* v148-p：#1 捕获当前窗口（好友＋频道），在途切窗一律作废 */
   const box=convEl('cv-msgs');
   let pg={items:[],nextBefore:null,more:false};
-  const _nbF9=_activeCfg.id;try{pg=await dbPageByFriend(_nbF9,_before,PAGE,_tid0);if(!_tid0&&!_activeCfg._group&&typeof window._nbPageFixM==='function')pg=await window._nbPageFixM(_nbF9,pg)/* v597-p：同上，往上翻页时一样 */}catch(e){}
+  const _nbF9=_activeCfg.id;try{pg=await dbPageByFriend(_nbF9,_before,limit,_tid0);if(!_tid0&&!_activeCfg._group&&typeof window._nbPageFixM==='function')pg=await window._nbPageFixM(_nbF9,pg)/* v597-p：同上，往上翻页时一样 */}catch(e){}
   loadEarlier._busy=false;
   if(_seq0!==_convSeq)return;
   if(_cvAltViewM())return;/* v345-p：在途时切进了搜索 / 按日期查看，旧页不插进去 */
@@ -16799,7 +16800,9 @@ function _fwGrpInM(f){var o={U:f.me||'',TA:f.taN||'',G:f.taN||'',N:f.n};
   return Object.assign({},f,{txt:_fwFill(_FW_T.headGIn,o)+'\n'+(f.items||[]).map(function(x){return _fwYmdM(x.ts)+' '+x.n+'：'+x.t}).join('\n')+'\n'+_fwFill(_FW_T.tail,o)})}
 async function _fwdGoM(c,f){_fwPickClose();setSelMode(false);if(c&&f&&_activeCfg&&!_activeCfg._group&&_activeCfg.id===c.id&&f.from===c.id){_fwdSetM(_fwSelfM(f));return}/* 转给本人：留在原对话（话题频道里也不跳走） */try{await openConv(c)}catch(e){}if(_activeCfg!==c)return;_fwdSetM(f)}
 function _fwSelHookM(){var b=document.getElementById('sel-fwd');if(b)b.style.display='';/* 群聊里也显示 */_fwPillsQ()}
-function _fwPillsQ(){if(_fwRaf)return;_fwRaf=requestAnimationFrame(function(){_fwRaf=0;try{_fwPillsM()}catch(e){}})}
+function _fwPillsQ(){
+  if(_fwRaf||((!_selMode||!_selIds.size)&&!_fwPS.t&&!_fwPS.b))return;
+  _fwRaf=requestAnimationFrame(function(){_fwRaf=0;try{_fwPillsM()}catch(e){}})}
 function _fwEls(id){var box=document.getElementById('cv-msgs');if(!box)return [];var q=(window.CSS&&CSS.escape)?CSS.escape(id):String(id).replace(/["\\]/g,'\\$&');return [].slice.call(box.querySelectorAll('.m[data-id="'+q+'"]'))}
 function _fwHintM(L){var box=document.getElementById('cv-msgs');if(!box)return;box.querySelectorAll('.m.fw-hint').forEach(function(el){if(L.indexOf(el.dataset.id)<0)el.classList.remove('fw-hint')});
   L.forEach(function(id){_fwEls(id).forEach(function(el){el.classList.add('fw-hint')})})}
@@ -21320,13 +21323,13 @@ async function _cvJumpDayM(k){
   const pos=()=>{if(!pin||seq!==_convSeq)return;const el=box.querySelector('.m[data-id="'+first.id+'"]');if(!el)return;const row=el.closest('.mrow')||el,sb=box.style.scrollBehavior;box.style.scrollBehavior='auto';try{const pad=parseFloat(getComputedStyle(box).scrollPaddingTop)||0;box.scrollTop+=row.getBoundingClientRect().top-box.getBoundingClientRect().top-pad}catch(e){}box.style.scrollBehavior=sb;_cvLastTop=box.scrollTop};/* 直接定位（临时关掉平滑滚动，免得中途扫过底部） */
   pos();requestAnimationFrame(()=>requestAnimationFrame(pos));setTimeout(pos,320);setTimeout(pos,700);setTimeout(pos,1100);/* 上面补进更早的消息、行高落定后再对一次；手指一碰就不再拉回 */
   const hl=box.querySelector('.m[data-id="'+first.id+'"]');if(hl){hl.classList.add('cv-hl');setTimeout(()=>{try{hl.classList.remove('cv-hl')}catch(e){}},1900)}
-  if(!box._lateBind){box._lateBind=1;box.addEventListener('scroll',()=>{_cvLastTop=box.scrollTop;_cvDaySyncM();if(_cvHist&&_cvMoreAfter&&Date.now()>=_cvSettle&&box.scrollTop+box.clientHeight>box.scrollHeight-160)_cvLoadLaterM()},{passive:true})}
+  if(!box._lateBind){box._lateBind=1;box.addEventListener('scroll',()=>{_cvLastTop=box.scrollTop;_cvDaySyncM();if(_cvHist&&_cvMoreAfter&&Date.now()>=_cvSettle&&box.scrollTop+box.clientHeight>box.scrollHeight-300)_cvLoadLaterM(SCROLL_PAGE)},{passive:true})}
   setTimeout(()=>{_cvFillM(seq)},420);
 }
-async function _cvLoadLaterM(){/* v345-p：往下翻补更晚的一页（已在窗口里的跳过）；补到最新处退出历史窗口 */
+async function _cvLoadLaterM(limit=PAGE){/* v345-p：往下翻补更晚的一页（已在窗口里的跳过）；补到最新处退出历史窗口 */
   if(!_cvHist||!_cvMoreAfter||!_activeCfg||_cvLoadLaterM._busy||_cvAltViewM())return;_cvLoadLaterM._busy=true;
   const seq=_convSeq,tid=_activeThread?_activeThread.id:null;let pg={items:[],lastKey:null,more:false};
-  try{pg=await _dbPageFromM(_activeCfg.id,_cvAfter,PAGE,tid,true)}catch(e){}
+  try{pg=await _dbPageFromM(_activeCfg.id,_cvAfter,limit,tid,true)}catch(e){}
   _cvLoadLaterM._busy=false;if(seq!==_convSeq||!_cvHist||_cvAltViewM())return;
   const have=new Set(_msgs.map(m=>m.id)),items=pg.items.filter(m=>!have.has(m.id));
   if(items.length){const box=convEl('cv-msgs'),frag=document.createDocumentFragment();let prev=_msgs[_msgs.length-1]||null;items.forEach(m=>{_ibBfBulk=1;try{frag.appendChild(buildMsgEl(m,prev))}finally{_ibBfBulk=0}prev=m});try{_tmCollapseAll()}catch(e){}box.appendChild(frag);_msgs=_msgs.concat(items)}

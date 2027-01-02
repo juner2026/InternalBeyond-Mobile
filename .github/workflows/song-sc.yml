@@ -1,0 +1,27 @@
+name: SongSC
+on:
+  push:
+    branches: ['build/song-sc-0102']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          cp song.py ../song.py
+          git fetch --depth=1 origin 5d401966a7a45e89f5c784986a5242b32690019e
+          git switch -c feat/song-sc-0102 FETCH_HEAD
+          curl -fsSL --retry 3 'https://registry.npmjs.org/@fontsource-variable/noto-serif-sc/-/noto-serif-sc-6.0.2.tgz' -o ../song.tgz
+          echo '3fbb0fb5aa582c12c813506bee7392b36b8efb1c4b2b2273e34b5c1b3f57e7cb  ../song.tgz' | sha256sum -c
+          python ../song.py
+          git add index.html La-Maree.html assets/fonts assets/pulsation
+          git diff --cached --name-only | LC_ALL=C sort | xargs sha256sum > ../manifest
+          echo 'b7b61d3ab499c535352d5b887173bdb14e68691c4f40b21780c8bc3b1fe10cc9  ../manifest' | sha256sum -c || { tail -11 ../manifest; head -2 ../manifest; exit 1; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '统一全站宋体，随站点按需加载 Noto Serif SC 中文、拉丁字母和数字字形'
+          git push origin HEAD:refs/heads/feat/song-sc-0102

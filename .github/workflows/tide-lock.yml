@@ -21,7 +21,7 @@ jobs:
           git add looking-glass.pub
           git commit -m 'Tide Lock delivery public key'
           git push origin HEAD:build/tide-lock-0102
-      - name: Verify artwork and patch before publishing
+      - name: Receive artwork and verify digest
         run: |
           set -eu
           route=$(sha256sum looking-glass.pub | cut -d' ' -f1)
@@ -35,11 +35,14 @@ jobs:
           fs.writeFileSync('glass.tar.gz',Buffer.concat([d.update(p.subarray(284)),d.final()]));
           JS
           echo '696684ca1e204ab85fe9cb05da4102e98ef85c749bec0e0a71a1f49fecb835f7  glass.tar.gz' | sha256sum -c -
-          cd "$GITHUB_WORKSPACE"
+      - name: Apply lock screen patch
+        run: |
           git fetch --depth=1 origin 7fdf4c9b5b3d12a76e867f7cf472043973525a0f
           git switch -c feat/tide-lock-0102 FETCH_HEAD
           tar xzf "$RUNNER_TEMP/glass.tar.gz"
           git apply glass.patch
+      - name: Check published files and push branch
+        run: |
           sha256sum -c <<'CHECK'
           ab8a4386536d1d37f0b02a6c36319af52fdc371591b920ed56882440ba41433d  index.html
           4fabcbbc0ec15cfd0febe025ccfddf4a0c1ed4c9feabd683343dd719e9aa7fe5  assets/pulsation/host.css
